@@ -34,6 +34,11 @@ void main() {
     expect(find.byType(TaskCard), findsWidgets);
     expect(tester.getTopLeft(find.byType(TaskCard).first).dy, lessThan(150));
     expect(find.text('今天很轻盈'), findsNothing);
+    final surface = tester.widget<Material>(
+      find.byKey(const ValueKey<String>('task-card-surface-a')),
+    );
+    final shape = surface.shape! as RoundedRectangleBorder;
+    expect(shape.borderRadius, BorderRadius.circular(28));
   });
 
   testWidgets('uses a navigation rail on desktop widths', (tester) async {
@@ -49,7 +54,7 @@ void main() {
     expect(find.byType(NavigationBar), findsNothing);
   });
 
-  testWidgets('adds a task through the summary action', (tester) async {
+  testWidgets('adds a task through the top task action', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);

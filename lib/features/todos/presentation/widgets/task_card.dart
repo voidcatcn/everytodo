@@ -34,13 +34,12 @@ class _TaskCardState extends State<TaskCard> {
     final completed = todo.isCompleted;
     final overdue = todo.isOverdue(widget.now ?? DateTime.now());
     final palette = categoryPalette(todo.category, scheme);
-    final shape = MaterialShapeBorder(
-      shape: MaterialShapes.square,
-      squash: 1,
-      side: BorderSide(color: scheme.outlineVariant),
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(28),
     );
 
     return Material(
+      key: ValueKey<String>('task-card-surface-${widget.todo.id}'),
       color: completed ? scheme.surfaceContainer : scheme.surfaceContainerLow,
       elevation: _hovered ? 1 : 0,
       shadowColor: scheme.shadow,
