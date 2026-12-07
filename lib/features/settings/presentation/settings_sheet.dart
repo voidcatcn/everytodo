@@ -132,8 +132,8 @@ class SettingsSheet extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: scheme.primaryContainer.withValues(alpha: 0.62),
-                    borderRadius: BorderRadius.circular(24),
+                    color: scheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(28),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,9 +186,9 @@ class SettingsSheet extends StatelessWidget {
                           horizontal: 10,
                           vertical: 6,
                         ),
-                        decoration: BoxDecoration(
+                        decoration: ShapeDecoration(
                           color: scheme.secondaryContainer,
-                          borderRadius: BorderRadius.circular(99),
+                          shape: const StadiumBorder(),
                         ),
                         child: Text(
                           '适配层',
@@ -239,7 +239,7 @@ class _SectionTitle extends StatelessWidget {
     return Text(
       label,
       style: Theme.of(context).textTheme.titleMedium
-          ?.copyWith(fontWeight: FontWeight.w800),
+          ?.copyWith(fontWeight: FontWeight.w600),
     );
   }
 }
@@ -255,10 +255,8 @@ class _SettingsCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: 0.55),
-        ),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: scheme.outlineVariant),
       ),
       child: Column(children: children),
     );
@@ -281,10 +279,7 @@ class _IconBubble extends StatelessWidget {
     return Container(
       width: 44,
       height: 44,
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(15),
-      ),
+      decoration: BoxDecoration(color: background, shape: BoxShape.circle),
       child: Icon(icon, color: foreground),
     );
   }

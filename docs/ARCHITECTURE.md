@@ -72,11 +72,11 @@ application
 
 - `< 840dp`：底部 `NavigationBar`，单列滚动内容
 - `840dp - 1239dp`：`NavigationRail` + 单列内容
-- `>= 1240dp`：展开式 `NavigationRail` + 宽屏双栏总览
-- 内容区最大宽度 1120dp，避免超宽屏文字行长失控
-- 移动端使用合并式紧凑总览，把任务列表保持在首屏附近
+- `>= 1240dp`：展开式 `NavigationRail` + 任务优先的单列工作区
+- 内容区最大宽度 980dp，避免超宽屏文字行长失控
+- 进度、新建、搜索、筛选合并进顶部任务栏，任务卡从首屏顶部附近直接开始\n- 分类筛选按需展开，不用常驻筛选区挤占任务空间
 
-## 动效策略
+## 颜色策略\n\n- 不声明任何十六进制色值或自定义 RGB 颜色\n- 所有组件只消费 `ColorScheme` 的 MD3E 色彩角色\n- 主题从框架 MD3 基线色彩角色生成 `DynamicSchemeVariant.expressive` 方案\n- 过期、优先级、分类等语义分别使用 `errorContainer`、`tertiaryContainer`、`primary/secondary/tertiaryContainer` 角色\n\n## 动效策略
 
 `AppMotion` 是一个 `ThemeExtension`，统一提供：
 

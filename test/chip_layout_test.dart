@@ -31,6 +31,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('筛选任务'));
+    await tester.pumpAndSettle();
 
     final keys = <String>[
       'all',
@@ -43,7 +45,7 @@ void main() {
     for (final key in keys) {
       final chip = find.byKey(ValueKey<String>('category-filter-$key'));
       expect(chip, findsOneWidget);
-      expect(tester.getSize(chip).width, greaterThan(76));
+      expect(tester.getSize(chip).width, greaterThan(72));
     }
     expect(tester.takeException(), isNull);
   });

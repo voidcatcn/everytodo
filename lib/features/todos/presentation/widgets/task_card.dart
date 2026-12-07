@@ -30,147 +30,117 @@ class _TaskCardState extends State<TaskCard> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final motion = AppMotion.of(context);
     final todo = widget.todo;
     final completed = todo.isCompleted;
     final overdue = todo.isOverdue(widget.now ?? DateTime.now());
     final palette = categoryPalette(todo.category, scheme);
+    final shape = MaterialShapeBorder(
+      shape: MaterialShapes.square,
+      squash: 1,
+      side: BorderSide(color: scheme.outlineVariant),
+    );
 
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: AnimatedContainer(
-        duration: motion.fast,
-        curve: motion.enterCurve,
-        transform: Matrix4.translationValues(0, _hovered ? -2 : 0, 0),
-        decoration: BoxDecoration(
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(30),
-            topRight: Radius.circular(18),
-            bottomRight: Radius.circular(30),
-            bottomLeft: Radius.circular(18),
-          ),
-          boxShadow: <BoxShadow>[
-            if (_hovered)
-              BoxShadow(
-                color: scheme.shadow.withValues(alpha: 0.08),
-                blurRadius: 24,
-                offset: const Offset(0, 12),
-              ),
-          ],
-        ),
-        child: Material(
-          color: completed
-              ? scheme.surfaceContainerLow.withValues(alpha: 0.72)
-              : scheme.surfaceContainerLow,
-          shape: RoundedRectangleBorder(
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(30),
-              topRight: Radius.circular(18),
-              bottomRight: Radius.circular(30),
-              bottomLeft: Radius.circular(18),
-            ),
-            side: BorderSide(
-              color: _hovered
-                  ? scheme.primary.withValues(alpha: 0.35)
-                  : scheme.outlineVariant.withValues(alpha: 0.55),
-            ),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: widget.onEdit,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 17, 14, 17),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _CompletionButton(
-                    completed: completed,
-                    onPressed: widget.onToggle,
-                    accent: palette.foreground,
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          todo.title,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            decoration: completed
-                                ? TextDecoration.lineThrough
-                                : null,
-                            decorationColor: scheme.onSurfaceVariant,
-                            color: completed
-                                ? scheme.onSurfaceVariant
-                                : scheme.onSurface,
-                          ),
+    return Material(
+      color: completed ? scheme.surfaceContainer : scheme.surfaceContainerLow,
+      elevation: _hovered ? 1 : 0,
+      shadowColor: scheme.shadow,
+      shape: shape,
+      clipBehavior: Clip.antiAlias,
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: InkWell(
+          onTap: widget.onEdit,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _CompletionButton(
+                  completed: completed,
+                  onPressed: widget.onToggle,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        todo.title,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          decoration: completed
+                              ? TextDecoration.lineThrough
+                              : null,
+                          decorationColor: scheme.onSurfaceVariant,
+                          color: completed
+                              ? scheme.onSurfaceVariant
+                              : scheme.onSurface,
                         ),
-                        if (todo.note.isNotEmpty) ...[
-                          const SizedBox(height: 6),
-                          Text(
-                            todo.note,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
+                      ),
+                      if (todo.note.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          todo.note,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
                           ),
-                        ],
-                        const SizedBox(height: 12),
-                        Wrap(
-                          spacing: 7,
-                          runSpacing: 7,
-                          children: [
-                            _MetaPill(
-                              icon: todo.category.icon,
-                              label: todo.category.label,
-                              background: palette.background,
-                              foreground: palette.foreground,
-                            ),
-                            if (todo.dueDate case final dueDate?)
-                              _MetaPill(
-                                icon: overdue
-                                    ? Icons.notifications_active_rounded
-                                    : Icons.schedule_rounded,
-                                label: overdue
-                                    ? '逾期 · ${friendlyDateLabel(dueDate, relativeTo: widget.now)}'
-                                    : friendlyDateLabel(
-                                        dueDate,
-                                        relativeTo: widget.now,
-                                      ),
-                                background: overdue
-                                    ? scheme.errorContainer
-                                    : scheme.surfaceContainerHighest,
-                                foreground: overdue
-                                    ? scheme.onErrorContainer
-                                    : scheme.onSurfaceVariant,
-                              ),
-                            if (todo.priority == TodoPriority.high)
-                              _MetaPill(
-                                icon: Icons.bolt_rounded,
-                                label: '优先',
-                                background: scheme.tertiaryContainer,
-                                foreground: scheme.onTertiaryContainer,
-                              ),
-                          ],
                         ),
                       ],
-                    ),
+                      const SizedBox(height: 9),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          _MetaPill(
+                            icon: todo.category.icon,
+                            label: todo.category.label,
+                            background: palette.background,
+                            foreground: palette.foreground,
+                          ),
+                          if (todo.dueDate case final dueDate?)
+                            _MetaPill(
+                              icon: overdue
+                                  ? Icons.notifications_active_rounded
+                                  : Icons.schedule_rounded,
+                              label: overdue
+                                  ? '逾期 · ${friendlyDateLabel(dueDate, relativeTo: widget.now)}'
+                                  : friendlyDateLabel(
+                                      dueDate,
+                                      relativeTo: widget.now,
+                                    ),
+                              background: overdue
+                                  ? scheme.errorContainer
+                                  : scheme.surfaceContainerHighest,
+                              foreground: overdue
+                                  ? scheme.onErrorContainer
+                                  : scheme.onSurfaceVariant,
+                            ),
+                          if (todo.priority == TodoPriority.high)
+                            _MetaPill(
+                              icon: Icons.bolt_rounded,
+                              label: '优先',
+                              background: scheme.tertiaryContainer,
+                              foreground: scheme.onTertiaryContainer,
+                            ),
+                        ],
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  AnimatedOpacity(
-                    opacity: _hovered ? 1 : 0.68,
-                    duration: motion.fast,
-                    child: IconButton(
-                      tooltip: '编辑任务',
-                      onPressed: widget.onEdit,
-                      icon: const Icon(Icons.edit_outlined),
-                    ),
+                ),
+                const SizedBox(width: 4),
+                AnimatedOpacity(
+                  opacity: _hovered ? 1 : 0.72,
+                  duration: AppMotion.of(context).fast,
+                  child: IconButton(
+                    tooltip: '编辑任务',
+                    onPressed: widget.onEdit,
+                    icon: const Icon(Icons.edit_outlined),
+                    visualDensity: VisualDensity.compact,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -180,15 +150,10 @@ class _TaskCardState extends State<TaskCard> {
 }
 
 class _CompletionButton extends StatelessWidget {
-  const _CompletionButton({
-    required this.completed,
-    required this.onPressed,
-    required this.accent,
-  });
+  const _CompletionButton({required this.completed, required this.onPressed});
 
   final bool completed;
   final VoidCallback onPressed;
-  final Color accent;
 
   @override
   Widget build(BuildContext context) {
@@ -203,31 +168,21 @@ class _CompletionButton extends StatelessWidget {
         message: completed ? '恢复为未完成' : '完成任务',
         child: InkResponse(
           onTap: onPressed,
-          radius: 28,
+          radius: 24,
           child: AnimatedContainer(
             duration: motion.emphasized,
             curve: motion.enterCurve,
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
+            width: 40,
+            height: 40,
+            decoration: ShapeDecoration(
               color: completed
                   ? scheme.primary
                   : scheme.surfaceContainerHighest,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: completed
-                    ? scheme.primary
-                    : scheme.outlineVariant.withValues(alpha: 0.9),
-                width: 1.5,
+              shape: StadiumBorder(
+                side: BorderSide(
+                  color: completed ? scheme.primary : scheme.outlineVariant,
+                ),
               ),
-              boxShadow: <BoxShadow>[
-                if (completed)
-                  BoxShadow(
-                    color: scheme.primary.withValues(alpha: 0.23),
-                    blurRadius: 14,
-                    spreadRadius: 1,
-                  ),
-              ],
             ),
             child: AnimatedSwitcher(
               duration: motion.fast,
@@ -243,13 +198,13 @@ class _CompletionButton extends StatelessWidget {
                       Icons.check_rounded,
                       key: const ValueKey('completed'),
                       color: scheme.onPrimary,
-                      size: 26,
+                      size: 24,
                     )
                   : Icon(
                       Icons.check_rounded,
                       key: const ValueKey('pending'),
-                      color: accent.withValues(alpha: 0.55),
-                      size: 22,
+                      color: scheme.onSurfaceVariant,
+                      size: 20,
                     ),
             ),
           ),
@@ -274,23 +229,25 @@ class _MetaPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-      decoration: BoxDecoration(
+    return DecoratedBox(
+      decoration: ShapeDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(99),
+        shape: const StadiumBorder(),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: foreground),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelSmall
-                ?.copyWith(color: foreground, fontWeight: FontWeight.w700),
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 13, color: foreground),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: Theme.of(context).textTheme.labelSmall
+                  ?.copyWith(color: foreground),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -24,13 +24,15 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final useRail = constraints.maxWidth >= 840;
         final extendedRail = constraints.maxWidth >= 1240;
 
         return Scaffold(
-          backgroundColor: Colors.transparent,
+          backgroundColor: scheme.surface,
           body: AppBackground(
             child: SafeArea(
               bottom: !useRail,
@@ -67,11 +69,6 @@ class _HomeShellState extends State<HomeShell> {
           bottomNavigationBar: useRail
               ? null
               : _AppNavigationBar(selectedView: _view, onSelected: _selectView),
-          floatingActionButton: FloatingActionButton.extended(
-            onPressed: () => _openTaskEditor(),
-            icon: const Icon(Icons.add_rounded),
-            label: const Text('新任务'),
-          ),
         );
       },
     );
@@ -105,7 +102,7 @@ class _HomeShellState extends State<HomeShell> {
       case SaveTaskResult(:final draft):
         if (task == null) {
           controller.addTodo(draft);
-          _showMessage('已加入清单，慢慢来就好。');
+          _showMessage('已加入清单。');
         } else {
           controller.updateTodo(task.id, draft);
           _showMessage('任务已更新。');
@@ -141,47 +138,45 @@ class _AppNavigationRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Container(
-      width: extended ? 236 : 94,
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow.withValues(alpha: 0.60),
-        border: Border(
-          right: BorderSide(
-            color: scheme.outlineVariant.withValues(alpha: 0.42),
-          ),
-        ),
+        color: scheme.surfaceContainerLow,
+        border: Border(right: BorderSide(color: scheme.outlineVariant)),
       ),
-      child: NavigationRail(
-        extended: extended,
-        selectedIndex: selectedView.index,
-        onDestinationSelected: onSelected,
-        labelType: extended
-            ? NavigationRailLabelType.none
-            : NavigationRailLabelType.all,
-        minExtendedWidth: 236,
-        leading: Padding(
-          padding: EdgeInsets.fromLTRB(extended ? 20 : 14, 18, 14, 18),
-          child: extended
-              ? const BrandLockup()
-              : const Center(child: BrandMark(size: 42)),
-        ),
-        trailing: Padding(
-          padding: const EdgeInsets.only(bottom: 18),
-          child: IconButton(
-            tooltip: '设置',
-            onPressed: onOpenSettings,
-            icon: const Icon(Icons.tune_rounded),
+      child: SizedBox(
+        width: extended ? 236 : 94,
+        child: NavigationRail(
+          extended: extended,
+          selectedIndex: selectedView.index,
+          onDestinationSelected: onSelected,
+          labelType: extended
+              ? NavigationRailLabelType.none
+              : NavigationRailLabelType.all,
+          minExtendedWidth: 236,
+          leading: Padding(
+            padding: EdgeInsets.fromLTRB(extended ? 20 : 14, 18, 14, 18),
+            child: extended
+                ? const BrandLockup()
+                : const Center(child: BrandMark(size: 42)),
           ),
+          trailing: Padding(
+            padding: const EdgeInsets.only(bottom: 18),
+            child: IconButton(
+              tooltip: '设置',
+              onPressed: onOpenSettings,
+              icon: const Icon(Icons.tune_rounded),
+            ),
+          ),
+          destinations: _destinations
+              .map(
+                (item) => NavigationRailDestination(
+                  icon: Icon(item.icon),
+                  selectedIcon: Icon(item.selectedIcon),
+                  label: Text(item.label),
+                ),
+              )
+              .toList(growable: false),
         ),
-        destinations: _destinations
-            .map(
-              (item) => NavigationRailDestination(
-                icon: Icon(item.icon),
-                selectedIcon: Icon(item.selectedIcon),
-                label: Text(item.label),
-              ),
-            )
-            .toList(growable: false),
       ),
     );
   }

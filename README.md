@@ -2,7 +2,7 @@
 
 > 每一件小事，都算数。
 
-Every ToDo 是一个使用 Flutter 构建的跨平台待办应用。它以 Material Design 3 Expressive（MD3E）为核心视觉语言，通过富有节奏感的排版、非对称圆角、表现力色彩和弹簧动效，让完成任务的过程更有正反馈。
+Every ToDo 是一个使用 Flutter 构建的跨平台待办应用。它以 Material Design 3 Expressive（MD3E）为核心视觉语言，以任务优先的紧凑信息层级、MD3E 形状令牌、表现力色彩和弹簧动效，让第一次打开就能直接处理任务。
 
 ## 功能
 
@@ -10,12 +10,12 @@ Every ToDo 是一个使用 Flutter 构建的跨平台待办应用。它以 Mater
 - 任务新增、编辑、删除、完成与撤销
 - 分类、优先级、日期、备注
 - 搜索与分类筛选
-- 今日进度、连续完成天数、今日/累计完成统计
+- 顶部即时显示今日进度与连续完成天数
 - 完成任务时的彩纸、勾选动画、鼓励提示与可选触感反馈
 - **快速模式**：只保留短促的勾选、切换与轻量反馈，跳过长时庆祝动效
 - 浅色 / 深色 / 跟随系统
 - 本地持久化，无需账号与网络
-- 响应式布局：手机底部导航、桌面侧边导航、宽屏双栏总览
+- 响应式布局：手机底部导航、桌面侧边导航，任务列表始终占据首屏主体
 
 ## 设计
 
@@ -24,10 +24,10 @@ Every ToDo 使用 Flutter 官方 `material_ui` 包中的 MD3E 能力：
 - `DynamicSchemeVariant.expressive` 生成表现力色彩方案
 - `StyleVariant.material3Expressive` 启用 Expressive 按钮样式
 - `Durations`、`Easing` 与 `Springs` 使用 Material 动效令牌
-- 自定义非对称圆角、进度环、彩纸覆盖层与状态过渡
+- MD3E 官方形状令牌、彩纸覆盖层与状态过渡
 - 自动尊重系统的“减少动态效果”设置
 
-“快速模式”不会关闭反馈，而是将动效压缩为约 100–220ms 的短反馈。
+所有界面颜色均来自 MD3E `ColorScheme` 角色，不包含十六进制色值或自定义 RGB 颜色。主题从 MD3 基线色彩角色生成 Expressive 方案。\n\n“快速模式”不会关闭反馈，而是将动效压缩为约 100–220ms 的短反馈。
 
 ## 预览
 
@@ -116,7 +116,7 @@ flutter build web --release
 当前仓库已通过：
 
 - `flutter analyze`：0 个问题
-- `flutter test`：11 项测试全部通过
+- `flutter test`：12 项测试全部通过
 - `flutter build web --release`：构建成功
 
 ## 路线图
@@ -125,7 +125,7 @@ flutter build web --release
 - 手表端小屏交互与专注计时
 - 可选的加密云同步
 - 导入 / 导出与平台提醒
-- 自定义主题种子色与更多 MD3E 形状方案
+- 接入系统动态取色与更多 MD3E 形状方案
 
 ## License
 

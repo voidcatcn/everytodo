@@ -2,6 +2,7 @@ import 'package:every_todo/app/every_todo_app.dart';
 import 'package:every_todo/features/settings/application/settings_controller.dart';
 import 'package:every_todo/features/todos/application/todo_controller.dart';
 import 'package:every_todo/features/todos/domain/todo_item.dart';
+import 'package:every_todo/features/todos/presentation/widgets/task_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -9,18 +10,30 @@ import 'package:provider/provider.dart';
 import 'support/fakes.dart';
 
 void main() {
-  testWidgets('shows the responsive Today dashboard', (tester) async {
+  testWidgets('first screen is centered on actionable task cards', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    final today = DateTime.now();
 
-    await tester.pumpWidget(await _testApp(todos: <TodoItem>[]));
+    await tester.pumpWidget(
+      await _testApp(
+        todos: <TodoItem>[
+          _todo(id: 'a', title: '完成首屏任务', dueDate: today),
+          _todo(id: 'b', title: '整理今天的工作', dueDate: today),
+          _todo(id: 'c', title: '给明天留一点空间', dueDate: today),
+        ],
+      ),
+    );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('把今天'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.text('今天很轻盈'), findsOneWidget);
+    expect(find.text('今日任务'), findsOneWidget);
+    expect(find.byType(TaskCard), findsWidgets);
+    expect(tester.getTopLeft(find.byType(TaskCard).first).dy, lessThan(150));
+    expect(find.text('今天很轻盈'), findsNothing);
   });
 
   testWidgets('uses a navigation rail on desktop widths', (tester) async {
@@ -36,7 +49,7 @@ void main() {
     expect(find.byType(NavigationBar), findsNothing);
   });
 
-  testWidgets('adds a task through the editor sheet', (tester) async {
+  testWidgets('adds a task through the summary action', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -45,15 +58,13 @@ void main() {
     await tester.pumpWidget(await _testApp(todos: <TodoItem>[]));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(FloatingActionButton, '新任务'));
+    await tester.tap(find.byKey(const ValueKey<String>('add-task-button')));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextFormField, '要做什么？'),
       '完成 Every ToDo 原型',
     );
     await tester.tap(find.widgetWithText(FilledButton, '加入清单'));
-    await tester.pumpAndSettle();
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -760));
     await tester.pumpAndSettle();
 
     expect(find.text('完成 Every ToDo 原型'), findsWidgets);
@@ -74,5 +85,18 @@ Future<Widget> _testApp({required List<TodoItem> todos}) async {
       ),
     ],
     child: const EveryTodoApp(),
+  );
+}
+
+TodoItem _todo({
+  required String id,
+  required String title,
+  required DateTime dueDate,
+}) {
+  return TodoItem(
+    id: id,
+    title: title,
+    dueDate: dueDate,
+    createdAt: DateTime.now(),
   );
 }

@@ -18,15 +18,11 @@ class BrandMark extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: scheme.primary,
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(size * 0.42),
-                  topRight: Radius.circular(size * 0.18),
-                  bottomRight: Radius.circular(size * 0.42),
-                  bottomLeft: Radius.circular(size * 0.18),
-                ),
+            Material(
+              color: scheme.primary,
+              shape: MaterialShapeBorder(
+                shape: MaterialShapes.cookie4Sided,
+                squash: 1,
               ),
               child: SizedBox.square(
                 dimension: size,
@@ -42,13 +38,13 @@ class BrandMark extends StatelessWidget {
               top: -size * 0.08,
               child: Transform.rotate(
                 angle: math.pi / 4,
-                child: Container(
-                  width: size * 0.24,
-                  height: size * 0.24,
-                  decoration: BoxDecoration(
-                    color: scheme.tertiary,
-                    borderRadius: BorderRadius.circular(size * 0.06),
+                child: Material(
+                  color: scheme.tertiary,
+                  shape: MaterialShapeBorder(
+                    shape: MaterialShapes.diamond,
+                    squash: 1,
                   ),
+                  child: SizedBox.square(dimension: size * 0.24),
                 ),
               ),
             ),
@@ -70,17 +66,14 @@ class BrandLockup extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        BrandMark(size: compact ? 36 : 42),
-        const SizedBox(width: 12),
+        BrandMark(size: compact ? 32 : 40),
+        const SizedBox(width: 10),
         Flexible(
           child: Text(
             'Every ToDo',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w900,
-              letterSpacing: -0.8,
-            ),
+            style: textTheme.titleLarge,
           ),
         ),
       ],

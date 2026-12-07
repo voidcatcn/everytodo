@@ -134,39 +134,34 @@ class _CelebrationLayerState extends State<_CelebrationLayer>
                                     (t / 0.45).clamp(0.0, 1.0),
                                   ) *
                                   0.25,
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: widget.quick ? 12 : 20,
-                        vertical: widget.quick ? 8 : 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: scheme.primary,
-                        borderRadius: BorderRadius.circular(99),
-                        boxShadow: <BoxShadow>[
-                          BoxShadow(
-                            color: scheme.primary.withValues(alpha: 0.26),
-                            blurRadius: 28,
-                            offset: const Offset(0, 12),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.done_all_rounded,
-                            color: scheme.onPrimary,
-                            size: widget.quick ? 18 : 22,
-                          ),
-                          if (!widget.quick) ...[
-                            const SizedBox(width: 9),
-                            Text(
-                              widget.message,
-                              style: Theme.of(context).textTheme.labelLarge
-                                  ?.copyWith(color: scheme.onPrimary),
+                    child: Material(
+                      color: scheme.primary,
+                      elevation: 3,
+                      shadowColor: scheme.shadow,
+                      shape: const StadiumBorder(),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: widget.quick ? 12 : 20,
+                          vertical: widget.quick ? 8 : 12,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.done_all_rounded,
+                              color: scheme.onPrimary,
+                              size: widget.quick ? 18 : 22,
                             ),
+                            if (!widget.quick) ...[
+                              const SizedBox(width: 9),
+                              Text(
+                                widget.message,
+                                style: Theme.of(context).textTheme.labelLarge
+                                    ?.copyWith(color: scheme.onPrimary),
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
                   ),
@@ -218,7 +213,7 @@ class _ParticlePainter extends CustomPainter {
     final haloPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.2
-      ..color = colors.first.withValues(alpha: (1 - haloProgress) * 0.28);
+      ..color = colors.first;
     canvas.drawCircle(origin, 18 + haloProgress * 58, haloPaint);
 
     for (final particle in particles) {
@@ -236,9 +231,7 @@ class _ParticlePainter extends CustomPainter {
             math.sin(particle.angle) * distance + gravity,
           );
       final paint = Paint()
-        ..color = colors[particle.colorIndex % colors.length].withValues(
-          alpha: (1 - localProgress * 0.75).clamp(0.0, 1.0),
-        );
+        ..color = colors[particle.colorIndex % colors.length];
 
       canvas.save();
       canvas.translate(position.dx, position.dy);
