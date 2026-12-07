@@ -1,0 +1,115 @@
+# Every ToDo 架构说明
+
+## 目标
+
+Every ToDo 的核心目标不是把全部逻辑塞进页面，而是把“任务是什么”“任务如何保存”“任务如何展示”拆成三个稳定边界。
+
+## 分层
+
+### Domain
+
+`lib/features/todos/domain`
+
+- `TodoItem`：不可变任务实体
+- `TodoDraft`：新增/编辑输入模型
+- `TodoRepository`：持久化抽象
+
+这一层是纯 Dart，不依赖 Flutter、插件或平台 API。
+
+### Data
+
+`lib/features/todos/data`
+
+- `SharedPreferencesTodoRepository`
+- `SharedPreferencesSettingsRepository`
+
+数据层负责序列化与持久化。更换为 SQLite、云同步或 HarmonyOS 原生存储时，只需实现同一仓储接口。
+
+### Application
+
+`lib/features/todos/application`
+
+- `TodoController` 保存任务状态
+- 视图过滤、排序、今日进度、连续天数均在这里完成
+- 写操作通过串行写入队列持久化，避免快速操作造成旧快照覆盖新快照
+
+`SettingsController` 同样只依赖 `SettingsRepository`。
+
+### Presentation
+
+`lib/features/todos/presentation`
+
+- `HomeShell` 负责响应式导航外壳
+- `TodoPage` 负责当前视图、筛选与搜索
+- `TaskCard`、`TaskEditorSheet` 只处理交互与呈现
+- `CelebrationOverlay` 独立管理正反馈覆盖层
+
+## 依赖方向
+
+```text
+presentation
+    |
+    v
+application
+    |
+    v
+   domain
+    ^
+    |
+   data
+```
+
+`app/bootstrap.dart` 是唯一组装点：
+
+1. 创建 SharedPreferences 实例
+2. 创建仓储实现
+3. 创建 Controller
+4. 初始化状态
+5. 注入 Provider
+6. 启动 MaterialApp
+
+## 响应式策略
+
+- `< 840dp`：底部 `NavigationBar`，单列滚动内容
+- `840dp - 1239dp`：`NavigationRail` + 单列内容
+- `>= 1240dp`：展开式 `NavigationRail` + 宽屏双栏总览
+- 内容区最大宽度 1120dp，避免超宽屏文字行长失控
+- 移动端使用合并式紧凑总览，把任务列表保持在首屏附近
+
+## 动效策略
+
+`AppMotion` 是一个 `ThemeExtension`，统一提供：
+
+- `fast`
+- `standard`
+- `emphasized`
+- `celebration`
+- `enterCurve`
+- `exitCurve`
+
+它同时考虑：
+
+1. 用户是否开启快速模式
+2. 系统是否开启“减少动态效果”
+
+因此任何新组件都可以通过：
+
+```dart
+final motion = AppMotion.of(context);
+```
+
+获得一致且可访问的动效参数，不需要自行判断设置。
+
+## 可测试性
+
+- Controller 接受 `now` 与 `idGenerator` 注入
+- 仓储通过接口替换为测试 Fake
+- Widget 测试覆盖移动端、桌面端导航和新增任务流程
+- Domain 测试覆盖 JSON 往返、筛选、进度与持久化
+
+## 扩展点
+
+- 云同步：新增 `RemoteTodoRepository` 或组合仓储
+- HarmonyOS：新增 OHOS 插件实现，保留现仓储接口
+- 手表端：复用 Domain + Application，替换 Presentation
+- 提醒：新增 `ReminderScheduler` 接口，平台分别实现

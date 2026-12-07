@@ -1,0 +1,132 @@
+# Every ToDo
+
+> 每一件小事，都算数。
+
+Every ToDo 是一个使用 Flutter 构建的跨平台待办应用。它以 Material Design 3 Expressive（MD3E）为核心视觉语言，通过富有节奏感的排版、非对称圆角、表现力色彩和弹簧动效，让完成任务的过程更有正反馈。
+
+## 功能
+
+- **今日 / 即将到来 / 全部 / 已完成** 四种任务视图
+- 任务新增、编辑、删除、完成与撤销
+- 分类、优先级、日期、备注
+- 搜索与分类筛选
+- 今日进度、连续完成天数、今日/累计完成统计
+- 完成任务时的彩纸、勾选动画、鼓励提示与可选触感反馈
+- **快速模式**：只保留短促的勾选、切换与轻量反馈，跳过长时庆祝动效
+- 浅色 / 深色 / 跟随系统
+- 本地持久化，无需账号与网络
+- 响应式布局：手机底部导航、桌面侧边导航、宽屏双栏总览
+
+## 设计
+
+Every ToDo 使用 Flutter 官方 `material_ui` 包中的 MD3E 能力：
+
+- `DynamicSchemeVariant.expressive` 生成表现力色彩方案
+- `StyleVariant.material3Expressive` 启用 Expressive 按钮样式
+- `Durations`、`Easing` 与 `Springs` 使用 Material 动效令牌
+- 自定义非对称圆角、进度环、彩纸覆盖层与状态过渡
+- 自动尊重系统的“减少动态效果”设置
+
+“快速模式”不会关闭反馈，而是将动效压缩为约 100–220ms 的短反馈。
+
+## 预览
+
+| 桌面端 | 移动端 |
+| --- | --- |
+| ![桌面端浅色预览](docs/screenshots/desktop.png) | ![移动端预览](docs/screenshots/mobile.png) |
+
+![桌面端深色预览](docs/screenshots/desktop-dark.png)
+
+## 架构
+
+```text
+lib/
+  app/                     # 启动、依赖组装、主题、动效令牌
+  core/                    # 纯 Dart 工具
+  features/
+    todos/
+      domain/              # TodoItem、TodoDraft、仓储接口
+      data/                # SharedPreferences 仓储实现
+      application/         # TodoController、视图模型
+      presentation/        # 页面、编辑器、任务卡片、筛选
+    settings/
+      domain/              # AppSettings、设置仓储接口
+      data/                # SharedPreferences 设置仓储
+      application/         # SettingsController
+      presentation/        # 设置面板
+  shared/                  # 跨功能视觉组件与反馈层
+```
+
+依赖方向固定为：
+
+```text
+presentation -> application -> domain <- data
+```
+
+领域层不依赖 Flutter；数据层只实现领域仓储接口；页面通过 Provider 消费 Controller。未来接入云同步、HarmonyOS 或手表端时，可替换仓储实现而不重写业务核心。
+
+更完整的说明见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
+
+## 支持平台
+
+| 平台 | 状态 | 说明 |
+| --- | --- | --- |
+| Android | 已生成 | Flutter stable |
+| iOS | 已生成 | Flutter stable |
+| macOS | 已生成 | Flutter stable |
+| Linux | 已生成 | Flutter stable |
+| Windows | 已生成 | Flutter stable |
+| HarmonyOS | 适配路径就绪 | 使用 Flutter OHOS 工具链生成 `ohos/` 宿主；业务核心与 UI 无需改动 |
+| Web | 已生成（额外） | 便于预览与快速验收 |
+| 手表系统 | 路线图 | 复用领域模型，单独设计小屏与低功耗交互 |
+
+HarmonyOS 工具链生成和插件替换步骤见 [docs/HARMONYOS.md](docs/HARMONYOS.md)。
+
+## 运行
+
+```bash
+flutter pub get
+flutter run
+```
+
+指定平台：
+
+```bash
+flutter run -d windows
+flutter run -d macos
+flutter run -d linux
+flutter run -d android
+flutter run -d ios
+```
+
+Web 预览：
+
+```bash
+flutter run -d web-server --web-port 8080
+```
+
+## 验证
+
+```bash
+flutter analyze
+flutter test
+flutter build web --release
+```
+
+当前仓库已通过：
+
+- `flutter analyze`：0 个问题
+- `flutter test`：11 项测试全部通过
+- `flutter build web --release`：构建成功
+
+## 路线图
+
+- HarmonyOS 宿主工程与 `shared_preferences_ohos` 插件联调
+- 手表端小屏交互与专注计时
+- 可选的加密云同步
+- 导入 / 导出与平台提醒
+- 自定义主题种子色与更多 MD3E 形状方案
+
+## License
+
+MIT，详见 [LICENSE](LICENSE)。

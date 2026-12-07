@@ -1,0 +1,33 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../domain/app_settings.dart';
+import '../domain/settings_repository.dart';
+
+class SharedPreferencesSettingsRepository implements SettingsRepository {
+  const SharedPreferencesSettingsRepository(this._preferences);
+
+  static const String _storageKey = 'every_todo.settings.v1';
+
+  final SharedPreferences _preferences;
+
+  @override
+  Future<AppSettings?> load() async {
+    final raw = _preferences.getString(_storageKey);
+    if (raw == null) return null;
+
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map<String, dynamic>) return null;
+      return AppSettings.fromJson(decoded);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> save(AppSettings settings) async {
+    await _preferences.setString(_storageKey, jsonEncode(settings.toJson()));
+  }
+}

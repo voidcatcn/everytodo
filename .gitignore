@@ -121,3 +121,25 @@ app.*.symbols
 !**/ios/**/default.perspectivev3
 !/packages/flutter_tools/test/data/dart_dependencies_test/**/.packages
 !/dev/ci/**/Gemfile.lock
+
+# Local preview artifacts
+.edge-*/
+.preview-server.pid
+test/encoding_probe.txt
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# App dependency lockfile must be committed
+!pubspec.lock
+
+# Ignore local browser debug markers
+.edge-*.pid
