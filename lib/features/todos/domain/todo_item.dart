@@ -1,4 +1,5 @@
 import '../../../core/utils/date_time_x.dart';
+import 'todo_recurrence.dart';
 
 enum TodoCategory {
   inbox('收件箱'),
@@ -34,6 +35,7 @@ class TodoItem {
     this.priority = TodoPriority.normal,
     this.dueDate,
     this.completedAt,
+    this.recurrence,
   });
 
   final String id;
@@ -44,8 +46,10 @@ class TodoItem {
   final DateTime? dueDate;
   final DateTime createdAt;
   final DateTime? completedAt;
+  final TodoRecurrence? recurrence;
 
   bool get isCompleted => completedAt != null;
+  bool get repeats => recurrence != null;
 
   bool isOverdue(DateTime now) {
     final due = dueDate;
@@ -59,6 +63,7 @@ class TodoItem {
     TodoPriority? priority,
     Object? dueDate = _unset,
     Object? completedAt = _unset,
+    Object? recurrence = _unset,
   }) {
     return TodoItem(
       id: id,
@@ -71,6 +76,9 @@ class TodoItem {
       completedAt: identical(completedAt, _unset)
           ? this.completedAt
           : completedAt as DateTime?,
+      recurrence: identical(recurrence, _unset)
+          ? this.recurrence
+          : recurrence as TodoRecurrence?,
     );
   }
 
@@ -83,11 +91,13 @@ class TodoItem {
     'dueDate': dueDate?.toIso8601String(),
     'createdAt': createdAt.toIso8601String(),
     'completedAt': completedAt?.toIso8601String(),
+    'recurrence': recurrence?.toJson(),
   };
 
   factory TodoItem.fromJson(Map<String, dynamic> json) {
     final categoryName = json['category'] as String?;
     final priorityName = json['priority'] as String?;
+    final recurrenceJson = json['recurrence'];
 
     return TodoItem(
       id: json['id'] as String,
@@ -104,6 +114,9 @@ class TodoItem {
       dueDate: _tryParseDate(json['dueDate']),
       createdAt: _tryParseDate(json['createdAt']) ?? DateTime.now(),
       completedAt: _tryParseDate(json['completedAt']),
+      recurrence: recurrenceJson is Map<String, dynamic>
+          ? TodoRecurrence.fromJson(recurrenceJson)
+          : null,
     );
   }
 }

@@ -74,6 +74,93 @@ void main() {
 
     expect(find.text('完成 Every ToDo 原型'), findsWidgets);
   });
+  testWidgets('opens settings as a dedicated page', (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(await _testApp(todos: <TodoItem>[]));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('设置').first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BackButton), findsOneWidget);
+    expect(find.text('动效与反馈'), findsOneWidget);
+    expect(find.text('快速模式'), findsOneWidget);
+    expect(find.text('跨平台'), findsOneWidget);
+  });
+
+  testWidgets('batch deletes selected tasks', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final today = DateTime.now();
+
+    await tester.pumpWidget(
+      await _testApp(
+        todos: <TodoItem>[
+          _todo(id: 'a', title: 'Task A', dueDate: today),
+          _todo(id: 'b', title: 'Task B', dueDate: today),
+          _todo(id: 'c', title: 'Task C', dueDate: today),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final taskA = find.ancestor(
+      of: find.text('Task A'),
+      matching: find.byType(TaskCard),
+    );
+    final taskB = find.ancestor(
+      of: find.text('Task B'),
+      matching: find.byType(TaskCard),
+    );
+
+    await tester.longPress(taskA);
+    await tester.pumpAndSettle();
+    expect(find.text('已选择 1 项'), findsOneWidget);
+
+    await tester.tap(taskB);
+    await tester.pumpAndSettle();
+    expect(find.text('已选择 2 项'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('删除所选任务'));
+    await tester.pumpAndSettle();
+    expect(find.text('删除 2 条任务？'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, '删除'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Task A'), findsNothing);
+    expect(find.text('Task B'), findsNothing);
+    expect(find.text('Task C'), findsOneWidget);
+  });
+  testWidgets('task editor exposes weekly and monthly scheduling', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(await _testApp(todos: <TodoItem>[]));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('add-task-button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('每周'), findsOneWidget);
+    expect(find.text('每月'), findsOneWidget);
+
+    await tester.tap(find.text('每周'));
+    await tester.pumpAndSettle();
+    expect(find.text('每周几'), findsOneWidget);
+
+    await tester.tap(find.text('每月'));
+    await tester.pumpAndSettle();
+    expect(find.text('每月几日'), findsOneWidget);
+  });
 }
 
 Future<Widget> _testApp({required List<TodoItem> todos}) async {

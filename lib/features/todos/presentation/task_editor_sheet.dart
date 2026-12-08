@@ -3,7 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/utils/date_time_x.dart';
 import '../domain/todo_draft.dart';
 import '../domain/todo_item.dart';
+import '../domain/todo_recurrence.dart';
 import 'todo_visuals.dart';
+
+enum _RepeatChoice { none, weekly, monthly }
 
 sealed class TaskEditorResult {
   const TaskEditorResult();
@@ -50,6 +53,9 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
   late TodoCategory _category;
   late TodoPriority _priority;
   late DateTime? _dueDate;
+  late _RepeatChoice _repeatChoice;
+  late int _weekday;
+  late int _monthDay;
 
   bool get _isEditing => widget.task != null;
 
@@ -62,6 +68,15 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
     _category = task?.category ?? TodoCategory.inbox;
     _priority = task?.priority ?? TodoPriority.normal;
     _dueDate = task?.dueDate ?? widget.initialDueDate;
+    final recurrence = task?.recurrence;
+    final seedDate = _dueDate ?? DateTime.now();
+    _weekday = recurrence?.weekday ?? seedDate.weekday;
+    _monthDay = recurrence?.monthDay ?? seedDate.day;
+    _repeatChoice = switch (recurrence?.type) {
+      TodoRecurrenceType.weekly => _RepeatChoice.weekly,
+      TodoRecurrenceType.monthly => _RepeatChoice.monthly,
+      null => _RepeatChoice.none,
+    };
   }
 
   @override
@@ -211,47 +226,7 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                       },
                     ),
                     const SizedBox(height: 22),
-                    const _FieldLabel(label: '什么时候做'),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        ChoiceChip(
-                          label: const Text('不设日期'),
-                          selected: _dueDate == null,
-                          onSelected: (_) {
-                            setState(() => _dueDate = null);
-                          },
-                        ),
-                        ChoiceChip(
-                          label: const Text('今天'),
-                          selected: _dueDate?.isSameDate(today) ?? false,
-                          onSelected: (_) {
-                            setState(() => _dueDate = today);
-                          },
-                        ),
-                        ChoiceChip(
-                          label: const Text('明天'),
-                          selected: _dueDate?.isSameDate(tomorrow) ?? false,
-                          onSelected: (_) {
-                            setState(() => _dueDate = tomorrow);
-                          },
-                        ),
-                        ChoiceChip(
-                          avatar: const Icon(
-                            Icons.calendar_month_rounded,
-                            size: 18,
-                          ),
-                          label: Text(_customDateLabel(today, tomorrow)),
-                          selected:
-                              _dueDate != null &&
-                              !_dueDate!.isSameDate(today) &&
-                              !_dueDate!.isSameDate(tomorrow),
-                          onSelected: (_) => _pickDate(today),
-                        ),
-                      ],
-                    ),
+                    _buildScheduleSection(today, tomorrow),
                     const SizedBox(height: 30),
                     Row(
                       children: [
@@ -282,6 +257,194 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
     );
   }
 
+  Widget _buildScheduleSection(DateTime today, DateTime tomorrow) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final recurrence = switch (_repeatChoice) {
+      _RepeatChoice.none => null,
+      _RepeatChoice.weekly => TodoRecurrence.weekly(_weekday),
+      _RepeatChoice.monthly => TodoRecurrence.monthly(_monthDay),
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _FieldLabel(label: '计划与重复'),
+        const SizedBox(height: 10),
+        SegmentedButton<_RepeatChoice>(
+          segments: const <ButtonSegment<_RepeatChoice>>[
+            ButtonSegment<_RepeatChoice>(
+              value: _RepeatChoice.none,
+              icon: Icon(Icons.event_busy_rounded),
+              label: Text('不重复'),
+            ),
+            ButtonSegment<_RepeatChoice>(
+              value: _RepeatChoice.weekly,
+              icon: Icon(Icons.repeat_rounded),
+              label: Text('每周'),
+            ),
+            ButtonSegment<_RepeatChoice>(
+              value: _RepeatChoice.monthly,
+              icon: Icon(Icons.calendar_view_month_rounded),
+              label: Text('每月'),
+            ),
+          ],
+          selected: <_RepeatChoice>{_repeatChoice},
+          onSelectionChanged: (selection) {
+            _setRepeatChoice(selection.first, today);
+          },
+        ),
+        const SizedBox(height: 12),
+        if (_repeatChoice == _RepeatChoice.none)
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              ChoiceChip(
+                label: const Text('不设日期'),
+                selected: _dueDate == null,
+                onSelected: (_) {
+                  setState(() => _dueDate = null);
+                },
+              ),
+              ChoiceChip(
+                label: const Text('今天'),
+                selected: _dueDate?.isSameDate(today) ?? false,
+                onSelected: (_) {
+                  setState(() => _dueDate = today);
+                },
+              ),
+              ChoiceChip(
+                label: const Text('明天'),
+                selected: _dueDate?.isSameDate(tomorrow) ?? false,
+                onSelected: (_) {
+                  setState(() => _dueDate = tomorrow);
+                },
+              ),
+              ChoiceChip(
+                avatar: const Icon(Icons.calendar_month_rounded, size: 18),
+                label: Text(_customDateLabel(today, tomorrow)),
+                selected:
+                    _dueDate != null &&
+                    !_dueDate!.isSameDate(today) &&
+                    !_dueDate!.isSameDate(tomorrow),
+                onSelected: (_) => _pickDate(today),
+              ),
+            ],
+          )
+        else ...[
+          DecoratedBox(
+            decoration: ShapeDecoration(
+              color: scheme.surfaceContainerHigh,
+              shape: const StadiumBorder(),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.event_repeat_rounded,
+                    size: 18,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '下次：${friendlyDateLabel(_dueDate ?? today, relativeTo: today)}',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          if (_repeatChoice == _RepeatChoice.weekly)
+            DropdownButtonFormField<int>(
+              key: ValueKey<String>('weekly-day-$_weekday'),
+              initialValue: _weekday,
+              decoration: const InputDecoration(labelText: '每周几'),
+              items: List<DropdownMenuItem<int>>.generate(
+                DateTime.daysPerWeek,
+                (index) {
+                  final weekday = index + 1;
+                  return DropdownMenuItem<int>(
+                    value: weekday,
+                    child: Text('周${_weekdayLabel(weekday)}'),
+                  );
+                },
+              ),
+              onChanged: (value) {
+                if (value == null) return;
+                setState(() {
+                  _weekday = value;
+                  _dueDate = TodoRecurrence.weekly(value)
+                      .nextOccurrence(today, inclusive: true);
+                });
+              },
+            )
+          else ...[
+            DropdownButtonFormField<int>(
+              key: ValueKey<String>('monthly-day-$_monthDay'),
+              initialValue: _monthDay,
+              decoration: const InputDecoration(labelText: '每月几日'),
+              items: List<DropdownMenuItem<int>>.generate(31, (index) {
+                final day = index + 1;
+                return DropdownMenuItem<int>(value: day, child: Text('$day 日'));
+              }),
+              onChanged: (value) {
+                if (value == null) return;
+                setState(() {
+                  _monthDay = value;
+                  _dueDate = TodoRecurrence.monthly(value)
+                      .nextOccurrence(today, inclusive: true);
+                });
+              },
+            ),
+            const SizedBox(height: 6),
+            Text(
+              '若当月没有该日期，将安排在当月最后一天。',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ],
+        if (recurrence != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            recurrence.label,
+            style: theme.textTheme.labelMedium?.copyWith(color: scheme.primary),
+          ),
+        ],
+      ],
+    );
+  }
+
+  void _setRepeatChoice(_RepeatChoice choice, DateTime today) {
+    setState(() {
+      _repeatChoice = choice;
+      switch (choice) {
+        case _RepeatChoice.none:
+          return;
+        case _RepeatChoice.weekly:
+          _weekday = _dueDate?.weekday ?? today.weekday;
+          _dueDate = TodoRecurrence.weekly(_weekday)
+              .nextOccurrence(today, inclusive: true);
+        case _RepeatChoice.monthly:
+          _monthDay = _dueDate?.day ?? today.day;
+          _dueDate = TodoRecurrence.monthly(_monthDay)
+              .nextOccurrence(today, inclusive: true);
+      }
+    });
+  }
+
+  String _weekdayLabel(int weekday) {
+    return const <String>['一', '二', '三', '四', '五', '六', '日'][weekday - 1];
+  }
+
   String _customDateLabel(DateTime today, DateTime tomorrow) {
     final date = _dueDate;
     if (date == null || date.isSameDate(today) || date.isSameDate(tomorrow)) {
@@ -307,6 +470,13 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
 
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    final recurrence = switch (_repeatChoice) {
+      _RepeatChoice.none => null,
+      _RepeatChoice.weekly => TodoRecurrence.weekly(_weekday),
+      _RepeatChoice.monthly => TodoRecurrence.monthly(_monthDay),
+    };
+    final dueDate =
+        recurrence?.nextOccurrence(DateTime.now(), inclusive: true) ?? _dueDate;
     Navigator.of(context).pop(
       SaveTaskResult(
         TodoDraft(
@@ -314,7 +484,8 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
           note: _noteController.text,
           category: _category,
           priority: _priority,
-          dueDate: _dueDate,
+          dueDate: dueDate,
+          recurrence: recurrence,
         ),
       ),
     );

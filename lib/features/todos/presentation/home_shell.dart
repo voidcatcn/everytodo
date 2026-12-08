@@ -43,7 +43,7 @@ class _HomeShellState extends State<HomeShell> {
                       selectedView: _view,
                       extended: extendedRail,
                       onSelected: _selectView,
-                      onOpenSettings: () => showSettingsSheet(context),
+                      onOpenSettings: () => openSettingsPage(context),
                     ),
                   Expanded(
                     child: TodoPage(
@@ -59,7 +59,7 @@ class _HomeShellState extends State<HomeShell> {
                       },
                       onAdd: () => _openTaskEditor(),
                       onEdit: (todo) => _openTaskEditor(task: todo),
-                      onOpenSettings: () => showSettingsSheet(context),
+                      onOpenSettings: () => openSettingsPage(context),
                     ),
                   ),
                 ],

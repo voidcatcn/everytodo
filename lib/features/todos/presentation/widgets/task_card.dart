@@ -11,12 +11,18 @@ class TaskCard extends StatefulWidget {
     required this.todo,
     required this.onToggle,
     required this.onEdit,
+    this.onSelect,
+    this.selectionMode = false,
+    this.selected = false,
     this.now,
   });
 
   final TodoItem todo;
   final VoidCallback onToggle;
   final VoidCallback onEdit;
+  final VoidCallback? onSelect;
+  final bool selectionMode;
+  final bool selected;
   final DateTime? now;
 
   @override
@@ -40,7 +46,11 @@ class _TaskCardState extends State<TaskCard> {
 
     return Material(
       key: ValueKey<String>('task-card-surface-${widget.todo.id}'),
-      color: completed ? scheme.surfaceContainer : scheme.surfaceContainerLow,
+      color: widget.selected
+          ? scheme.secondaryContainer
+          : completed
+          ? scheme.surfaceContainer
+          : scheme.surfaceContainerLow,
       elevation: _hovered ? 1 : 0,
       shadowColor: scheme.shadow,
       shape: shape,
@@ -49,16 +59,20 @@ class _TaskCardState extends State<TaskCard> {
         onEnter: (_) => setState(() => _hovered = true),
         onExit: (_) => setState(() => _hovered = false),
         child: InkWell(
-          onTap: widget.onEdit,
+          onTap: widget.selectionMode ? widget.onSelect : widget.onEdit,
+          onLongPress: widget.onSelect,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _CompletionButton(
-                  completed: completed,
-                  onPressed: widget.onToggle,
-                ),
+                if (widget.selectionMode)
+                  _SelectionIndicator(selected: widget.selected)
+                else
+                  _CompletionButton(
+                    completed: completed,
+                    onPressed: widget.onToggle,
+                  ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -116,6 +130,13 @@ class _TaskCardState extends State<TaskCard> {
                                   ? scheme.onErrorContainer
                                   : scheme.onSurfaceVariant,
                             ),
+                          if (todo.recurrence case final recurrence?)
+                            _MetaPill(
+                              icon: Icons.repeat_rounded,
+                              label: recurrence.label,
+                              background: scheme.surfaceContainerHighest,
+                              foreground: scheme.onSurfaceVariant,
+                            ),
                           if (todo.priority == TodoPriority.high)
                             _MetaPill(
                               icon: Icons.bolt_rounded,
@@ -128,22 +149,51 @@ class _TaskCardState extends State<TaskCard> {
                     ],
                   ),
                 ),
-                const SizedBox(width: 4),
-                AnimatedOpacity(
-                  opacity: _hovered ? 1 : 0.72,
-                  duration: AppMotion.of(context).fast,
-                  child: IconButton(
-                    tooltip: '编辑任务',
-                    onPressed: widget.onEdit,
-                    icon: const Icon(Icons.edit_outlined),
-                    visualDensity: VisualDensity.compact,
+                if (!widget.selectionMode) ...[
+                  const SizedBox(width: 4),
+                  AnimatedOpacity(
+                    opacity: _hovered ? 1 : 0.72,
+                    duration: AppMotion.of(context).fast,
+                    child: IconButton(
+                      tooltip: '编辑任务',
+                      onPressed: widget.onEdit,
+                      icon: const Icon(Icons.edit_outlined),
+                      visualDensity: VisualDensity.compact,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _SelectionIndicator extends StatelessWidget {
+  const _SelectionIndicator({required this.selected});
+
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return AnimatedContainer(
+      duration: AppMotion.of(context).fast,
+      width: 40,
+      height: 40,
+      decoration: ShapeDecoration(
+        color: selected ? scheme.primary : scheme.surfaceContainerHighest,
+        shape: StadiumBorder(
+          side: BorderSide(
+            color: selected ? scheme.primary : scheme.outlineVariant,
+          ),
+        ),
+      ),
+      child: selected
+          ? Icon(Icons.check_rounded, color: scheme.onPrimary, size: 22)
+          : null,
     );
   }
 }

@@ -10,10 +10,15 @@ import '../domain/todo_repository.dart';
 import 'todo_view.dart';
 
 class TodoToggleResult {
-  const TodoToggleResult({required this.todo, required this.nowCompleted});
+  const TodoToggleResult({
+    required this.todo,
+    required this.nowCompleted,
+    this.nextOccurrenceId,
+  });
 
   final TodoItem todo;
   final bool nowCompleted;
+  final String? nextOccurrenceId;
 }
 
 class TodayProgress {
@@ -150,6 +155,7 @@ class TodoController extends ChangeNotifier {
       category: draft.category,
       priority: draft.priority,
       dueDate: draft.dueDate?.dateOnly,
+      recurrence: draft.recurrence,
       createdAt: now,
     );
     _todos = <TodoItem>[todo, ..._todos];
@@ -166,6 +172,7 @@ class TodoController extends ChangeNotifier {
         category: draft.category,
         priority: draft.priority,
         dueDate: draft.dueDate?.dateOnly,
+        recurrence: draft.recurrence,
       ),
     );
   }
@@ -177,19 +184,82 @@ class TodoController extends ChangeNotifier {
     }
 
     final current = _todos[index];
-    final nowCompleted = !current.isCompleted;
-    final updated = current.copyWith(completedAt: nowCompleted ? _now() : null);
+    if (current.isCompleted) {
+      final reopened = current.copyWith(completedAt: null);
+      _todos = <TodoItem>[
+        ..._todos.take(index),
+        reopened,
+        ..._todos.skip(index + 1),
+      ];
+      _commit();
+      return TodoToggleResult(todo: reopened, nowCompleted: false);
+    }
+
+    final now = _now();
+    final completed = current.copyWith(completedAt: now);
+    TodoItem? nextOccurrence;
+
+    if (current.recurrence case final recurrence?) {
+      final dueDate = current.dueDate;
+      final recurrenceBase = dueDate != null && dueDate.isAfter(now)
+          ? dueDate
+          : now;
+      nextOccurrence = TodoItem(
+        id: _idGenerator(),
+        title: current.title,
+        note: current.note,
+        category: current.category,
+        priority: current.priority,
+        dueDate: recurrence.nextOccurrence(recurrenceBase),
+        recurrence: recurrence,
+        createdAt: now,
+      );
+    }
+
     _todos = <TodoItem>[
       ..._todos.take(index),
-      updated,
+      completed,
+      ?nextOccurrence,
       ..._todos.skip(index + 1),
     ];
     _commit();
-    return TodoToggleResult(todo: updated, nowCompleted: nowCompleted);
+    return TodoToggleResult(
+      todo: completed,
+      nowCompleted: true,
+      nextOccurrenceId: nextOccurrence?.id,
+    );
+  }
+
+  void undoCompletion(String id, {String? nextOccurrenceId}) {
+    var nextTodos = _todos;
+    if (nextOccurrenceId != null) {
+      nextTodos = nextTodos
+          .where((todo) => todo.id != nextOccurrenceId)
+          .toList(growable: false);
+    }
+
+    final index = nextTodos.indexWhere((todo) => todo.id == id);
+    if (index == -1) return;
+    final reopened = nextTodos[index].copyWith(completedAt: null);
+    _todos = <TodoItem>[
+      ...nextTodos.take(index),
+      reopened,
+      ...nextTodos.skip(index + 1),
+    ];
+    _commit();
   }
 
   void deleteTodo(String id) {
     _todos = _todos.where((todo) => todo.id != id).toList(growable: false);
+    _commit();
+  }
+
+  void deleteTodos(Iterable<String> ids) {
+    final selected = ids.toSet();
+    if (selected.isEmpty) return;
+    _todos = _todos
+        .where((todo) => !selected.contains(todo.id))
+        .toList(growable: false);
     _commit();
   }
 

@@ -12,6 +12,7 @@ Every ToDo 的核心目标不是把全部逻辑塞进页面，而是把“任务
 
 - `TodoItem`：不可变任务实体
 - `TodoDraft`：新增/编辑输入模型
+- `TodoRecurrence`：每周/每月重复规则与下一次日期计算
 - `TodoRepository`：持久化抽象
 
 这一层是纯 Dart，不依赖 Flutter、插件或平台 API。
@@ -32,6 +33,8 @@ Every ToDo 的核心目标不是把全部逻辑塞进页面，而是把“任务
 - `TodoController` 保存任务状态
 - 视图过滤、排序、今日进度、连续天数均在这里完成
 - 写操作通过串行写入队列持久化，避免快速操作造成旧快照覆盖新快照
+- 完成周期任务时保留完成记录，并自动生成下一次实例；撤销会回滚新实例
+- 批量删除通过一次状态提交完成
 
 `SettingsController` 同样只依赖 `SettingsRepository`。
 
@@ -40,6 +43,7 @@ Every ToDo 的核心目标不是把全部逻辑塞进页面，而是把“任务
 `lib/features/todos/presentation`
 
 - `HomeShell` 负责响应式导航外壳
+- `SettingsPage` 使用独立路由页面，而非底部弹层
 - `TodoPage` 负责当前视图、筛选与搜索
 - `TaskCard`、`TaskEditorSheet` 只处理交互与呈现
 - `CelebrationOverlay` 独立管理正反馈覆盖层
@@ -74,9 +78,17 @@ application
 - `840dp - 1239dp`：`NavigationRail` + 单列内容
 - `>= 1240dp`：展开式 `NavigationRail` + 任务优先的单列工作区
 - 内容区最大宽度 980dp，避免超宽屏文字行长失控
-- 进度、新建、搜索、筛选合并进顶部任务栏，任务卡从首屏顶部附近直接开始\n- 分类筛选按需展开，不用常驻筛选区挤占任务空间
+- 进度、新建、搜索、筛选合并进顶部任务栏，任务卡从首屏顶部附近直接开始
+- 分类筛选按需展开，不用常驻筛选区挤占任务空间
 
-## 颜色策略\n\n- 不声明任何十六进制色值或自定义 RGB 颜色\n- 所有组件只消费 `ColorScheme` 的 MD3E 色彩角色\n- 主题从框架 MD3 基线色彩角色生成 `DynamicSchemeVariant.expressive` 方案\n- 过期、优先级、分类等语义分别使用 `errorContainer`、`tertiaryContainer`、`primary/secondary/tertiaryContainer` 角色\n\n## 动效策略
+## 颜色策略
+
+- 不声明任何十六进制色值或自定义 RGB 颜色
+- 所有组件只消费 `ColorScheme` 的 MD3E 色彩角色
+- 主题从框架 MD3 基线色彩角色生成 `DynamicSchemeVariant.expressive` 方案
+- 过期、优先级、分类等语义分别使用 `errorContainer`、`tertiaryContainer`、`primary/secondary/tertiaryContainer` 角色
+
+## 动效策略
 
 `AppMotion` 是一个 `ThemeExtension`，统一提供：
 
@@ -104,7 +116,8 @@ final motion = AppMotion.of(context);
 
 - Controller 接受 `now` 与 `idGenerator` 注入
 - 仓储通过接口替换为测试 Fake
-- Widget 测试覆盖移动端、桌面端导航和新增任务流程
+- Widget 测试覆盖移动端、桌面端导航、独立设置页、批量删除与周期计划入口
+- Controller 测试覆盖周期任务生成、撤销和批量删除
 - Domain 测试覆盖 JSON 往返、筛选、进度与持久化
 
 ## 扩展点

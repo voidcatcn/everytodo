@@ -1,4 +1,5 @@
 import 'todo_item.dart';
+import 'todo_recurrence.dart';
 
 class TodoDraft {
   const TodoDraft({
@@ -7,6 +8,7 @@ class TodoDraft {
     this.category = TodoCategory.inbox,
     this.priority = TodoPriority.normal,
     this.dueDate,
+    this.recurrence,
   });
 
   final String title;
@@ -14,4 +16,5 @@ class TodoDraft {
   final TodoCategory category;
   final TodoPriority priority;
   final DateTime? dueDate;
+  final TodoRecurrence? recurrence;
 }

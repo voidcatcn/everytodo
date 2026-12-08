@@ -1,4 +1,5 @@
 import 'package:every_todo/features/todos/domain/todo_item.dart';
+import 'package:every_todo/features/todos/domain/todo_recurrence.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -12,6 +13,7 @@ void main() {
       dueDate: DateTime(2026, 12, 8),
       createdAt: DateTime(2026, 12, 7, 9, 30),
       completedAt: DateTime(2026, 12, 7, 10),
+      recurrence: TodoRecurrence.monthly(1),
     );
 
     final restored = TodoItem.fromJson(todo.toJson());
@@ -24,6 +26,7 @@ void main() {
     expect(restored.dueDate, todo.dueDate);
     expect(restored.createdAt, todo.createdAt);
     expect(restored.completedAt, todo.completedAt);
+    expect(restored.recurrence, todo.recurrence);
   });
 
   test('copyWith can clear a completed state', () {

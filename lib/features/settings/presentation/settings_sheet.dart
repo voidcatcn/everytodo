@@ -6,18 +6,14 @@ import '../../../shared/widgets/brand_mark.dart';
 import '../application/settings_controller.dart';
 import '../domain/app_settings.dart';
 
-Future<void> showSettingsSheet(BuildContext context) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    constraints: const BoxConstraints(maxWidth: 680),
-    builder: (_) => const SettingsSheet(),
-  );
+Future<void> openSettingsPage(BuildContext context) {
+  return Navigator.of(
+    context,
+  ).push<void>(MaterialPageRoute<void>(builder: (_) => const SettingsPage()));
 }
 
-class SettingsSheet extends StatelessWidget {
-  const SettingsSheet({super.key});
+class SettingsPage extends StatelessWidget {
+  const SettingsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -27,42 +23,26 @@ class SettingsSheet extends StatelessWidget {
     final scheme = theme.colorScheme;
     final motion = AppMotion.of(context);
 
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+    return Scaffold(
+      backgroundColor: scheme.surface,
+      appBar: AppBar(
+        title: const Row(
+          children: [BrandMark(size: 30), SizedBox(width: 10), Text('设置')],
+        ),
       ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(22, 2, 22, 34),
+      body: SafeArea(
+        top: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 620),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(24, 18, 24, 40),
               children: [
-                Row(
-                  children: [
-                    const BrandMark(size: 44),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('设置', style: theme.textTheme.headlineMedium),
-                          Text(
-                            '把 Every ToDo 调成你喜欢的样子',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: '关闭设置',
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close_rounded),
-                    ),
-                  ],
+                Text(
+                  '把 Every ToDo 调成适合你的节奏。',
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(height: 28),
                 const _SectionTitle(label: '外观'),
@@ -90,7 +70,7 @@ class SettingsSheet extends StatelessWidget {
                     controller.setThemePreference(selection.first);
                   },
                 ),
-                const SizedBox(height: 26),
+                const SizedBox(height: 28),
                 const _SectionTitle(label: '动效与反馈'),
                 const SizedBox(height: 12),
                 _SettingsCard(
@@ -129,33 +109,35 @@ class SettingsSheet extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: scheme.primaryContainer,
+                Material(
+                  color: scheme.primaryContainer,
+                  shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(28),
                   ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        motion.quick
-                            ? Icons.fast_forward_rounded
-                            : Icons.auto_awesome_rounded,
-                        color: scheme.onPrimaryContainer,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
+                  child: Padding(
+                    padding: const EdgeInsets.all(18),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
                           motion.quick
-                              ? '当前使用 MD3E 快速动效：反馈更利落，仍保留完成任务时的即时满足感。'
-                              : '当前使用完整 MD3E 动效：弹簧、彩纸与庆祝提示会一起出现。',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: scheme.onPrimaryContainer,
+                              ? Icons.fast_forward_rounded
+                              : Icons.auto_awesome_rounded,
+                          color: scheme.onPrimaryContainer,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            motion.quick
+                                ? '当前使用 MD3E 快速动效：反馈更利落，仍保留完成任务时的即时满足感。'
+                                : '当前使用完整 MD3E 动效：弹簧、彩纸与庆祝提示会一起出现。',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.onPrimaryContainer,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 28),
@@ -181,19 +163,21 @@ class SettingsSheet extends StatelessWidget {
                       leading: const Icon(Icons.phone_android_rounded),
                       title: const Text('HarmonyOS'),
                       subtitle: const Text('通过 Flutter OHOS 工具链接入，核心层无需改动。'),
-                      trailing: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
+                      trailing: DecoratedBox(
                         decoration: ShapeDecoration(
                           color: scheme.secondaryContainer,
                           shape: const StadiumBorder(),
                         ),
-                        child: Text(
-                          '适配层',
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: scheme.onSecondaryContainer,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          child: Text(
+                            '适配层',
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: scheme.onSecondaryContainer,
+                            ),
                           ),
                         ),
                       ),
@@ -252,12 +236,13 @@ class _SettingsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Container(
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
+    return Material(
+      color: scheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: scheme.outlineVariant),
+        side: BorderSide(color: scheme.outlineVariant),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(children: children),
     );
   }

@@ -14,6 +14,8 @@ import '../domain/todo_item.dart';
 import 'todo_visuals.dart';
 import 'widgets/task_card.dart';
 
+enum _TodoPageMenuAction { select, settings }
+
 class TodoPage extends StatefulWidget {
   const TodoPage({
     super.key,
@@ -47,6 +49,8 @@ class _TodoPageState extends State<TodoPage> {
   late final FocusNode _searchFocusNode;
   bool _searchVisible = false;
   bool _filtersVisible = false;
+  bool _selectionMode = false;
+  final Set<String> _selectedIds = <String>{};
 
   @override
   void initState() {
@@ -63,6 +67,12 @@ class _TodoPageState extends State<TodoPage> {
         text: widget.searchQuery,
         selection: TextSelection.collapsed(offset: widget.searchQuery.length),
       );
+    }
+    if (oldWidget.view != widget.view) {
+      _selectionMode = false;
+      _selectedIds.clear();
+      _searchVisible = false;
+      _filtersVisible = false;
     }
   }
 
@@ -83,6 +93,9 @@ class _TodoPageState extends State<TodoPage> {
     );
     final filtered =
         widget.searchQuery.trim().isNotEmpty || widget.category != null;
+    final allVisibleSelected =
+        tasks.isNotEmpty &&
+        tasks.every((todo) => _selectedIds.contains(todo.id));
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -107,21 +120,38 @@ class _TodoPageState extends State<TodoPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _TodoTopBar(
-                      view: widget.view,
-                      wide: widget.wide,
-                      count: tasks.length,
-                      progress: controller.todayProgress,
-                      streak: controller.currentStreak,
-                      filtered: filtered,
-                      searchVisible: _searchVisible,
-                      filtersVisible: _filtersVisible,
-                      filterActive: widget.category != null,
-                      onAdd: widget.onAdd,
-                      onToggleSearch: _toggleSearch,
-                      onToggleFilters: _toggleFilters,
-                      onOpenSettings: widget.onOpenSettings,
-                    ),
+                    if (_selectionMode)
+                      _SelectionTopBar(
+                        selectedCount: _selectedIds.length,
+                        allSelected: allVisibleSelected,
+                        onCancel: _exitSelection,
+                        onSelectAll: () => _selectAll(tasks),
+                        onDelete: _deleteSelected,
+                      )
+                    else
+                      _TodoTopBar(
+                        view: widget.view,
+                        wide: widget.wide,
+                        count: tasks.length,
+                        progress: controller.todayProgress,
+                        streak: controller.currentStreak,
+                        filtered: filtered,
+                        searchVisible: _searchVisible,
+                        filtersVisible: _filtersVisible,
+                        filterActive: widget.category != null,
+                        onAdd: widget.onAdd,
+                        onToggleSearch: _toggleSearch,
+                        onToggleFilters: _toggleFilters,
+                        onStartSelection: () {
+                          setState(() {
+                            _selectionMode = true;
+                            _selectedIds.clear();
+                            _searchVisible = false;
+                            _filtersVisible = false;
+                          });
+                        },
+                        onOpenSettings: widget.onOpenSettings,
+                      ),
                     AnimatedSize(
                       duration: AppMotion.of(context).standard,
                       curve: AppMotion.of(context).enterCurve,
@@ -214,6 +244,9 @@ class _TodoPageState extends State<TodoPage> {
                     return TaskCard(
                       key: ValueKey<String>(todo.id),
                       todo: todo,
+                      selectionMode: _selectionMode,
+                      selected: _selectedIds.contains(todo.id),
+                      onSelect: () => _toggleSelection(todo.id),
                       onToggle: () => _toggleTodo(todo),
                       onEdit: () => widget.onEdit(todo),
                     );
@@ -252,6 +285,72 @@ class _TodoPageState extends State<TodoPage> {
     widget.onSearchChanged('');
     widget.onCategoryChanged(null);
     setState(() {});
+  }
+
+  void _toggleSelection(String id) {
+    setState(() {
+      if (!_selectionMode) {
+        _selectionMode = true;
+        _selectedIds.clear();
+        _searchVisible = false;
+        _filtersVisible = false;
+      }
+
+      if (_selectedIds.remove(id)) {
+        if (_selectedIds.isEmpty) _selectionMode = false;
+      } else {
+        _selectedIds.add(id);
+      }
+    });
+  }
+
+  void _selectAll(List<TodoItem> tasks) {
+    setState(() {
+      final allIds = tasks.map((todo) => todo.id).toSet();
+      if (allIds.isNotEmpty && _selectedIds.containsAll(allIds)) {
+        _selectedIds.clear();
+        _selectionMode = false;
+      } else {
+        _selectedIds
+          ..clear()
+          ..addAll(allIds);
+      }
+    });
+  }
+
+  void _exitSelection() {
+    setState(() {
+      _selectionMode = false;
+      _selectedIds.clear();
+    });
+  }
+
+  Future<void> _deleteSelected() async {
+    final ids = Set<String>.of(_selectedIds);
+    if (ids.isEmpty) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: const Icon(Icons.delete_outline_rounded),
+        title: Text('删除 ${ids.length} 条任务？'),
+        content: const Text('删除后无法恢复。'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('删除'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    context.read<TodoController>().deleteTodos(ids);
+    _exitSelection();
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('已删除 ${ids.length} 条任务。')));
   }
 
   void _toggleTodo(TodoItem todo) {
@@ -295,7 +394,10 @@ class _TodoPageState extends State<TodoPage> {
           ),
           action: SnackBarAction(
             label: '撤销',
-            onPressed: () => controller.toggleTodo(todo.id),
+            onPressed: () => controller.undoCompletion(
+              todo.id,
+              nextOccurrenceId: result.nextOccurrenceId,
+            ),
           ),
         ),
       );
@@ -327,6 +429,7 @@ class _TodoTopBar extends StatelessWidget {
     required this.onAdd,
     required this.onToggleSearch,
     required this.onToggleFilters,
+    required this.onStartSelection,
     required this.onOpenSettings,
   });
 
@@ -342,6 +445,7 @@ class _TodoTopBar extends StatelessWidget {
   final VoidCallback onAdd;
   final VoidCallback onToggleSearch;
   final VoidCallback onToggleFilters;
+  final VoidCallback onStartSelection;
   final VoidCallback onOpenSettings;
 
   @override
@@ -412,11 +516,41 @@ class _TodoTopBar extends StatelessWidget {
               visualDensity: VisualDensity.compact,
             ),
           ),
-          IconButton(
-            tooltip: '设置',
-            onPressed: onOpenSettings,
-            icon: const Icon(Icons.tune_rounded),
-            visualDensity: VisualDensity.compact,
+          PopupMenuButton<_TodoPageMenuAction>(
+            key: const ValueKey<String>('todo-menu-button'),
+            tooltip: '更多操作',
+            icon: const Icon(Icons.more_vert_rounded),
+            onSelected: (action) {
+              switch (action) {
+                case _TodoPageMenuAction.select:
+                  onStartSelection();
+                case _TodoPageMenuAction.settings:
+                  onOpenSettings();
+              }
+            },
+            itemBuilder: (context) => <PopupMenuEntry<_TodoPageMenuAction>>[
+              PopupMenuItem<_TodoPageMenuAction>(
+                value: _TodoPageMenuAction.select,
+                enabled: count > 0,
+                child: const Row(
+                  children: [
+                    Icon(Icons.checklist_rounded),
+                    SizedBox(width: 12),
+                    Text('批量选择'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem<_TodoPageMenuAction>(
+                value: _TodoPageMenuAction.settings,
+                child: Row(
+                  children: [
+                    Icon(Icons.settings_rounded),
+                    SizedBox(width: 12),
+                    Text('设置'),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -434,6 +568,58 @@ class _TodoTopBar extends StatelessWidget {
       TodoView.all => '$count 件未完成',
       TodoView.completed => '$count 件完成记录',
     };
+  }
+}
+
+class _SelectionTopBar extends StatelessWidget {
+  const _SelectionTopBar({
+    required this.selectedCount,
+    required this.allSelected,
+    required this.onCancel,
+    required this.onSelectAll,
+    required this.onDelete,
+  });
+
+  final int selectedCount;
+  final bool allSelected;
+  final VoidCallback onCancel;
+  final VoidCallback onSelectAll;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SizedBox(
+      height: 64,
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: '退出选择',
+            onPressed: onCancel,
+            icon: const Icon(Icons.close_rounded),
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Text(
+              '已选择 $selectedCount 项',
+              style: theme.textTheme.titleMedium,
+            ),
+          ),
+          TextButton.icon(
+            onPressed: onSelectAll,
+            icon: Icon(
+              allSelected ? Icons.deselect_rounded : Icons.select_all_rounded,
+            ),
+            label: Text(allSelected ? '取消全选' : '全选'),
+          ),
+          IconButton(
+            tooltip: '删除所选任务',
+            onPressed: selectedCount == 0 ? null : onDelete,
+            icon: const Icon(Icons.delete_outline_rounded),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -618,9 +804,8 @@ class _EmptyState extends StatelessWidget {
 
     return Material(
       color: scheme.surfaceContainerLow,
-      shape: MaterialShapeBorder(
-        shape: MaterialShapes.square,
-        squash: 1,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(28),
         side: BorderSide(color: scheme.outlineVariant),
       ),
       child: Padding(
