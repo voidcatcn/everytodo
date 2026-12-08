@@ -101,8 +101,9 @@ class _TodoPageState extends State<TodoPage> {
             : widget.wide
             ? 24.0
             : 12.0;
+        final motion = AppMotion.of(context);
 
-        return CustomScrollView(
+        final scrollView = CustomScrollView(
           key: PageStorageKey<String>('todo-page-${widget.view.name}'),
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
@@ -120,10 +121,7 @@ class _TodoPageState extends State<TodoPage> {
                     if (_selectionMode)
                       _SelectionTopBar(
                         selectedCount: _selectedIds.length,
-                        allSelected: allVisibleSelected,
                         onCancel: _exitSelection,
-                        onSelectAll: () => _selectAll(tasks),
-                        onDelete: _deleteSelected,
                       )
                     else
                       _TodoTopBar(
@@ -230,7 +228,7 @@ class _TodoPageState extends State<TodoPage> {
                   horizontalPadding,
                   2,
                   horizontalPadding,
-                  28,
+                  _selectionMode ? 112 : 28,
                 ),
                 sliver: SliverList.builder(
                   itemCount: tasks.length * 2 - 1,
@@ -249,6 +247,32 @@ class _TodoPageState extends State<TodoPage> {
                   },
                 ),
               ),
+          ],
+        );
+
+        return Stack(
+          children: [
+            scrollView,
+            Positioned(
+              left: horizontalPadding,
+              right: horizontalPadding,
+              bottom: 12,
+              child: ClipRect(
+                child: AnimatedSize(
+                  duration: motion.standard,
+                  curve: motion.enterCurve,
+                  alignment: Alignment.bottomCenter,
+                  child: _selectionMode
+                      ? _SelectionActionBar(
+                          selectedCount: _selectedIds.length,
+                          allSelected: allVisibleSelected,
+                          onSelectAll: () => _selectAll(tasks),
+                          onDelete: _deleteSelected,
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ),
+            ),
           ],
         );
       },
@@ -557,19 +581,10 @@ class _TodoTopBar extends StatelessWidget {
 }
 
 class _SelectionTopBar extends StatelessWidget {
-  const _SelectionTopBar({
-    required this.selectedCount,
-    required this.allSelected,
-    required this.onCancel,
-    required this.onSelectAll,
-    required this.onDelete,
-  });
+  const _SelectionTopBar({required this.selectedCount, required this.onCancel});
 
   final int selectedCount;
-  final bool allSelected;
   final VoidCallback onCancel;
-  final VoidCallback onSelectAll;
-  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -590,19 +605,68 @@ class _SelectionTopBar extends StatelessWidget {
               style: theme.textTheme.titleMedium,
             ),
           ),
-          TextButton.icon(
-            onPressed: onSelectAll,
-            icon: Icon(
-              allSelected ? Icons.deselect_rounded : Icons.select_all_rounded,
-            ),
-            label: Text(allSelected ? '取消全选' : '全选'),
-          ),
-          IconButton(
-            tooltip: '删除所选任务',
-            onPressed: selectedCount == 0 ? null : onDelete,
-            icon: const Icon(Icons.delete_outline_rounded),
-          ),
         ],
+      ),
+    );
+  }
+}
+
+class _SelectionActionBar extends StatelessWidget {
+  const _SelectionActionBar({
+    required this.selectedCount,
+    required this.allSelected,
+    required this.onSelectAll,
+    required this.onDelete,
+  });
+
+  final int selectedCount;
+  final bool allSelected;
+  final VoidCallback onSelectAll;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      key: const ValueKey<String>('selection-action-bar'),
+      color: scheme.surfaceContainerHigh,
+      elevation: 3,
+      shadowColor: scheme.shadow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(28),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: TextButton.icon(
+                onPressed: onSelectAll,
+                icon: Icon(
+                  allSelected
+                      ? Icons.deselect_rounded
+                      : Icons.select_all_rounded,
+                ),
+                label: Text(allSelected ? '取消全选' : '全选'),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Tooltip(
+              message: '删除所选任务',
+              child: FilledButton.icon(
+                onPressed: selectedCount == 0 ? null : onDelete,
+                style: FilledButton.styleFrom(
+                  backgroundColor: scheme.errorContainer,
+                  foregroundColor: scheme.onErrorContainer,
+                ),
+                icon: const Icon(Icons.delete_outline_rounded),
+                label: Text('删除 $selectedCount 项'),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

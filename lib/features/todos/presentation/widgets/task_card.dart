@@ -182,13 +182,19 @@ class _SelectionIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return SizedBox.square(
       dimension: 44,
       child: Center(
-        child: Checkbox(
-          value: selected,
-          onChanged: onChanged == null ? null : (_) => onChanged!(),
-          semanticLabel: selected ? '取消选择任务' : '选择任务',
+        child: Transform.scale(
+          scale: 1.08,
+          child: Checkbox(
+            value: selected,
+            onChanged: onChanged == null ? null : (_) => onChanged!(),
+            semanticLabel: selected ? '取消选择任务' : '选择任务',
+            shape: const CircleBorder(),
+            side: BorderSide(color: scheme.outlineVariant),
+          ),
         ),
       ),
     );
@@ -203,13 +209,19 @@ class _CompletionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return SizedBox.square(
       dimension: 44,
       child: Center(
-        child: Checkbox(
-          value: completed,
-          onChanged: (_) => onPressed(),
-          semanticLabel: completed ? '标记为未完成' : '标记为完成',
+        child: Transform.scale(
+          scale: 1.08,
+          child: Checkbox(
+            value: completed,
+            onChanged: (_) => onPressed(),
+            semanticLabel: completed ? '标记为未完成' : '标记为完成',
+            shape: const CircleBorder(),
+            side: BorderSide(color: scheme.outlineVariant),
+          ),
         ),
       ),
     );

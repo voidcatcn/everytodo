@@ -39,6 +39,13 @@ void main() {
     );
     final shape = surface.shape! as RoundedRectangleBorder;
     expect(shape.borderRadius, BorderRadius.circular(28));
+    final checkbox = tester.widget<Checkbox>(
+      find.descendant(
+        of: find.byType(TaskCard).first,
+        matching: find.byType(Checkbox),
+      ),
+    );
+    expect(checkbox.shape, isA<CircleBorder>());
   });
 
   testWidgets('uses a navigation rail on desktop widths', (tester) async {
@@ -124,6 +131,10 @@ void main() {
     await tester.longPress(taskA);
     await tester.pumpAndSettle();
     expect(find.text('已选择 1 项'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('selection-action-bar')),
+      findsOneWidget,
+    );
 
     await tester.tap(taskB);
     await tester.pumpAndSettle();
