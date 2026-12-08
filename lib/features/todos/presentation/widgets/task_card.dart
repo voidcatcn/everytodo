@@ -44,125 +44,127 @@ class _TaskCardState extends State<TaskCard> {
       borderRadius: BorderRadius.circular(28),
     );
 
-    return Material(
-      key: ValueKey<String>('task-card-surface-${widget.todo.id}'),
-      color: widget.selected
-          ? scheme.secondaryContainer
-          : completed
-          ? scheme.surfaceContainer
-          : scheme.surfaceContainerLow,
-      elevation: _hovered ? 1 : 0,
-      shadowColor: scheme.shadow,
-      shape: shape,
-      clipBehavior: Clip.antiAlias,
-      child: MouseRegion(
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: InkWell(
-          onTap: widget.selectionMode ? widget.onSelect : widget.onEdit,
-          onLongPress: widget.onSelect,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (widget.selectionMode)
-                  _SelectionIndicator(selected: widget.selected)
-                else
-                  _CompletionButton(
-                    completed: completed,
-                    onPressed: widget.onToggle,
-                  ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        todo.title,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          decoration: completed
-                              ? TextDecoration.lineThrough
-                              : null,
-                          decorationColor: scheme.onSurfaceVariant,
-                          color: completed
-                              ? scheme.onSurfaceVariant
-                              : scheme.onSurface,
-                        ),
-                      ),
-                      if (todo.note.isNotEmpty) ...[
-                        const SizedBox(height: 4),
+    return RepaintBoundary(
+      child: Material(
+        key: ValueKey<String>('task-card-surface-${widget.todo.id}'),
+        color: widget.selected
+            ? scheme.secondaryContainer
+            : completed
+            ? scheme.surfaceContainer
+            : scheme.surfaceContainerLow,
+        elevation: _hovered ? 1 : 0,
+        shadowColor: scheme.shadow,
+        shape: shape,
+        clipBehavior: Clip.antiAlias,
+        child: MouseRegion(
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() => _hovered = false),
+          child: InkWell(
+            onTap: widget.selectionMode ? widget.onSelect : widget.onEdit,
+            onLongPress: widget.onSelect,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (widget.selectionMode)
+                    _SelectionIndicator(selected: widget.selected)
+                  else
+                    _CompletionButton(
+                      completed: completed,
+                      onPressed: widget.onToggle,
+                    ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(
-                          todo.note,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
+                          todo.title,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            decoration: completed
+                                ? TextDecoration.lineThrough
+                                : null,
+                            decorationColor: scheme.onSurfaceVariant,
+                            color: completed
+                                ? scheme.onSurfaceVariant
+                                : scheme.onSurface,
                           ),
+                        ),
+                        if (todo.note.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            todo.note,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 9),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            _MetaPill(
+                              icon: todo.category.icon,
+                              label: todo.category.label,
+                              background: palette.background,
+                              foreground: palette.foreground,
+                            ),
+                            if (todo.dueDate case final dueDate?)
+                              _MetaPill(
+                                icon: overdue
+                                    ? Icons.notifications_active_rounded
+                                    : Icons.schedule_rounded,
+                                label: overdue
+                                    ? '逾期 · ${friendlyDateLabel(dueDate, relativeTo: widget.now)}'
+                                    : friendlyDateLabel(
+                                        dueDate,
+                                        relativeTo: widget.now,
+                                      ),
+                                background: overdue
+                                    ? scheme.errorContainer
+                                    : scheme.surfaceContainerHighest,
+                                foreground: overdue
+                                    ? scheme.onErrorContainer
+                                    : scheme.onSurfaceVariant,
+                              ),
+                            if (todo.recurrence case final recurrence?)
+                              _MetaPill(
+                                icon: Icons.repeat_rounded,
+                                label: recurrence.label,
+                                background: scheme.surfaceContainerHighest,
+                                foreground: scheme.onSurfaceVariant,
+                              ),
+                            if (todo.priority == TodoPriority.high)
+                              _MetaPill(
+                                icon: Icons.bolt_rounded,
+                                label: '优先',
+                                background: scheme.tertiaryContainer,
+                                foreground: scheme.onTertiaryContainer,
+                              ),
+                          ],
                         ),
                       ],
-                      const SizedBox(height: 9),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          _MetaPill(
-                            icon: todo.category.icon,
-                            label: todo.category.label,
-                            background: palette.background,
-                            foreground: palette.foreground,
-                          ),
-                          if (todo.dueDate case final dueDate?)
-                            _MetaPill(
-                              icon: overdue
-                                  ? Icons.notifications_active_rounded
-                                  : Icons.schedule_rounded,
-                              label: overdue
-                                  ? '逾期 · ${friendlyDateLabel(dueDate, relativeTo: widget.now)}'
-                                  : friendlyDateLabel(
-                                      dueDate,
-                                      relativeTo: widget.now,
-                                    ),
-                              background: overdue
-                                  ? scheme.errorContainer
-                                  : scheme.surfaceContainerHighest,
-                              foreground: overdue
-                                  ? scheme.onErrorContainer
-                                  : scheme.onSurfaceVariant,
-                            ),
-                          if (todo.recurrence case final recurrence?)
-                            _MetaPill(
-                              icon: Icons.repeat_rounded,
-                              label: recurrence.label,
-                              background: scheme.surfaceContainerHighest,
-                              foreground: scheme.onSurfaceVariant,
-                            ),
-                          if (todo.priority == TodoPriority.high)
-                            _MetaPill(
-                              icon: Icons.bolt_rounded,
-                              label: '优先',
-                              background: scheme.tertiaryContainer,
-                              foreground: scheme.onTertiaryContainer,
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                if (!widget.selectionMode) ...[
-                  const SizedBox(width: 4),
-                  AnimatedOpacity(
-                    opacity: _hovered ? 1 : 0.72,
-                    duration: AppMotion.of(context).fast,
-                    child: IconButton(
-                      tooltip: '编辑任务',
-                      onPressed: widget.onEdit,
-                      icon: const Icon(Icons.edit_outlined),
-                      visualDensity: VisualDensity.compact,
                     ),
                   ),
+                  if (!widget.selectionMode) ...[
+                    const SizedBox(width: 4),
+                    AnimatedOpacity(
+                      opacity: _hovered ? 1 : 0.72,
+                      duration: AppMotion.of(context).fast,
+                      child: IconButton(
+                        tooltip: '编辑任务',
+                        onPressed: widget.onEdit,
+                        icon: const Icon(Icons.edit_outlined),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

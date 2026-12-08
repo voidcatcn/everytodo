@@ -14,6 +14,7 @@ Every ToDo 是一个使用 Flutter 构建的跨平台待办应用。它以 Mater
 - 搜索与分类筛选
 - 顶部即时显示今日进度与连续完成天数
 - 完成任务时的彩纸、勾选动画、鼓励提示与可选触感反馈
+- 页面切换、任务卡渐进入场、进度条与计数弹性动画
 - **快速模式**：只保留短促的勾选、切换与轻量反馈，跳过长时庆祝动效
 - 独立设置页面，支持浅色 / 深色 / 跟随系统
 - 本地持久化，无需账号与网络
@@ -122,6 +123,7 @@ flutter build web --release
 - `flutter analyze`：0 个问题
 - `flutter test`：21 项测试全部通过
 - `flutter build web --release`：构建成功
+- `flutter build windows --release`：构建成功
 
 ## 路线图
 
