@@ -59,6 +59,7 @@ void main() {
 
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(TabBarView), findsOneWidget);
   });
 
   testWidgets('adds a task through the top task action', (tester) async {

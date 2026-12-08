@@ -107,6 +107,7 @@ application
 - MD3 `Checkbox` 的勾选动画
 - MD3 `ChoiceChip` 的选中动画
 - `NavigationBar` / `NavigationRail` 的导航指示器动画
+- `TabBarView` / `TabController` 的原生页面滑动和手势动画
 - `Material` 的形状、抬升与 InkSparkle 反馈
 - Expressive `IconButton` 与 `ElevatedButton`
 - `AnimatedSize` / `AnimatedPadding` 使用官方 MD3E 时长与曲线令牌

@@ -14,7 +14,7 @@ Every ToDo 是一个使用 Flutter 构建的跨平台待办应用。它以 Mater
 - 搜索与分类筛选
 - 顶部即时显示今日进度与连续完成天数
 - 完成任务时的 MD3 Checkbox 动画、SnackBar 鼓励提示与可选触感反馈
-- 使用 MD3E 内建 Navigation、ChoiceChip、Checkbox、Material 形状与反馈动画
+- 使用 TabBarView 原生页面切换，以及 MD3E 内建 Navigation、ChoiceChip、Checkbox 与 Material 反馈动画
 - **快速模式**：只使用 MD3E 短时长与快曲线令牌
 - 独立设置页面，支持浅色 / 深色 / 跟随系统
 - 本地持久化，无需账号与网络

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../app/theme/app_motion.dart';
 import '../../../shared/widgets/app_background.dart';
 import '../../../shared/widgets/brand_mark.dart';
 import '../../settings/presentation/settings_sheet.dart';
@@ -29,12 +30,54 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends State<HomeShell>
+    with SingleTickerProviderStateMixin {
   _HomeDestination _destination = _HomeDestination.today;
   String _searchQuery = '';
   TodoCategory? _category;
+  TabController? _tabController;
+  bool? _quickMotion;
 
   TodoView get _view => _destination.todoView ?? TodoView.today;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final motion = AppMotion.of(context);
+    if (_tabController == null || _quickMotion != motion.quick) {
+      final previous = _tabController;
+      final initialIndex = previous?.index ?? _destination.index;
+      final controller = TabController(
+        length: _HomeDestination.values.length,
+        initialIndex: initialIndex,
+        animationDuration: motion.emphasized,
+        vsync: this,
+      )..addListener(_handleTabChange);
+      previous?.removeListener(_handleTabChange);
+      previous?.dispose();
+      _tabController = controller;
+      _quickMotion = motion.quick;
+    }
+  }
+
+  @override
+  void dispose() {
+    _tabController?.removeListener(_handleTabChange);
+    _tabController?.dispose();
+    super.dispose();
+  }
+
+  void _handleTabChange() {
+    final controller = _tabController;
+    if (controller == null || controller.indexIsChanging) return;
+    final next = _HomeDestination.values[controller.index];
+    if (next == _destination) return;
+    setState(() {
+      _destination = next;
+      _searchQuery = '';
+      _category = null;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +87,6 @@ class _HomeShellState extends State<HomeShell> {
       builder: (context, constraints) {
         final useRail = constraints.maxWidth >= 840;
         final extendedRail = constraints.maxWidth >= 1240;
-        final showingSettings = _destination == _HomeDestination.settings;
 
         return Scaffold(
           backgroundColor: scheme.surface,
@@ -60,22 +102,19 @@ class _HomeShellState extends State<HomeShell> {
                       onSelected: _selectDestination,
                     ),
                   Expanded(
-                    child: showingSettings
-                        ? SettingsPage(wide: useRail)
-                        : TodoPage(
-                            view: _view,
-                            wide: useRail,
-                            searchQuery: _searchQuery,
-                            onSearchChanged: (value) {
-                              setState(() => _searchQuery = value);
-                            },
-                            category: _category,
-                            onCategoryChanged: (value) {
-                              setState(() => _category = value);
-                            },
-                            onAdd: () => _openTaskEditor(),
-                            onEdit: (todo) => _openTaskEditor(task: todo),
-                          ),
+                    child: TabBarView(
+                      controller: _tabController,
+                      children: [
+                        _buildTodoPage(TodoView.today, useRail),
+                        _buildTodoPage(TodoView.upcoming, useRail),
+                        _buildTodoPage(TodoView.all, useRail),
+                        _buildTodoPage(TodoView.completed, useRail),
+                        SettingsPage(
+                          key: const ValueKey('settings-page'),
+                          wide: useRail,
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -93,11 +132,36 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   void _selectDestination(int index) {
+    if (_destination.index == index) return;
+    final motion = AppMotion.of(context);
     setState(() {
       _destination = _HomeDestination.values[index];
       _searchQuery = '';
       _category = null;
     });
+    _tabController?.animateTo(
+      index,
+      duration: motion.emphasized,
+      curve: motion.enterCurve,
+    );
+  }
+
+  Widget _buildTodoPage(TodoView view, bool wide) {
+    return TodoPage(
+      key: ValueKey<TodoView>(view),
+      view: view,
+      wide: wide,
+      searchQuery: _searchQuery,
+      onSearchChanged: (value) {
+        setState(() => _searchQuery = value);
+      },
+      category: _category,
+      onCategoryChanged: (value) {
+        setState(() => _category = value);
+      },
+      onAdd: () => _openTaskEditor(),
+      onEdit: (todo) => _openTaskEditor(task: todo),
+    );
   }
 
   Future<void> _openTaskEditor({TodoItem? task}) async {
