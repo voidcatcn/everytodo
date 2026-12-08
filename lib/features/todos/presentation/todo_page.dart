@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_motion.dart';
-import '../../../shared/feedback/celebration_overlay.dart';
 import '../../../shared/widgets/brand_mark.dart';
 import '../../settings/application/settings_controller.dart';
 import '../application/todo_controller.dart';
@@ -13,7 +12,6 @@ import '../application/todo_view.dart';
 import '../domain/todo_item.dart';
 import 'todo_visuals.dart';
 import 'widgets/task_card.dart';
-import 'widgets/task_card_entrance.dart';
 
 enum _TodoPageMenuAction { select }
 
@@ -239,18 +237,14 @@ class _TodoPageState extends State<TodoPage> {
                   itemBuilder: (context, index) {
                     if (index.isOdd) return const SizedBox(height: 8);
                     final todo = tasks[index ~/ 2];
-                    return TaskCardEntrance(
-                      key: ValueKey<String>('entrance-${todo.id}'),
-                      index: index ~/ 2,
-                      child: TaskCard(
-                        key: ValueKey<String>(todo.id),
-                        todo: todo,
-                        selectionMode: _selectionMode,
-                        selected: _selectedIds.contains(todo.id),
-                        onSelect: () => _toggleSelection(todo.id),
-                        onToggle: () => _toggleTodo(todo),
-                        onEdit: () => widget.onEdit(todo),
-                      ),
+                    return TaskCard(
+                      key: ValueKey<String>(todo.id),
+                      todo: todo,
+                      selectionMode: _selectionMode,
+                      selected: _selectedIds.contains(todo.id),
+                      onSelect: () => _toggleSelection(todo.id),
+                      onToggle: () => _toggleTodo(todo),
+                      onEdit: () => widget.onEdit(todo),
                     );
                   },
                 ),
@@ -373,20 +367,14 @@ class _TodoPageState extends State<TodoPage> {
         ? '今天的任务，全部完成了。'
         : _praise(controller.completedTodayCount);
 
-    CelebrationOverlay.show(
-      context,
-      quick: settings.quickAnimations,
-      message: message,
-    );
-
     final messenger = ScaffoldMessenger.of(context);
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          duration: Duration(
-            milliseconds: settings.quickAnimations ? 1300 : 2100,
-          ),
+          duration: settings.quickAnimations
+              ? Durations.short4
+              : Durations.long1,
           content: Row(
             children: [
               const Icon(Icons.check_circle_rounded, size: 20),
@@ -452,7 +440,6 @@ class _TodoTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final motion = AppMotion.of(context);
     final title = filtered ? '筛选结果' : '${view.label}任务';
 
     return SizedBox(
@@ -468,15 +455,11 @@ class _TodoTopBar extends StatelessWidget {
                 Row(
                   children: [
                     Flexible(
-                      child: AnimatedSwitcher(
-                        duration: motion.fast,
-                        child: Text(
-                          title,
-                          key: ValueKey<String>(title),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleLarge,
-                        ),
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleLarge,
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -484,32 +467,21 @@ class _TodoTopBar extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 2),
-                AnimatedSwitcher(
-                  duration: motion.fast,
-                  child: Text(
-                    _statusText(),
-                    key: ValueKey<String>(_statusText()),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
+                Text(
+                  _statusText(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
                 if (view == TodoView.today && progress.total > 0) ...[
                   const SizedBox(height: 4),
-                  TweenAnimationBuilder<double>(
-                    tween: Tween<double>(end: progress.value),
-                    duration: motion.emphasized,
-                    curve: motion.enterCurve,
-                    builder: (context, value, _) {
-                      return LinearProgressIndicator(
-                        value: value,
-                        minHeight: 4,
-                        color: scheme.primary,
-                        backgroundColor: scheme.secondaryContainer,
-                      );
-                    },
+                  LinearProgressIndicator(
+                    value: progress.value,
+                    minHeight: 4,
+                    color: scheme.primary,
+                    backgroundColor: scheme.secondaryContainer,
                   ),
                 ],
               ],
@@ -644,26 +616,17 @@ class _CountBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return TweenAnimationBuilder<double>(
-      key: ValueKey<int>(count),
-      tween: Tween<double>(begin: 0.86, end: 1),
-      duration: AppMotion.of(context).fast,
-      curve: Curves.easeOutBack,
-      builder: (context, scale, child) {
-        return Transform.scale(scale: scale, child: child);
-      },
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: scheme.secondaryContainer,
-          shape: const StadiumBorder(),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-          child: Text(
-            '$count',
-            style: Theme.of(context).textTheme.labelSmall
-                ?.copyWith(color: scheme.onSecondaryContainer),
-          ),
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: scheme.secondaryContainer,
+        shape: const StadiumBorder(),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+        child: Text(
+          '$count',
+          style: Theme.of(context).textTheme.labelSmall
+              ?.copyWith(color: scheme.onSecondaryContainer),
         ),
       ),
     );
@@ -726,49 +689,37 @@ class _CategoryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final scheme = Theme.of(context).colorScheme;
     final foreground = selected
         ? scheme.onSecondaryContainer
         : scheme.onSurfaceVariant;
 
-    return Semantics(
-      button: true,
+    return ChoiceChip(
+      key: chipKey,
       selected: selected,
-      label: '$label分类',
-      child: Material(
-        key: chipKey,
-        color: selected
-            ? scheme.secondaryContainer
-            : scheme.surfaceContainerLow,
-        shape: StadiumBorder(
-          side: BorderSide(
-            color: selected ? scheme.secondaryContainer : scheme.outlineVariant,
+      showCheckmark: false,
+      onSelected: (_) => onSelected(),
+      label: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: foreground),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            maxLines: 1,
+            softWrap: false,
+            style: Theme.of(context).textTheme.labelLarge
+                ?.copyWith(color: foreground),
           ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onSelected,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 16, color: foreground),
-                const SizedBox(width: 6),
-                Text(
-                  label,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: foreground,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        ],
       ),
+      selectedColor: scheme.secondaryContainer,
+      backgroundColor: scheme.surfaceContainerLow,
+      side: BorderSide(
+        color: selected ? scheme.secondaryContainer : scheme.outlineVariant,
+      ),
+      shape: const StadiumBorder(),
+      visualDensity: VisualDensity.compact,
     );
   }
 }

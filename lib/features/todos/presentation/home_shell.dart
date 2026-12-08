@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../../app/theme/app_motion.dart';
 import '../../../shared/widgets/app_background.dart';
 import '../../../shared/widgets/brand_mark.dart';
 import '../../settings/presentation/settings_sheet.dart';
@@ -40,7 +39,6 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final motion = AppMotion.of(context);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -62,46 +60,22 @@ class _HomeShellState extends State<HomeShell> {
                       onSelected: _selectDestination,
                     ),
                   Expanded(
-                    child: AnimatedSwitcher(
-                      duration: motion.emphasized,
-                      switchInCurve: motion.enterCurve,
-                      switchOutCurve: motion.exitCurve,
-                      transitionBuilder: (child, animation) {
-                        final curved = CurvedAnimation(
-                          parent: animation,
-                          curve: motion.enterCurve,
-                        );
-                        return FadeTransition(
-                          opacity: curved,
-                          child: SlideTransition(
-                            position: Tween<Offset>(
-                              begin: const Offset(0.025, 0),
-                              end: Offset.zero,
-                            ).animate(curved),
-                            child: child,
+                    child: showingSettings
+                        ? SettingsPage(wide: useRail)
+                        : TodoPage(
+                            view: _view,
+                            wide: useRail,
+                            searchQuery: _searchQuery,
+                            onSearchChanged: (value) {
+                              setState(() => _searchQuery = value);
+                            },
+                            category: _category,
+                            onCategoryChanged: (value) {
+                              setState(() => _category = value);
+                            },
+                            onAdd: () => _openTaskEditor(),
+                            onEdit: (todo) => _openTaskEditor(task: todo),
                           ),
-                        );
-                      },
-                      child: KeyedSubtree(
-                        key: ValueKey<_HomeDestination>(_destination),
-                        child: showingSettings
-                            ? SettingsPage(wide: useRail)
-                            : TodoPage(
-                                view: _view,
-                                wide: useRail,
-                                searchQuery: _searchQuery,
-                                onSearchChanged: (value) {
-                                  setState(() => _searchQuery = value);
-                                },
-                                category: _category,
-                                onCategoryChanged: (value) {
-                                  setState(() => _category = value);
-                                },
-                                onAdd: () => _openTaskEditor(),
-                                onEdit: (todo) => _openTaskEditor(task: todo),
-                              ),
-                      ),
-                    ),
                   ),
                 ],
               ),

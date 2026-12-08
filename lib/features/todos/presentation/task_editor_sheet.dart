@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/theme/app_motion.dart';
 import '../../../core/utils/date_time_x.dart';
 import '../domain/todo_draft.dart';
 import '../domain/todo_item.dart';
@@ -90,14 +91,15 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final motion = AppMotion.of(context);
     final viewInsets = MediaQuery.viewInsetsOf(context);
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final tomorrow = today.add(const Duration(days: 1));
 
     return AnimatedPadding(
-      duration: const Duration(milliseconds: 180),
-      curve: Curves.easeOutCubic,
+      duration: motion.standard,
+      curve: motion.enterCurve,
       padding: EdgeInsets.only(bottom: viewInsets.bottom),
       child: ConstrainedBox(
         constraints: BoxConstraints(

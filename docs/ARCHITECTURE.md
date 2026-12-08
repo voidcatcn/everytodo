@@ -90,28 +90,27 @@ application
 
 ## 动效策略
 
-`AppMotion` 是一个 `ThemeExtension`，统一提供：
+`AppMotion` 只负责把 `material_ui` 的官方动效令牌映射为三种时长：
 
 - `fast`
 - `standard`
 - `emphasized`
-- `celebration`
-- `enterCurve`
-- `exitCurve`
 
-它同时考虑：
+同时提供官方 `Easing.emphasizedDecelerate` / `Easing.emphasizedAccelerate`，并考虑：
 
 1. 用户是否开启快速模式
 2. 系统是否开启“减少动态效果”
 
-因此任何新组件都可以通过：
+应用不再自行实现关键帧、弹性计数或任务卡渐入。实际动效来自 MD3E/Material 组件本身：
 
-```dart
-final motion = AppMotion.of(context);
-```
+- MD3 `Checkbox` 的勾选动画
+- MD3 `ChoiceChip` 的选中动画
+- `NavigationBar` / `NavigationRail` 的导航指示器动画
+- `Material` 的形状、抬升与 InkSparkle 反馈
+- Expressive `IconButton` 与 `ElevatedButton`
+- `AnimatedSize` / `AnimatedPadding` 使用官方 MD3E 时长与曲线令牌
 
-获得一致且可访问的动效参数，不需要自行判断设置。
-
+新增组件必须优先复用官方组件动效；确需组合动画时，也只能消费 `AppMotion` 中的 Material 令牌。
 ## 可测试性
 
 - Controller 接受 `now` 与 `idGenerator` 注入

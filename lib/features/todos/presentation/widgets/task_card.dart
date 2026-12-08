@@ -40,6 +40,7 @@ class _TaskCardState extends State<TaskCard> {
     final completed = todo.isCompleted;
     final overdue = todo.isOverdue(widget.now ?? DateTime.now());
     final palette = categoryPalette(todo.category, scheme);
+    final motion = AppMotion.of(context);
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(28),
     );
@@ -54,6 +55,7 @@ class _TaskCardState extends State<TaskCard> {
             : scheme.surfaceContainerLow,
         elevation: _hovered ? 1 : 0,
         shadowColor: scheme.shadow,
+        animationDuration: motion.standard,
         shape: shape,
         clipBehavior: Clip.antiAlias,
         child: MouseRegion(
@@ -68,7 +70,10 @@ class _TaskCardState extends State<TaskCard> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (widget.selectionMode)
-                    _SelectionIndicator(selected: widget.selected)
+                    _SelectionIndicator(
+                      selected: widget.selected,
+                      onChanged: widget.onSelect,
+                    )
                   else
                     _CompletionButton(
                       completed: completed,
@@ -152,15 +157,11 @@ class _TaskCardState extends State<TaskCard> {
                   ),
                   if (!widget.selectionMode) ...[
                     const SizedBox(width: 4),
-                    AnimatedOpacity(
-                      opacity: _hovered ? 1 : 0.72,
-                      duration: AppMotion.of(context).fast,
-                      child: IconButton(
-                        tooltip: '编辑任务',
-                        onPressed: widget.onEdit,
-                        icon: const Icon(Icons.edit_outlined),
-                        visualDensity: VisualDensity.compact,
-                      ),
+                    IconButton(
+                      tooltip: '编辑任务',
+                      onPressed: widget.onEdit,
+                      icon: const Icon(Icons.edit_outlined),
+                      visualDensity: VisualDensity.compact,
                     ),
                   ],
                 ],
@@ -174,28 +175,22 @@ class _TaskCardState extends State<TaskCard> {
 }
 
 class _SelectionIndicator extends StatelessWidget {
-  const _SelectionIndicator({required this.selected});
+  const _SelectionIndicator({required this.selected, required this.onChanged});
 
   final bool selected;
+  final VoidCallback? onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return AnimatedContainer(
-      duration: AppMotion.of(context).fast,
-      width: 40,
-      height: 40,
-      decoration: ShapeDecoration(
-        color: selected ? scheme.primary : scheme.surfaceContainerHighest,
-        shape: StadiumBorder(
-          side: BorderSide(
-            color: selected ? scheme.primary : scheme.outlineVariant,
-          ),
+    return SizedBox.square(
+      dimension: 44,
+      child: Center(
+        child: Checkbox(
+          value: selected,
+          onChanged: onChanged == null ? null : (_) => onChanged!(),
+          semanticLabel: selected ? '取消选择任务' : '选择任务',
         ),
       ),
-      child: selected
-          ? Icon(Icons.check_rounded, color: scheme.onPrimary, size: 22)
-          : null,
     );
   }
 }
@@ -208,57 +203,13 @@ class _CompletionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final motion = AppMotion.of(context);
-
-    return Semantics(
-      button: true,
-      checked: completed,
-      label: completed ? '标记为未完成' : '标记为完成',
-      child: Tooltip(
-        message: completed ? '恢复为未完成' : '完成任务',
-        child: InkResponse(
-          onTap: onPressed,
-          radius: 24,
-          child: AnimatedContainer(
-            duration: motion.emphasized,
-            curve: motion.enterCurve,
-            width: 40,
-            height: 40,
-            decoration: ShapeDecoration(
-              color: completed
-                  ? scheme.primary
-                  : scheme.surfaceContainerHighest,
-              shape: StadiumBorder(
-                side: BorderSide(
-                  color: completed ? scheme.primary : scheme.outlineVariant,
-                ),
-              ),
-            ),
-            child: AnimatedSwitcher(
-              duration: motion.fast,
-              switchInCurve: Curves.easeOutBack,
-              transitionBuilder: (child, animation) {
-                return ScaleTransition(
-                  scale: animation,
-                  child: FadeTransition(opacity: animation, child: child),
-                );
-              },
-              child: completed
-                  ? Icon(
-                      Icons.check_rounded,
-                      key: const ValueKey('completed'),
-                      color: scheme.onPrimary,
-                      size: 24,
-                    )
-                  : Icon(
-                      Icons.check_rounded,
-                      key: const ValueKey('pending'),
-                      color: scheme.onSurfaceVariant,
-                      size: 20,
-                    ),
-            ),
-          ),
+    return SizedBox.square(
+      dimension: 44,
+      child: Center(
+        child: Checkbox(
+          value: completed,
+          onChanged: (_) => onPressed(),
+          semanticLabel: completed ? '标记为未完成' : '标记为完成',
         ),
       ),
     );

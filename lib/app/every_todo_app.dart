@@ -29,9 +29,9 @@ class EveryTodoApp extends StatelessWidget {
       themeMode: themeMode,
       themeAnimationStyle: AnimationStyle(
         duration: settings.quickAnimations
-            ? const Duration(milliseconds: 120)
-            : const Duration(milliseconds: 280),
-        curve: Curves.easeOutCubic,
+            ? Durations.short3
+            : Durations.medium2,
+        curve: Easing.emphasizedDecelerate,
       ),
       home: const HomeShell(),
     );

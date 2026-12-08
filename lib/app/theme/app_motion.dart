@@ -27,19 +27,6 @@ class AppMotion extends ThemeExtension<AppMotion> {
       ? Durations.short4
       : Durations.medium4;
 
-  Duration get celebration => reduced
-      ? Duration.zero
-      : quick
-      ? const Duration(milliseconds: 220)
-      : const Duration(milliseconds: 920);
-
-  Duration staggerDelay(int index) {
-    if (reduced) return Duration.zero;
-    final step = quick ? 8 : 24;
-    final cap = quick ? 40 : 160;
-    return Duration(milliseconds: (index * step).clamp(0, cap));
-  }
-
   Curve get enterCurve => reduced ? Curves.linear : Easing.emphasizedDecelerate;
 
   Curve get exitCurve => reduced ? Curves.linear : Easing.emphasizedAccelerate;
