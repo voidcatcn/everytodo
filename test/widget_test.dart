@@ -167,6 +167,13 @@ void main() {
     await tester.tap(find.byKey(const ValueKey<String>('add-task-button')));
     await tester.pumpAndSettle();
 
+    final iconChips = tester.widgetList<ChoiceChip>(find.byType(ChoiceChip));
+    expect(
+      iconChips.where(
+        (chip) => chip.avatar != null && (chip.showCheckmark ?? true),
+      ),
+      isEmpty,
+    );
     expect(find.text('每周'), findsOneWidget);
     expect(find.text('每月'), findsOneWidget);
 
@@ -207,6 +214,11 @@ void main() {
 
     expect(find.text('已选择 3 项'), findsOneWidget);
     expect(find.text('删除 3 项'), findsOneWidget);
+    final selectAllChip = tester.widget<ChoiceChip>(
+      find.byKey(const ValueKey<String>('select-all-button')),
+    );
+    expect(selectAllChip.avatar, isNull);
+    expect(selectAllChip.showCheckmark, isTrue);
   });
   testWidgets('320px layout keeps tasks and settings overflow-free', (
     tester,

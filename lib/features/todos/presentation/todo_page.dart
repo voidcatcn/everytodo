@@ -649,7 +649,6 @@ class _SelectionActionBar extends StatelessWidget {
                   key: const ValueKey<String>('select-all-button'),
                   selected: allSelected,
                   showCheckmark: true,
-                  avatar: const Icon(Icons.select_all_rounded, size: 18),
                   label: const Text('全选'),
                   onSelected: (_) => onSelectAll(),
                 ),

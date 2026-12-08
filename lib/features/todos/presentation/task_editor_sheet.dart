@@ -201,6 +201,7 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                             return ChoiceChip(
                               label: Text(category.label),
                               avatar: Icon(category.icon, size: 18),
+                              showCheckmark: false,
                               selected: _category == category,
                               onSelected: (_) {
                                 setState(() => _category = category);
@@ -220,6 +221,7 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                             return ChoiceChip(
                               avatar: Icon(priority.icon, size: 18),
                               label: Text(priority.label),
+                              showCheckmark: false,
                               selected: _priority == priority,
                               onSelected: (_) {
                                 setState(() => _priority = priority);
@@ -327,6 +329,7 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
               ChoiceChip(
                 avatar: const Icon(Icons.calendar_month_rounded, size: 18),
                 label: Text(_customDateLabel(today, tomorrow)),
+                showCheckmark: false,
                 selected:
                     _dueDate != null &&
                     !_dueDate!.isSameDate(today) &&
