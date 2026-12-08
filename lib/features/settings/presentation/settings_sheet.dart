@@ -6,14 +6,10 @@ import '../../../shared/widgets/brand_mark.dart';
 import '../application/settings_controller.dart';
 import '../domain/app_settings.dart';
 
-Future<void> openSettingsPage(BuildContext context) {
-  return Navigator.of(
-    context,
-  ).push<void>(MaterialPageRoute<void>(builder: (_) => const SettingsPage()));
-}
-
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({super.key, required this.wide});
+
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
@@ -23,192 +19,239 @@ class SettingsPage extends StatelessWidget {
     final scheme = theme.colorScheme;
     final motion = AppMotion.of(context);
 
-    return Scaffold(
-      backgroundColor: scheme.surface,
-      appBar: AppBar(
-        title: const Row(
-          children: [BrandMark(size: 30), SizedBox(width: 10), Text('设置')],
-        ),
-      ),
-      body: SafeArea(
-        top: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(24, 18, 24, 40),
-              children: [
-                Text(
-                  '把 Every ToDo 调成适合你的节奏。',
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 28),
-                const _SectionTitle(label: '外观'),
-                const SizedBox(height: 12),
-                SegmentedButton<AppThemePreference>(
-                  segments: const <ButtonSegment<AppThemePreference>>[
-                    ButtonSegment<AppThemePreference>(
-                      value: AppThemePreference.system,
-                      icon: Icon(Icons.brightness_auto_rounded),
-                      label: Text('跟随系统'),
-                    ),
-                    ButtonSegment<AppThemePreference>(
-                      value: AppThemePreference.light,
-                      icon: Icon(Icons.light_mode_rounded),
-                      label: Text('浅色'),
-                    ),
-                    ButtonSegment<AppThemePreference>(
-                      value: AppThemePreference.dark,
-                      icon: Icon(Icons.dark_mode_rounded),
-                      label: Text('深色'),
-                    ),
-                  ],
-                  selected: <AppThemePreference>{settings.themePreference},
-                  onSelectionChanged: (selection) {
-                    controller.setThemePreference(selection.first);
-                  },
-                ),
-                const SizedBox(height: 28),
-                const _SectionTitle(label: '动效与反馈'),
-                const SizedBox(height: 12),
-                _SettingsCard(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final horizontalPadding = constraints.maxWidth > 1100
+            ? (constraints.maxWidth - 980) / 2
+            : wide
+            ? 24.0
+            : 12.0;
+
+        return CustomScrollView(
+          key: const PageStorageKey<String>('settings-page'),
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                horizontalPadding,
+                8,
+                horizontalPadding,
+                40,
+              ),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SwitchListTile.adaptive(
-                      value: settings.quickAnimations,
-                      onChanged: controller.setQuickAnimations,
-                      secondary: _IconBubble(
-                        icon: Icons.bolt_rounded,
-                        background: scheme.tertiaryContainer,
-                        foreground: scheme.onTertiaryContainer,
-                      ),
-                      title: const Text('快速模式'),
-                      subtitle: const Text('只保留勾选、切换和短促反馈，跳过长时庆祝动效。'),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 6,
+                    SizedBox(
+                      height: 64,
+                      child: Row(
+                        children: [
+                          if (!wide) ...[
+                            const BrandMark(size: 32),
+                            const SizedBox(width: 8),
+                          ],
+                          Text('设置', style: theme.textTheme.titleLarge),
+                        ],
                       ),
                     ),
-                    const Divider(height: 1, indent: 72),
-                    SwitchListTile.adaptive(
-                      value: settings.hapticsEnabled,
-                      onChanged: controller.setHapticsEnabled,
-                      secondary: _IconBubble(
-                        icon: Icons.vibration_rounded,
-                        background: scheme.secondaryContainer,
-                        foreground: scheme.onSecondaryContainer,
-                      ),
-                      title: const Text('触感反馈'),
-                      subtitle: const Text('在支持的设备上，完成任务时给出轻柔触感。'),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 6,
+                    Align(
+                      alignment: Alignment.topLeft,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 720),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              '把 Every ToDo 调成适合你的节奏。',
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: 28),
+                            const _SectionTitle(label: '外观'),
+                            const SizedBox(height: 12),
+                            SegmentedButton<AppThemePreference>(
+                              segments:
+                                  const <ButtonSegment<AppThemePreference>>[
+                                    ButtonSegment<AppThemePreference>(
+                                      value: AppThemePreference.system,
+                                      icon: Icon(Icons.brightness_auto_rounded),
+                                      label: Text('跟随系统'),
+                                    ),
+                                    ButtonSegment<AppThemePreference>(
+                                      value: AppThemePreference.light,
+                                      icon: Icon(Icons.light_mode_rounded),
+                                      label: Text('浅色'),
+                                    ),
+                                    ButtonSegment<AppThemePreference>(
+                                      value: AppThemePreference.dark,
+                                      icon: Icon(Icons.dark_mode_rounded),
+                                      label: Text('深色'),
+                                    ),
+                                  ],
+                              selected: <AppThemePreference>{
+                                settings.themePreference,
+                              },
+                              onSelectionChanged: (selection) {
+                                controller.setThemePreference(selection.first);
+                              },
+                            ),
+                            const SizedBox(height: 28),
+                            const _SectionTitle(label: '动效与反馈'),
+                            const SizedBox(height: 12),
+                            _SettingsCard(
+                              children: [
+                                SwitchListTile.adaptive(
+                                  value: settings.quickAnimations,
+                                  onChanged: controller.setQuickAnimations,
+                                  secondary: _IconBubble(
+                                    icon: Icons.bolt_rounded,
+                                    background: scheme.tertiaryContainer,
+                                    foreground: scheme.onTertiaryContainer,
+                                  ),
+                                  title: const Text('快速模式'),
+                                  subtitle: const Text(
+                                    '只保留勾选、切换和短促反馈，跳过长时庆祝动效。',
+                                  ),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 18,
+                                    vertical: 6,
+                                  ),
+                                ),
+                                const Divider(height: 1, indent: 72),
+                                SwitchListTile.adaptive(
+                                  value: settings.hapticsEnabled,
+                                  onChanged: controller.setHapticsEnabled,
+                                  secondary: _IconBubble(
+                                    icon: Icons.vibration_rounded,
+                                    background: scheme.secondaryContainer,
+                                    foreground: scheme.onSecondaryContainer,
+                                  ),
+                                  title: const Text('触感反馈'),
+                                  subtitle: const Text('在支持的设备上，完成任务时给出轻柔触感。'),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 18,
+                                    vertical: 6,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            Material(
+                              color: scheme.primaryContainer,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(28),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(18),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Icon(
+                                      motion.quick
+                                          ? Icons.fast_forward_rounded
+                                          : Icons.auto_awesome_rounded,
+                                      color: scheme.onPrimaryContainer,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Text(
+                                        motion.quick
+                                            ? '当前使用 MD3E 快速动效：反馈更利落，仍保留完成任务时的即时满足感。'
+                                            : '当前使用完整 MD3E 动效：弹簧、彩纸与庆祝提示会一起出现。',
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
+                                              color: scheme.onPrimaryContainer,
+                                            ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 28),
+                            const _SectionTitle(label: '跨平台'),
+                            const SizedBox(height: 12),
+                            _SettingsCard(
+                              children: [
+                                const ListTile(
+                                  contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 18,
+                                    vertical: 4,
+                                  ),
+                                  leading: Icon(Icons.devices_rounded),
+                                  title: Text(
+                                    'Android · iOS · macOS · Linux · Windows',
+                                  ),
+                                  subtitle: Text('共享同一套 Flutter 业务核心与响应式界面。'),
+                                ),
+                                const Divider(height: 1, indent: 72),
+                                ListTile(
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 18,
+                                    vertical: 4,
+                                  ),
+                                  leading: const Icon(
+                                    Icons.phone_android_rounded,
+                                  ),
+                                  title: const Text('HarmonyOS'),
+                                  subtitle: const Text(
+                                    '通过 Flutter OHOS 工具链接入，核心层无需改动。',
+                                  ),
+                                  trailing: DecoratedBox(
+                                    decoration: ShapeDecoration(
+                                      color: scheme.secondaryContainer,
+                                      shape: const StadiumBorder(),
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 6,
+                                      ),
+                                      child: Text(
+                                        '适配层',
+                                        style: theme.textTheme.labelMedium
+                                            ?.copyWith(
+                                              color:
+                                                  scheme.onSecondaryContainer,
+                                            ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const Divider(height: 1, indent: 72),
+                                const ListTile(
+                                  contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 18,
+                                    vertical: 4,
+                                  ),
+                                  leading: Icon(Icons.watch_rounded),
+                                  title: Text('手表端'),
+                                  subtitle: Text('路线图中：将复用领域模型与仓储接口，单独设计小屏交互。'),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 28),
+                            Center(
+                              child: Text(
+                                'Every ToDo · 0.1.0\n每一件小事，都算数。',
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                Material(
-                  color: scheme.primaryContainer,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(28),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(18),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(
-                          motion.quick
-                              ? Icons.fast_forward_rounded
-                              : Icons.auto_awesome_rounded,
-                          color: scheme.onPrimaryContainer,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            motion.quick
-                                ? '当前使用 MD3E 快速动效：反馈更利落，仍保留完成任务时的即时满足感。'
-                                : '当前使用完整 MD3E 动效：弹簧、彩纸与庆祝提示会一起出现。',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: scheme.onPrimaryContainer,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 28),
-                const _SectionTitle(label: '跨平台'),
-                const SizedBox(height: 12),
-                _SettingsCard(
-                  children: [
-                    const ListTile(
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 4,
-                      ),
-                      leading: Icon(Icons.devices_rounded),
-                      title: Text('Android · iOS · macOS · Linux · Windows'),
-                      subtitle: Text('共享同一套 Flutter 业务核心与响应式界面。'),
-                    ),
-                    const Divider(height: 1, indent: 72),
-                    ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 4,
-                      ),
-                      leading: const Icon(Icons.phone_android_rounded),
-                      title: const Text('HarmonyOS'),
-                      subtitle: const Text('通过 Flutter OHOS 工具链接入，核心层无需改动。'),
-                      trailing: DecoratedBox(
-                        decoration: ShapeDecoration(
-                          color: scheme.secondaryContainer,
-                          shape: const StadiumBorder(),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          child: Text(
-                            '适配层',
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: scheme.onSecondaryContainer,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const Divider(height: 1, indent: 72),
-                    const ListTile(
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 4,
-                      ),
-                      leading: Icon(Icons.watch_rounded),
-                      title: Text('手表端'),
-                      subtitle: Text('路线图中：将复用领域模型与仓储接口，单独设计小屏交互。'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 28),
-                Center(
-                  child: Text(
-                    'Every ToDo · 0.1.0\n每一件小事，都算数。',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
-        ),
-      ),
+          ],
+        );
+      },
     );
   }
 }

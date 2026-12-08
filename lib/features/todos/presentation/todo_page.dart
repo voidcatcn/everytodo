@@ -14,7 +14,7 @@ import '../domain/todo_item.dart';
 import 'todo_visuals.dart';
 import 'widgets/task_card.dart';
 
-enum _TodoPageMenuAction { select, settings }
+enum _TodoPageMenuAction { select }
 
 class TodoPage extends StatefulWidget {
   const TodoPage({
@@ -27,7 +27,6 @@ class TodoPage extends StatefulWidget {
     required this.onCategoryChanged,
     required this.onAdd,
     required this.onEdit,
-    required this.onOpenSettings,
   });
 
   final TodoView view;
@@ -38,7 +37,6 @@ class TodoPage extends StatefulWidget {
   final ValueChanged<TodoCategory?> onCategoryChanged;
   final VoidCallback onAdd;
   final ValueChanged<TodoItem> onEdit;
-  final VoidCallback onOpenSettings;
 
   @override
   State<TodoPage> createState() => _TodoPageState();
@@ -150,7 +148,6 @@ class _TodoPageState extends State<TodoPage> {
                             _filtersVisible = false;
                           });
                         },
-                        onOpenSettings: widget.onOpenSettings,
                       ),
                     AnimatedSize(
                       duration: AppMotion.of(context).standard,
@@ -430,7 +427,6 @@ class _TodoTopBar extends StatelessWidget {
     required this.onToggleSearch,
     required this.onToggleFilters,
     required this.onStartSelection,
-    required this.onOpenSettings,
   });
 
   final TodoView view;
@@ -446,7 +442,6 @@ class _TodoTopBar extends StatelessWidget {
   final VoidCallback onToggleSearch;
   final VoidCallback onToggleFilters;
   final VoidCallback onStartSelection;
-  final VoidCallback onOpenSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -524,8 +519,6 @@ class _TodoTopBar extends StatelessWidget {
               switch (action) {
                 case _TodoPageMenuAction.select:
                   onStartSelection();
-                case _TodoPageMenuAction.settings:
-                  onOpenSettings();
               }
             },
             itemBuilder: (context) => <PopupMenuEntry<_TodoPageMenuAction>>[
@@ -537,16 +530,6 @@ class _TodoTopBar extends StatelessWidget {
                     Icon(Icons.checklist_rounded),
                     SizedBox(width: 12),
                     Text('批量选择'),
-                  ],
-                ),
-              ),
-              const PopupMenuItem<_TodoPageMenuAction>(
-                value: _TodoPageMenuAction.settings,
-                child: Row(
-                  children: [
-                    Icon(Icons.settings_rounded),
-                    SizedBox(width: 12),
-                    Text('设置'),
                   ],
                 ),
               ),

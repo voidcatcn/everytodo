@@ -43,7 +43,7 @@ Every ToDo 的核心目标不是把全部逻辑塞进页面，而是把“任务
 `lib/features/todos/presentation`
 
 - `HomeShell` 负责响应式导航外壳
-- `SettingsPage` 使用独立路由页面，而非底部弹层
+- `SettingsPage` 是侧栏/底栏中的一级导航目的地，与“今日”共享同一应用壳，不使用返回键
 - `TodoPage` 负责当前视图、筛选与搜索
 - `TaskCard`、`TaskEditorSheet` 只处理交互与呈现
 - `CelebrationOverlay` 独立管理正反馈覆盖层
@@ -116,7 +116,7 @@ final motion = AppMotion.of(context);
 
 - Controller 接受 `now` 与 `idGenerator` 注入
 - 仓储通过接口替换为测试 Fake
-- Widget 测试覆盖移动端、桌面端导航、独立设置页、批量删除与周期计划入口
+- Widget 测试覆盖移动端、桌面端导航、一级设置页、批量删除与周期计划入口
 - Controller 测试覆盖周期任务生成、撤销和批量删除
 - Domain 测试覆盖 JSON 往返、筛选、进度与持久化
 

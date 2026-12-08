@@ -74,7 +74,9 @@ void main() {
 
     expect(find.text('完成 Every ToDo 原型'), findsWidgets);
   });
-  testWidgets('opens settings as a dedicated page', (tester) async {
+  testWidgets('navigates to settings as a top-level destination', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -82,10 +84,11 @@ void main() {
 
     await tester.pumpWidget(await _testApp(todos: <TodoItem>[]));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('设置').first);
+    await tester.tap(find.byIcon(Icons.settings_outlined));
     await tester.pumpAndSettle();
 
-    expect(find.byType(BackButton), findsOneWidget);
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(BackButton), findsNothing);
     expect(find.text('动效与反馈'), findsOneWidget);
     expect(find.text('快速模式'), findsOneWidget);
     expect(find.text('跨平台'), findsOneWidget);

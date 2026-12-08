@@ -10,6 +10,18 @@ import '../domain/todo_item.dart';
 import 'task_editor_sheet.dart';
 import 'todo_page.dart';
 
+enum _HomeDestination { today, upcoming, all, completed, settings }
+
+extension on _HomeDestination {
+  TodoView? get todoView => switch (this) {
+    _HomeDestination.today => TodoView.today,
+    _HomeDestination.upcoming => TodoView.upcoming,
+    _HomeDestination.all => TodoView.all,
+    _HomeDestination.completed => TodoView.completed,
+    _HomeDestination.settings => null,
+  };
+}
+
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
@@ -18,9 +30,11 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
-  TodoView _view = TodoView.today;
+  _HomeDestination _destination = _HomeDestination.today;
   String _searchQuery = '';
   TodoCategory? _category;
+
+  TodoView get _view => _destination.todoView ?? TodoView.today;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +44,7 @@ class _HomeShellState extends State<HomeShell> {
       builder: (context, constraints) {
         final useRail = constraints.maxWidth >= 840;
         final extendedRail = constraints.maxWidth >= 1240;
+        final showingSettings = _destination == _HomeDestination.settings;
 
         return Scaffold(
           backgroundColor: scheme.surface,
@@ -40,27 +55,27 @@ class _HomeShellState extends State<HomeShell> {
                 children: [
                   if (useRail)
                     _AppNavigationRail(
-                      selectedView: _view,
+                      selectedIndex: _destination.index,
                       extended: extendedRail,
-                      onSelected: _selectView,
-                      onOpenSettings: () => openSettingsPage(context),
+                      onSelected: _selectDestination,
                     ),
                   Expanded(
-                    child: TodoPage(
-                      view: _view,
-                      wide: useRail,
-                      searchQuery: _searchQuery,
-                      onSearchChanged: (value) {
-                        setState(() => _searchQuery = value);
-                      },
-                      category: _category,
-                      onCategoryChanged: (value) {
-                        setState(() => _category = value);
-                      },
-                      onAdd: () => _openTaskEditor(),
-                      onEdit: (todo) => _openTaskEditor(task: todo),
-                      onOpenSettings: () => openSettingsPage(context),
-                    ),
+                    child: showingSettings
+                        ? SettingsPage(wide: useRail)
+                        : TodoPage(
+                            view: _view,
+                            wide: useRail,
+                            searchQuery: _searchQuery,
+                            onSearchChanged: (value) {
+                              setState(() => _searchQuery = value);
+                            },
+                            category: _category,
+                            onCategoryChanged: (value) {
+                              setState(() => _category = value);
+                            },
+                            onAdd: () => _openTaskEditor(),
+                            onEdit: (todo) => _openTaskEditor(task: todo),
+                          ),
                   ),
                 ],
               ),
@@ -68,15 +83,18 @@ class _HomeShellState extends State<HomeShell> {
           ),
           bottomNavigationBar: useRail
               ? null
-              : _AppNavigationBar(selectedView: _view, onSelected: _selectView),
+              : _AppNavigationBar(
+                  selectedIndex: _destination.index,
+                  onSelected: _selectDestination,
+                ),
         );
       },
     );
   }
 
-  void _selectView(int index) {
+  void _selectDestination(int index) {
     setState(() {
-      _view = TodoView.values[index];
+      _destination = _HomeDestination.values[index];
       _searchQuery = '';
       _category = null;
     });
@@ -124,16 +142,14 @@ class _HomeShellState extends State<HomeShell> {
 
 class _AppNavigationRail extends StatelessWidget {
   const _AppNavigationRail({
-    required this.selectedView,
+    required this.selectedIndex,
     required this.extended,
     required this.onSelected,
-    required this.onOpenSettings,
   });
 
-  final TodoView selectedView;
+  final int selectedIndex;
   final bool extended;
   final ValueChanged<int> onSelected;
-  final VoidCallback onOpenSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -147,7 +163,7 @@ class _AppNavigationRail extends StatelessWidget {
         width: extended ? 236 : 94,
         child: NavigationRail(
           extended: extended,
-          selectedIndex: selectedView.index,
+          selectedIndex: selectedIndex,
           onDestinationSelected: onSelected,
           labelType: extended
               ? NavigationRailLabelType.none
@@ -158,14 +174,6 @@ class _AppNavigationRail extends StatelessWidget {
             child: extended
                 ? const BrandLockup()
                 : const Center(child: BrandMark(size: 42)),
-          ),
-          trailing: Padding(
-            padding: const EdgeInsets.only(bottom: 18),
-            child: IconButton(
-              tooltip: '设置',
-              onPressed: onOpenSettings,
-              icon: const Icon(Icons.tune_rounded),
-            ),
           ),
           destinations: _destinations
               .map(
@@ -184,17 +192,17 @@ class _AppNavigationRail extends StatelessWidget {
 
 class _AppNavigationBar extends StatelessWidget {
   const _AppNavigationBar({
-    required this.selectedView,
+    required this.selectedIndex,
     required this.onSelected,
   });
 
-  final TodoView selectedView;
+  final int selectedIndex;
   final ValueChanged<int> onSelected;
 
   @override
   Widget build(BuildContext context) {
     return NavigationBar(
-      selectedIndex: selectedView.index,
+      selectedIndex: selectedIndex,
       onDestinationSelected: onSelected,
       destinations: _destinations
           .map(
@@ -241,5 +249,10 @@ const List<_NavigationItem> _destinations = <_NavigationItem>[
     label: '已完成',
     icon: Icons.task_alt_outlined,
     selectedIcon: Icons.task_alt_rounded,
+  ),
+  _NavigationItem(
+    label: '设置',
+    icon: Icons.settings_outlined,
+    selectedIcon: Icons.settings_rounded,
   ),
 ];
