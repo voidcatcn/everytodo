@@ -121,7 +121,7 @@ flutter build web --release
 当前仓库已通过：
 
 - `flutter analyze`：0 个问题
-- `flutter test`：23 项测试全部通过
+- `flutter test`：24 项测试全部通过
 - `flutter build web --release`：构建成功
 - `flutter build windows --release`：构建成功
 

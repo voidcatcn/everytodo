@@ -210,17 +210,20 @@ class _CompletionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return SizedBox.square(
-      dimension: 44,
-      child: Center(
-        child: Transform.scale(
-          scale: 1.08,
-          child: Checkbox(
-            value: completed,
-            onChanged: (_) => onPressed(),
-            semanticLabel: completed ? '标记为未完成' : '标记为完成',
-            shape: const CircleBorder(),
-            side: BorderSide(color: scheme.outlineVariant),
+    return Tooltip(
+      message: completed ? '标记为未完成' : '完成任务',
+      child: SizedBox.square(
+        dimension: 44,
+        child: Center(
+          child: Transform.scale(
+            scale: 1.08,
+            child: Checkbox(
+              value: completed,
+              onChanged: (_) => onPressed(),
+              semanticLabel: completed ? '标记为未完成' : '标记为完成',
+              shape: const CircleBorder(),
+              side: BorderSide(color: scheme.outlineVariant),
+            ),
           ),
         ),
       ),

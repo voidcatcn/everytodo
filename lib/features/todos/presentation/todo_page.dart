@@ -351,6 +351,7 @@ class _TodoPageState extends State<TodoPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        scrollable: true,
         icon: const Icon(Icons.delete_outline_rounded),
         title: Text('删除 ${ids.length} 条任务？'),
         content: const Text('删除后无法恢复。'),
@@ -849,9 +850,9 @@ class _EmptyState extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(20),
-        child: Row(
-          children: [
-            Container(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final icon = Container(
               width: 48,
               height: 48,
               decoration: ShapeDecoration(
@@ -862,37 +863,60 @@ class _EmptyState extends StatelessWidget {
                 filtered ? Icons.search_off_rounded : Icons.add_task_rounded,
                 color: scheme.onPrimaryContainer,
               ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 4),
-                  Text(
-                    description,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
+            );
+            final copy = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: theme.textTheme.titleMedium),
+                const SizedBox(height: 4),
+                Text(
+                  description,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
                   ),
+                ),
+              ],
+            );
+            final action = filtered
+                ? OutlinedButton.icon(
+                    onPressed: onClearFilters,
+                    icon: const Icon(Icons.filter_alt_off_rounded),
+                    label: const Text('清除筛选'),
+                  )
+                : FilledButton.tonalIcon(
+                    onPressed: onAdd,
+                    icon: const Icon(Icons.add_rounded),
+                    label: const Text('添加任务'),
+                  );
+
+            if (constraints.maxWidth < 430) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      icon,
+                      const SizedBox(width: 16),
+                      Expanded(child: copy),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Align(alignment: Alignment.centerRight, child: action),
                 ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            if (filtered)
-              OutlinedButton.icon(
-                onPressed: onClearFilters,
-                icon: const Icon(Icons.filter_alt_off_rounded),
-                label: const Text('清除'),
-              )
-            else
-              FilledButton.tonalIcon(
-                onPressed: onAdd,
-                icon: const Icon(Icons.add_rounded),
-                label: const Text('添加'),
-              ),
-          ],
+              );
+            }
+
+            return Row(
+              children: [
+                icon,
+                const SizedBox(width: 16),
+                Expanded(child: copy),
+                const SizedBox(width: 12),
+                action,
+              ],
+            );
+          },
         ),
       ),
     );

@@ -212,20 +212,21 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                     const SizedBox(height: 22),
                     const _FieldLabel(label: '优先级'),
                     const SizedBox(height: 10),
-                    SegmentedButton<TodoPriority>(
-                      segments: TodoPriority.values
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: TodoPriority.values
                           .map((priority) {
-                            return ButtonSegment<TodoPriority>(
-                              value: priority,
-                              icon: Icon(priority.icon, size: 18),
+                            return ChoiceChip(
+                              avatar: Icon(priority.icon, size: 18),
                               label: Text(priority.label),
+                              selected: _priority == priority,
+                              onSelected: (_) {
+                                setState(() => _priority = priority);
+                              },
                             );
                           })
                           .toList(growable: false),
-                      selected: <TodoPriority>{_priority},
-                      onSelectionChanged: (selection) {
-                        setState(() => _priority = selection.first);
-                      },
                     ),
                     const SizedBox(height: 22),
                     _buildScheduleSection(today, tomorrow),
@@ -497,6 +498,7 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        scrollable: true,
         icon: const Icon(Icons.delete_outline_rounded),
         title: const Text('删除这条任务？'),
         content: const Text('删除后无法恢复，但你的其他进度不会受到影响。'),
