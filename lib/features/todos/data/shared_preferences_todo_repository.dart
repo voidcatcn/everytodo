@@ -20,11 +20,18 @@ class SharedPreferencesTodoRepository implements TodoRepository {
     try {
       final decoded = jsonDecode(raw);
       if (decoded is! List) return null;
-      return decoded
-          .whereType<Map<String, dynamic>>()
-          .map(TodoItem.fromJson)
-          .toList(growable: false);
-    } on FormatException {
+
+      final todos = <TodoItem>[];
+      for (final entry in decoded) {
+        if (entry is! Map) continue;
+        try {
+          todos.add(TodoItem.fromJson(Map<String, dynamic>.from(entry)));
+        } catch (_) {
+          // Skip one corrupted record instead of losing the whole local list.
+        }
+      }
+      return todos;
+    } catch (_) {
       return null;
     }
   }

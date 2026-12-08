@@ -30,16 +30,20 @@ class AppSettings {
   };
 
   factory AppSettings.fromJson(Map<String, dynamic> json) {
-    final themeName = json['themePreference'] as String?;
-    final theme = AppThemePreference.values.firstWhere(
-      (value) => value.name == themeName,
-      orElse: () => AppThemePreference.system,
-    );
+    final themeValue = json['themePreference'];
+    final theme = themeValue is String
+        ? AppThemePreference.values.firstWhere(
+            (value) => value.name == themeValue,
+            orElse: () => AppThemePreference.system,
+          )
+        : AppThemePreference.system;
+    final quickValue = json['quickAnimations'];
+    final hapticsValue = json['hapticsEnabled'];
 
     return AppSettings(
       themePreference: theme,
-      quickAnimations: json['quickAnimations'] as bool? ?? false,
-      hapticsEnabled: json['hapticsEnabled'] as bool? ?? true,
+      quickAnimations: quickValue is bool ? quickValue : false,
+      hapticsEnabled: hapticsValue is bool ? hapticsValue : true,
     );
   }
 }

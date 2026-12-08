@@ -115,14 +115,14 @@ flutter run -d web-server --web-port 8080
 ```bash
 flutter analyze
 flutter test
-flutter build web --release
+flutter build web --release --no-web-resources-cdn
 ```
 
 当前仓库已通过：
 
 - `flutter analyze`：0 个问题
-- `flutter test`：24 项测试全部通过
-- `flutter build web --release`：构建成功
+- `flutter test`：27 项测试全部通过
+- `flutter build web --release --no-web-resources-cdn`：构建成功
 - `flutter build windows --release`：构建成功
 
 ## 路线图
@@ -132,6 +132,10 @@ flutter build web --release
 - 可选的加密云同步
 - 导入 / 导出与平台提醒
 - 接入系统动态取色与更多 MD3E 形状方案
+
+## 安全
+
+依赖扫描、加固措施与残余风险见 [SECURITY.md](SECURITY.md)。
 
 ## License
 

@@ -19,9 +19,9 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
 
     try {
       final decoded = jsonDecode(raw);
-      if (decoded is! Map<String, dynamic>) return null;
-      return AppSettings.fromJson(decoded);
-    } on FormatException {
+      if (decoded is! Map) return null;
+      return AppSettings.fromJson(Map<String, dynamic>.from(decoded));
+    } catch (_) {
       return null;
     }
   }
