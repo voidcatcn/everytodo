@@ -224,9 +224,9 @@ abstract final class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: scheme.surfaceContainerLow,
         surfaceTintColor: scheme.surfaceTint,
-        shape: MaterialShapeBorder(
-          shape: MaterialShapes.cookie4Sided,
-          squash: 1,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(28),
           side: BorderSide(color: scheme.outlineVariant),
         ),
       ),

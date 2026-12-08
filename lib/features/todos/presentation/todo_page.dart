@@ -642,14 +642,16 @@ class _SelectionActionBar extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: TextButton.icon(
-                onPressed: onSelectAll,
-                icon: Icon(
-                  allSelected
-                      ? Icons.deselect_rounded
-                      : Icons.select_all_rounded,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: ChoiceChip(
+                  key: const ValueKey<String>('select-all-button'),
+                  selected: allSelected,
+                  showCheckmark: true,
+                  avatar: const Icon(Icons.select_all_rounded, size: 18),
+                  label: const Text('全选'),
+                  onSelected: (_) => onSelectAll(),
                 ),
-                label: Text(allSelected ? '取消全选' : '全选'),
               ),
             ),
             const SizedBox(width: 8),

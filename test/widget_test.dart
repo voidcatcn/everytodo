@@ -143,6 +143,8 @@ void main() {
     await tester.tap(find.byTooltip('删除所选任务'));
     await tester.pumpAndSettle();
     expect(find.text('删除 2 条任务？'), findsOneWidget);
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(tester.takeException(), isNull);
 
     await tester.tap(find.widgetWithText(FilledButton, '删除'));
     await tester.pumpAndSettle();
@@ -174,6 +176,36 @@ void main() {
     await tester.tap(find.text('每月'));
     await tester.pumpAndSettle();
     expect(find.text('每月几日'), findsOneWidget);
+  });
+  testWidgets('selects all visible tasks from the bottom action bar', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final today = DateTime.now();
+
+    await tester.pumpWidget(
+      await _testApp(
+        todos: <TodoItem>[
+          _todo(id: 'a', title: 'Select A', dueDate: today),
+          _todo(id: 'b', title: 'Select B', dueDate: today),
+          _todo(id: 'c', title: 'Select C', dueDate: today),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.longPress(
+      find.ancestor(of: find.text('Select A'), matching: find.byType(TaskCard)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('select-all-button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('已选择 3 项'), findsOneWidget);
+    expect(find.text('删除 3 项'), findsOneWidget);
   });
 }
 
