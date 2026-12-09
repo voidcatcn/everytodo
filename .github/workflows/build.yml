@@ -41,3 +41,6 @@ jobs:
             -Dsonar.organization=${{ steps.auth.outputs.organization }}
             -Dsonar.projectKey=${{ steps.auth.outputs.project-key }}
             -Dsonar.dart.lcov.reportPaths=coverage/lcov.info
+            -Dsonar.scm.disabled=true
+            -Dsonar.scm.exclusions.disabled=true
+            -Dsonar.exclusions=**/build/**,**/.dart_tool/**,**/ephemeral/**,**/.gradle/**
