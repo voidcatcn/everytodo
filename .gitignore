@@ -143,3 +143,10 @@ Thumbs.db
 
 # Ignore local browser debug markers
 .edge-*.pid
+
+# Cloudflare CLI
+node_modules/
+.wrangler/
+.cloudflare/
+.dev.vars*
+.env*

@@ -104,7 +104,7 @@ flutter run -d android
 flutter run -d ios
 ```
 
-Web 预览与部署说明见 [docs/WEB.md](docs/WEB.md)。
+Web 预览与部署说明见 [docs/WEB.md](docs/WEB.md)，包含 Cloudflare Workers Static Assets 配置。
 
 Web 预览：
 

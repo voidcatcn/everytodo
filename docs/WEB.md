@@ -28,6 +28,30 @@ python -m http.server 8080 --directory build/web
 
 访问 `http://127.0.0.1:8080`。
 
+## Cloudflare Workers Static Assets
+
+仓库已包含 assets-only Worker 的 `cloudflare.config.ts` 和 `package.json`，但不会自动部署。
+
+```bash
+npm install
+npm run web:deploy:dry-run
+```
+
+确认无误后由部署人员执行：
+
+```bash
+npm run web:deploy
+```
+
+配置说明：
+
+- Worker 名称：`every-todo-web`
+- 部署目录：`build/web`
+- 项目没有 Worker 运行时代码，只上传 Flutter 静态资源
+- `cf deploy` 使用 `cloudflare.config.ts` 中的 Worker 名称与兼容日期
+- 不在仓库中保存 `CLOUDFLARE_API_TOKEN` 或账户凭据
+
+`cf` 当前要求 Node.js `^22.23.0`、`^24.22.0` 或 `^26.12.0`。部署前请用 `node --version` 确认。
 ## 静态部署
 
 将 `build/web` 的完整内容部署到任意静态托管，例如 Nginx、GitHub Pages、Cloudflare Pages 或对象存储静态站点。
