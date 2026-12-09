@@ -82,7 +82,7 @@ presentation -> application -> domain <- data
 | Linux | 已生成 | Flutter stable |
 | Windows | 已生成 | Flutter stable |
 | HarmonyOS | 适配路径就绪 | 使用 Flutter OHOS 工具链生成 `ohos/` 宿主；业务核心与 UI 无需改动 |
-| Web | 已生成（额外） | 便于预览与快速验收 |
+| Web | 已支持 | 纯静态部署，Todo 本地保存在浏览器 localStorage，不依赖服务器 |
 | 手表系统 | 路线图 | 复用领域模型，单独设计小屏与低功耗交互 |
 
 HarmonyOS 工具链生成和插件替换步骤见 [docs/HARMONYOS.md](docs/HARMONYOS.md)。
@@ -103,6 +103,8 @@ flutter run -d linux
 flutter run -d android
 flutter run -d ios
 ```
+
+Web 预览与部署说明见 [docs/WEB.md](docs/WEB.md)。
 
 Web 预览：
 

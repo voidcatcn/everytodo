@@ -100,6 +100,7 @@ void main() {
     expect(find.text('动效与反馈'), findsOneWidget);
     expect(find.text('快速模式'), findsOneWidget);
     expect(find.text('跨平台'), findsOneWidget);
+    expect(find.text('Web'), findsOneWidget);
   });
 
   testWidgets('batch deletes selected tasks', (tester) async {

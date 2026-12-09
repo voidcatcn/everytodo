@@ -186,6 +186,18 @@ class SettingsPage extends StatelessWidget {
                                   subtitle: Text('共享同一套 Flutter 业务核心与响应式界面。'),
                                 ),
                                 const Divider(height: 1, indent: 72),
+                                const ListTile(
+                                  contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 18,
+                                    vertical: 4,
+                                  ),
+                                  leading: Icon(Icons.language_rounded),
+                                  title: Text('Web'),
+                                  subtitle: Text(
+                                    '任务保存在浏览器 localStorage，不依赖后端服务器。',
+                                  ),
+                                ),
+                                const Divider(height: 1, indent: 72),
                                 ListTile(
                                   contentPadding: const EdgeInsets.symmetric(
                                     horizontal: 18,

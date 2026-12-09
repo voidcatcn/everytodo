@@ -1,12 +1,18 @@
 {
+    "id": "./",
     "name": "Every ToDo",
     "short_name": "Every ToDo",
     "start_url": ".",
+    "scope": "./",
     "display": "standalone",
+    "display_override": ["window-controls-overlay", "standalone"],
     "background_color": "#F7F3FF",
     "theme_color": "#00A982",
-    "description": "Every ToDo - a positive, cross-platform task companion.",
+    "description": "Every ToDo - a local-first, cross-platform task companion.",
+    "lang": "zh-CN",
+    "dir": "ltr",
     "orientation": "any",
+    "categories": ["productivity", "utilities"],
     "prefer_related_applications": false,
     "icons": [
         {
