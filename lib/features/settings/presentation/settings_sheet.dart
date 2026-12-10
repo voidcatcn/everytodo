@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_motion.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/brand_mark.dart';
 import '../application/settings_controller.dart';
 import '../domain/app_settings.dart';
@@ -18,6 +19,7 @@ class SettingsPage extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final motion = AppMotion.of(context);
+    final l10n = context.l10n;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -50,7 +52,10 @@ class SettingsPage extends StatelessWidget {
                             const BrandMark(size: 32),
                             const SizedBox(width: 8),
                           ],
-                          Text('设置', style: theme.textTheme.titleLarge),
+                          Text(
+                            l10n.settingsTitle,
+                            style: theme.textTheme.titleLarge,
+                          ),
                         ],
                       ),
                     ),
@@ -62,33 +67,34 @@ class SettingsPage extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Text(
-                              '把 Every ToDo 调成适合你的节奏。',
+                              l10n.settingsIntro,
                               style: theme.textTheme.bodyLarge?.copyWith(
                                 color: scheme.onSurfaceVariant,
                               ),
                             ),
                             const SizedBox(height: 28),
-                            const _SectionTitle(label: '外观'),
+                            _SectionTitle(label: l10n.appearance),
                             const SizedBox(height: 12),
                             SegmentedButton<AppThemePreference>(
-                              segments:
-                                  const <ButtonSegment<AppThemePreference>>[
-                                    ButtonSegment<AppThemePreference>(
-                                      value: AppThemePreference.system,
-                                      icon: Icon(Icons.brightness_auto_rounded),
-                                      label: Text('跟随系统'),
-                                    ),
-                                    ButtonSegment<AppThemePreference>(
-                                      value: AppThemePreference.light,
-                                      icon: Icon(Icons.light_mode_rounded),
-                                      label: Text('浅色'),
-                                    ),
-                                    ButtonSegment<AppThemePreference>(
-                                      value: AppThemePreference.dark,
-                                      icon: Icon(Icons.dark_mode_rounded),
-                                      label: Text('深色'),
-                                    ),
-                                  ],
+                              segments: <ButtonSegment<AppThemePreference>>[
+                                ButtonSegment<AppThemePreference>(
+                                  value: AppThemePreference.system,
+                                  icon: const Icon(
+                                    Icons.brightness_auto_rounded,
+                                  ),
+                                  label: Text(l10n.themeSystem),
+                                ),
+                                ButtonSegment<AppThemePreference>(
+                                  value: AppThemePreference.light,
+                                  icon: const Icon(Icons.light_mode_rounded),
+                                  label: Text(l10n.themeLight),
+                                ),
+                                ButtonSegment<AppThemePreference>(
+                                  value: AppThemePreference.dark,
+                                  icon: const Icon(Icons.dark_mode_rounded),
+                                  label: Text(l10n.themeDark),
+                                ),
+                              ],
                               selected: <AppThemePreference>{
                                 settings.themePreference,
                               },
@@ -97,7 +103,35 @@ class SettingsPage extends StatelessWidget {
                               },
                             ),
                             const SizedBox(height: 28),
-                            const _SectionTitle(label: '动效与反馈'),
+                            _SectionTitle(label: l10n.language),
+                            const SizedBox(height: 12),
+                            SegmentedButton<AppLanguagePreference>(
+                              segments: <ButtonSegment<AppLanguagePreference>>[
+                                ButtonSegment<AppLanguagePreference>(
+                                  value: AppLanguagePreference.system,
+                                  icon: const Icon(Icons.translate_rounded),
+                                  label: Text(l10n.languageSystem),
+                                ),
+                                ButtonSegment<AppLanguagePreference>(
+                                  value: AppLanguagePreference.zh,
+                                  label: Text(l10n.languageChinese),
+                                ),
+                                ButtonSegment<AppLanguagePreference>(
+                                  value: AppLanguagePreference.en,
+                                  label: Text(l10n.languageEnglish),
+                                ),
+                              ],
+                              selected: <AppLanguagePreference>{
+                                settings.languagePreference,
+                              },
+                              onSelectionChanged: (selection) {
+                                controller.setLanguagePreference(
+                                  selection.first,
+                                );
+                              },
+                            ),
+                            const SizedBox(height: 28),
+                            _SectionTitle(label: l10n.motionAndFeedback),
                             const SizedBox(height: 12),
                             _SettingsCard(
                               children: [
@@ -109,10 +143,8 @@ class SettingsPage extends StatelessWidget {
                                     background: scheme.tertiaryContainer,
                                     foreground: scheme.onTertiaryContainer,
                                   ),
-                                  title: const Text('快速模式'),
-                                  subtitle: const Text(
-                                    '只保留勾选、切换和短促反馈，跳过长时庆祝动效。',
-                                  ),
+                                  title: Text(l10n.quickMode),
+                                  subtitle: Text(l10n.quickModeDescription),
                                   contentPadding: const EdgeInsets.symmetric(
                                     horizontal: 18,
                                     vertical: 6,
@@ -127,8 +159,8 @@ class SettingsPage extends StatelessWidget {
                                     background: scheme.secondaryContainer,
                                     foreground: scheme.onSecondaryContainer,
                                   ),
-                                  title: const Text('触感反馈'),
-                                  subtitle: const Text('在支持的设备上，完成任务时给出轻柔触感。'),
+                                  title: Text(l10n.haptics),
+                                  subtitle: Text(l10n.hapticsDescription),
                                   contentPadding: const EdgeInsets.symmetric(
                                     horizontal: 18,
                                     vertical: 6,
@@ -157,8 +189,8 @@ class SettingsPage extends StatelessWidget {
                                     Expanded(
                                       child: Text(
                                         motion.quick
-                                            ? '当前使用 MD3E 快速动效：反馈更利落，仍保留完成任务时的即时满足感。'
-                                            : '当前使用完整 MD3E 动效：弹簧、彩纸与庆祝提示会一起出现。',
+                                            ? l10n.quickMotionStatus
+                                            : l10n.fullMotionStatus,
                                         style: theme.textTheme.bodyMedium
                                             ?.copyWith(
                                               color: scheme.onPrimaryContainer,
@@ -170,32 +202,30 @@ class SettingsPage extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 28),
-                            const _SectionTitle(label: '跨平台'),
+                            _SectionTitle(label: l10n.platforms),
                             const SizedBox(height: 12),
                             _SettingsCard(
                               children: [
-                                const ListTile(
-                                  contentPadding: EdgeInsets.symmetric(
+                                ListTile(
+                                  contentPadding: const EdgeInsets.symmetric(
                                     horizontal: 18,
                                     vertical: 4,
                                   ),
-                                  leading: Icon(Icons.devices_rounded),
-                                  title: Text(
-                                    'Android · iOS · macOS · Linux · Windows',
+                                  leading: const Icon(Icons.devices_rounded),
+                                  title: Text(l10n.sharedPlatformsTitle),
+                                  subtitle: Text(
+                                    l10n.sharedPlatformsDescription,
                                   ),
-                                  subtitle: Text('共享同一套 Flutter 业务核心与响应式界面。'),
                                 ),
                                 const Divider(height: 1, indent: 72),
-                                const ListTile(
-                                  contentPadding: EdgeInsets.symmetric(
+                                ListTile(
+                                  contentPadding: const EdgeInsets.symmetric(
                                     horizontal: 18,
                                     vertical: 4,
                                   ),
-                                  leading: Icon(Icons.language_rounded),
-                                  title: Text('Web'),
-                                  subtitle: Text(
-                                    '任务保存在浏览器 localStorage，不依赖后端服务器。',
-                                  ),
+                                  leading: const Icon(Icons.language_rounded),
+                                  title: const Text('Web'),
+                                  subtitle: Text(l10n.webPlatformDescription),
                                 ),
                                 const Divider(height: 1, indent: 72),
                                 ListTile(
@@ -207,8 +237,8 @@ class SettingsPage extends StatelessWidget {
                                     Icons.phone_android_rounded,
                                   ),
                                   title: const Text('HarmonyOS'),
-                                  subtitle: const Text(
-                                    '通过 Flutter OHOS 工具链接入，核心层无需改动。',
+                                  subtitle: Text(
+                                    l10n.harmonyPlatformDescription,
                                   ),
                                   trailing: DecoratedBox(
                                     decoration: ShapeDecoration(
@@ -221,7 +251,7 @@ class SettingsPage extends StatelessWidget {
                                         vertical: 6,
                                       ),
                                       child: Text(
-                                        '适配层',
+                                        l10n.adapterBadge,
                                         style: theme.textTheme.labelMedium
                                             ?.copyWith(
                                               color:
@@ -232,21 +262,21 @@ class SettingsPage extends StatelessWidget {
                                   ),
                                 ),
                                 const Divider(height: 1, indent: 72),
-                                const ListTile(
-                                  contentPadding: EdgeInsets.symmetric(
+                                ListTile(
+                                  contentPadding: const EdgeInsets.symmetric(
                                     horizontal: 18,
                                     vertical: 4,
                                   ),
-                                  leading: Icon(Icons.watch_rounded),
-                                  title: Text('手表端'),
-                                  subtitle: Text('路线图中：将复用领域模型与仓储接口，单独设计小屏交互。'),
+                                  leading: const Icon(Icons.watch_rounded),
+                                  title: Text(l10n.watchTitle),
+                                  subtitle: Text(l10n.watchDescription),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 28),
                             Center(
                               child: Text(
-                                'Every ToDo · 0.1.0\n每一件小事，都算数。',
+                                '${l10n.appTitle} · 0.1.0\n${l10n.appTagline}',
                                 textAlign: TextAlign.center,
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: scheme.onSurfaceVariant,

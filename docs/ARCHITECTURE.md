@@ -49,10 +49,22 @@ Every ToDo 的核心目标不是把全部逻辑塞进页面，而是把“任务
 - `TaskCard`、`TaskEditorSheet` 只处理交互与呈现
 - `CelebrationOverlay` 独立管理正反馈覆盖层
 
+### Localization
+
+`lib/l10n`
+
+- `app_en.arb` 与 `app_zh.arb` 保存全部用户可见文案
+- `flutter gen-l10n` 生成强类型的 `AppLocalizations`
+- 语言偏好保存在 `AppSettings`，支持跟随系统、简体中文与 English
+- 领域枚举不再携带展示文案，分类、优先级、重复规则与日期标签由表现层本地化
+- `localization_policy_test.dart` 校验各语言键集合一致，并阻止中文 UI 文案散落在 `l10n/` 之外
+
 ## 依赖方向
 
 ```text
 presentation
+    |
+    +----> l10n
     |
     v
 application
@@ -117,7 +129,7 @@ application
 
 - Controller 接受 `now` 与 `idGenerator` 注入
 - 仓储通过接口替换为测试 Fake
-- Widget 测试覆盖移动端、桌面端导航、一级设置页、批量删除与周期计划入口
+- Widget 测试覆盖移动端、桌面端导航、一级设置页、语言实时切换、批量删除与周期计划入口
 - Controller 测试覆盖周期任务生成、撤销和批量删除
 - Domain 测试覆盖 JSON 往返、筛选、进度与持久化
 

@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_motion.dart';
 import '../../../core/utils/date_time_x.dart';
+import '../../../l10n/l10n.dart';
+import '../../../shared/localization/date_labels.dart';
 import '../domain/todo_draft.dart';
 import '../domain/todo_item.dart';
 import '../domain/todo_recurrence.dart';
@@ -92,6 +94,7 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final motion = AppMotion.of(context);
+    final l10n = context.l10n;
     final viewInsets = MediaQuery.viewInsetsOf(context);
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -137,15 +140,17 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                _isEditing ? '编辑任务' : '记下一件小事',
+                                _isEditing
+                                    ? l10n.editTaskHeading
+                                    : l10n.addTaskHeading,
                                 style: theme.textTheme.headlineSmall?.copyWith(
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
                               Text(
                                 _isEditing
-                                    ? '调整细节，让它更适合现在的你'
-                                    : '不用想得太远，此刻的一步就很好',
+                                    ? l10n.editTaskSubtitle
+                                    : l10n.addTaskSubtitle,
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   color: scheme.onSurfaceVariant,
                                 ),
@@ -154,7 +159,7 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                           ),
                         ),
                         IconButton(
-                          tooltip: '关闭',
+                          tooltip: l10n.actionClose,
                           onPressed: () => Navigator.of(context).pop(),
                           icon: const Icon(Icons.close_rounded),
                         ),
@@ -166,14 +171,14 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                       autofocus: !_isEditing,
                       textInputAction: TextInputAction.next,
                       maxLength: 120,
-                      decoration: const InputDecoration(
-                        labelText: '要做什么？',
-                        hintText: '例如：整理本周的阅读笔记',
+                      decoration: InputDecoration(
+                        labelText: l10n.taskTitleLabel,
+                        hintText: l10n.taskTitleHint,
                         counterText: '',
                       ),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
-                          return '先写下一个任务吧';
+                          return l10n.taskTitleValidation;
                         }
                         return null;
                       },
@@ -184,14 +189,14 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                       minLines: 2,
                       maxLines: 4,
                       maxLength: 500,
-                      decoration: const InputDecoration(
-                        labelText: '补充说明（可选）',
-                        hintText: '给未来的自己留一点上下文',
+                      decoration: InputDecoration(
+                        labelText: l10n.taskNoteLabel,
+                        hintText: l10n.taskNoteHint,
                         counterText: '',
                       ),
                     ),
                     const SizedBox(height: 22),
-                    const _FieldLabel(label: '放进哪个分类'),
+                    _FieldLabel(label: l10n.taskCategoryField),
                     const SizedBox(height: 10),
                     Wrap(
                       spacing: 8,
@@ -199,7 +204,7 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                       children: TodoCategory.values
                           .map((category) {
                             return ChoiceChip(
-                              label: Text(category.label),
+                              label: Text(category.localizedLabel(l10n)),
                               avatar: Icon(category.icon, size: 18),
                               showCheckmark: false,
                               selected: _category == category,
@@ -211,7 +216,7 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                           .toList(growable: false),
                     ),
                     const SizedBox(height: 22),
-                    const _FieldLabel(label: '优先级'),
+                    _FieldLabel(label: l10n.taskPriorityField),
                     const SizedBox(height: 10),
                     Wrap(
                       spacing: 8,
@@ -220,7 +225,7 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                           .map((priority) {
                             return ChoiceChip(
                               avatar: Icon(priority.icon, size: 18),
-                              label: Text(priority.label),
+                              label: Text(priority.localizedLabel(l10n)),
                               showCheckmark: false,
                               selected: _priority == priority,
                               onSelected: (_) {
@@ -237,7 +242,7 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                       children: [
                         if (_isEditing) ...[
                           IconButton.filledTonal(
-                            tooltip: '删除任务',
+                            tooltip: l10n.deleteTaskTooltip,
                             onPressed: _confirmDelete,
                             icon: const Icon(Icons.delete_outline_rounded),
                           ),
@@ -247,7 +252,9 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                           child: FilledButton.icon(
                             onPressed: _submit,
                             icon: const Icon(Icons.check_rounded),
-                            label: Text(_isEditing ? '保存修改' : '加入清单'),
+                            label: Text(
+                              _isEditing ? l10n.saveChanges : l10n.addToTodo,
+                            ),
                           ),
                         ),
                       ],
@@ -265,6 +272,8 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
   Widget _buildScheduleSection(DateTime today, DateTime tomorrow) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final l10n = context.l10n;
+    final localeName = l10n.localeName;
     final recurrence = switch (_repeatChoice) {
       _RepeatChoice.none => null,
       _RepeatChoice.weekly => TodoRecurrence.weekly(_weekday),
@@ -274,24 +283,24 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _FieldLabel(label: '计划与重复'),
+        _FieldLabel(label: l10n.scheduleAndRepeat),
         const SizedBox(height: 10),
         SegmentedButton<_RepeatChoice>(
-          segments: const <ButtonSegment<_RepeatChoice>>[
+          segments: <ButtonSegment<_RepeatChoice>>[
             ButtonSegment<_RepeatChoice>(
               value: _RepeatChoice.none,
-              icon: Icon(Icons.event_busy_rounded),
-              label: Text('不重复'),
+              icon: const Icon(Icons.event_busy_rounded),
+              label: Text(l10n.repeatNone),
             ),
             ButtonSegment<_RepeatChoice>(
               value: _RepeatChoice.weekly,
-              icon: Icon(Icons.repeat_rounded),
-              label: Text('每周'),
+              icon: const Icon(Icons.repeat_rounded),
+              label: Text(l10n.repeatWeekly),
             ),
             ButtonSegment<_RepeatChoice>(
               value: _RepeatChoice.monthly,
-              icon: Icon(Icons.calendar_view_month_rounded),
-              label: Text('每月'),
+              icon: const Icon(Icons.calendar_view_month_rounded),
+              label: Text(l10n.repeatMonthly),
             ),
           ],
           selected: <_RepeatChoice>{_repeatChoice},
@@ -306,21 +315,21 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
             runSpacing: 8,
             children: [
               ChoiceChip(
-                label: const Text('不设日期'),
+                label: Text(l10n.noDueDate),
                 selected: _dueDate == null,
                 onSelected: (_) {
                   setState(() => _dueDate = null);
                 },
               ),
               ChoiceChip(
-                label: const Text('今天'),
+                label: Text(l10n.dueToday),
                 selected: _dueDate?.isSameDate(today) ?? false,
                 onSelected: (_) {
                   setState(() => _dueDate = today);
                 },
               ),
               ChoiceChip(
-                label: const Text('明天'),
+                label: Text(l10n.dueTomorrow),
                 selected: _dueDate?.isSameDate(tomorrow) ?? false,
                 onSelected: (_) {
                   setState(() => _dueDate = tomorrow);
@@ -356,7 +365,14 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      '下次：${friendlyDateLabel(_dueDate ?? today, relativeTo: today)}',
+                      l10n.nextOccurrence(
+                        friendlyDateLabel(
+                          l10n,
+                          _dueDate ?? today,
+                          localeName: localeName,
+                          relativeTo: today,
+                        ),
+                      ),
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -371,14 +387,14 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
             DropdownButtonFormField<int>(
               key: ValueKey<String>('weekly-day-$_weekday'),
               initialValue: _weekday,
-              decoration: const InputDecoration(labelText: '每周几'),
+              decoration: InputDecoration(labelText: l10n.weekdayField),
               items: List<DropdownMenuItem<int>>.generate(
                 DateTime.daysPerWeek,
                 (index) {
                   final weekday = index + 1;
                   return DropdownMenuItem<int>(
                     value: weekday,
-                    child: Text('周${_weekdayLabel(weekday)}'),
+                    child: Text(weekdayLongLabel(weekday, localeName)),
                   );
                 },
               ),
@@ -395,10 +411,13 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
             DropdownButtonFormField<int>(
               key: ValueKey<String>('monthly-day-$_monthDay'),
               initialValue: _monthDay,
-              decoration: const InputDecoration(labelText: '每月几日'),
+              decoration: InputDecoration(labelText: l10n.dayOfMonthField),
               items: List<DropdownMenuItem<int>>.generate(31, (index) {
                 final day = index + 1;
-                return DropdownMenuItem<int>(value: day, child: Text('$day 日'));
+                return DropdownMenuItem<int>(
+                  value: day,
+                  child: Text(l10n.dayOfMonthOption(day)),
+                );
               }),
               onChanged: (value) {
                 if (value == null) return;
@@ -411,7 +430,7 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
             ),
             const SizedBox(height: 6),
             Text(
-              '若当月没有该日期，将安排在当月最后一天。',
+              l10n.monthlyFallback,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
@@ -421,7 +440,7 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
         if (recurrence != null) ...[
           const SizedBox(height: 8),
           Text(
-            recurrence.label,
+            recurrence.localizedLabel(l10n),
             style: theme.textTheme.labelMedium?.copyWith(color: scheme.primary),
           ),
         ],
@@ -447,16 +466,13 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
     });
   }
 
-  String _weekdayLabel(int weekday) {
-    return const <String>['一', '二', '三', '四', '五', '六', '日'][weekday - 1];
-  }
-
   String _customDateLabel(DateTime today, DateTime tomorrow) {
     final date = _dueDate;
+    final l10n = context.l10n;
     if (date == null || date.isSameDate(today) || date.isSameDate(tomorrow)) {
-      return '选择日期';
+      return l10n.selectDate;
     }
-    return '${date.month}月${date.day}日';
+    return compactDateLabel(date, l10n.localeName);
   }
 
   Future<void> _pickDate(DateTime today) async {
@@ -465,9 +481,9 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
       initialDate: _dueDate ?? today,
       firstDate: today.subtract(const Duration(days: 365)),
       lastDate: today.add(const Duration(days: 3650)),
-      helpText: '选择任务日期',
-      cancelText: '取消',
-      confirmText: '确定',
+      helpText: context.l10n.chooseTaskDate,
+      cancelText: context.l10n.actionCancel,
+      confirmText: context.l10n.actionConfirm,
     );
     if (picked != null) {
       setState(() => _dueDate = picked);
@@ -498,21 +514,22 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
   }
 
   Future<void> _confirmDelete() async {
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         scrollable: true,
         icon: const Icon(Icons.delete_outline_rounded),
-        title: const Text('删除这条任务？'),
-        content: const Text('删除后无法恢复，但你的其他进度不会受到影响。'),
+        title: Text(l10n.deleteTaskTitle),
+        content: Text(l10n.deleteTaskContent),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('保留'),
+            child: Text(l10n.keepTask),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('删除'),
+            child: Text(l10n.actionDelete),
           ),
         ],
       ),

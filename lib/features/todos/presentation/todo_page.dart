@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_motion.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/brand_mark.dart';
 import '../../settings/application/settings_controller.dart';
 import '../application/todo_controller.dart';
@@ -156,12 +157,12 @@ class _TodoPageState extends State<TodoPage> {
                               child: SearchBar(
                                 controller: _searchController,
                                 focusNode: _searchFocusNode,
-                                hintText: '搜索任务或备注',
+                                hintText: context.l10n.searchTasksOrNotes,
                                 leading: const Icon(Icons.search_rounded),
                                 trailing: <Widget>[
                                   if (widget.searchQuery.isNotEmpty)
                                     IconButton(
-                                      tooltip: '清除搜索',
+                                      tooltip: context.l10n.clearSearch,
                                       onPressed: _clearSearch,
                                       icon: const Icon(Icons.close_rounded),
                                     ),
@@ -348,21 +349,22 @@ class _TodoPageState extends State<TodoPage> {
   Future<void> _deleteSelected() async {
     final ids = Set<String>.of(_selectedIds);
     if (ids.isEmpty) return;
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         scrollable: true,
         icon: const Icon(Icons.delete_outline_rounded),
-        title: Text('删除 ${ids.length} 条任务？'),
-        content: const Text('删除后无法恢复。'),
+        title: Text(l10n.deleteTasksTitle(ids.length)),
+        content: Text(l10n.deleteIrreversible),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('取消'),
+            child: Text(l10n.actionCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('删除'),
+            child: Text(l10n.actionDelete),
           ),
         ],
       ),
@@ -370,8 +372,9 @@ class _TodoPageState extends State<TodoPage> {
     if (confirmed != true || !mounted) return;
     context.read<TodoController>().deleteTodos(ids);
     _exitSelection();
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('已删除 ${ids.length} 条任务。')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.deletedTasksMessage(ids.length))),
+    );
   }
 
   void _toggleTodo(TodoItem todo) {
@@ -388,9 +391,10 @@ class _TodoPageState extends State<TodoPage> {
     final progress = controller.todayProgress;
     final completedAllToday =
         progress.total > 0 && progress.completed == progress.total;
+    final l10n = context.l10n;
     final message = completedAllToday
-        ? '今天的任务，全部完成了。'
-        : _praise(controller.completedTodayCount);
+        ? l10n.allDoneToday
+        : _praise(controller.completedTodayCount, l10n);
 
     final messenger = ScaffoldMessenger.of(context);
     messenger
@@ -408,7 +412,7 @@ class _TodoPageState extends State<TodoPage> {
             ],
           ),
           action: SnackBarAction(
-            label: '撤销',
+            label: l10n.actionUndo,
             onPressed: () => controller.undoCompletion(
               todo.id,
               nextOccurrenceId: result.nextOccurrenceId,
@@ -418,13 +422,13 @@ class _TodoPageState extends State<TodoPage> {
       );
   }
 
-  String _praise(int count) {
-    const lines = <String>[
-      '完成了，继续按自己的节奏来。',
-      '这一小步已经算数。',
-      '做得很好，保持节奏。',
-      '完成得很利落。',
-      '今天的进度又向前了一点。',
+  String _praise(int count, AppLocalizations l10n) {
+    final lines = <String>[
+      l10n.praiseCompleted,
+      l10n.praiseSmallStep,
+      l10n.praiseNiceWork,
+      l10n.praiseCrisp,
+      l10n.praiseProgress,
     ];
     return lines[(count - 1) % lines.length];
   }
@@ -465,7 +469,8 @@ class _TodoTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final title = filtered ? '筛选结果' : '${view.label}任务';
+    final l10n = context.l10n;
+    final title = filtered ? l10n.filteredResults : view.localizedTitle(l10n);
 
     return SizedBox(
       height: 74,
@@ -493,7 +498,7 @@ class _TodoTopBar extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  _statusText(),
+                  _statusText(l10n),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -514,13 +519,13 @@ class _TodoTopBar extends StatelessWidget {
           ),
           IconButton.filled(
             key: const ValueKey<String>('add-task-button'),
-            tooltip: '新建任务',
+            tooltip: l10n.newTask,
             onPressed: onAdd,
             icon: const Icon(Icons.add_rounded),
             visualDensity: VisualDensity.compact,
           ),
           IconButton(
-            tooltip: searchVisible ? '收起搜索' : '搜索任务',
+            tooltip: searchVisible ? l10n.collapseSearch : l10n.searchTasks,
             isSelected: searchVisible,
             onPressed: onToggleSearch,
             icon: const Icon(Icons.search_rounded),
@@ -530,7 +535,7 @@ class _TodoTopBar extends StatelessWidget {
           Badge(
             isLabelVisible: filterActive,
             child: IconButton(
-              tooltip: filtersVisible ? '收起筛选' : '筛选任务',
+              tooltip: filtersVisible ? l10n.collapseFilters : l10n.filterTasks,
               isSelected: filtersVisible,
               onPressed: onToggleFilters,
               icon: const Icon(Icons.filter_list_rounded),
@@ -540,7 +545,7 @@ class _TodoTopBar extends StatelessWidget {
           ),
           PopupMenuButton<_TodoPageMenuAction>(
             key: const ValueKey<String>('todo-menu-button'),
-            tooltip: '更多操作',
+            tooltip: l10n.moreActions,
             icon: const Icon(Icons.more_vert_rounded),
             onSelected: (action) {
               switch (action) {
@@ -552,11 +557,11 @@ class _TodoTopBar extends StatelessWidget {
               PopupMenuItem<_TodoPageMenuAction>(
                 value: _TodoPageMenuAction.select,
                 enabled: count > 0,
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.checklist_rounded),
-                    SizedBox(width: 12),
-                    Text('批量选择'),
+                    const Icon(Icons.checklist_rounded),
+                    const SizedBox(width: 12),
+                    Text(l10n.batchSelect),
                   ],
                 ),
               ),
@@ -567,16 +572,20 @@ class _TodoTopBar extends StatelessWidget {
     );
   }
 
-  String _statusText() {
-    if (filtered) return '$count 个结果';
+  String _statusText(AppLocalizations l10n) {
+    if (filtered) return l10n.resultCount(count);
     return switch (view) {
       TodoView.today =>
         progress.total == 0
-            ? '今天还没有排期'
-            : '${progress.completed}/${progress.total} 已完成 · 连续 $streak 天',
-      TodoView.upcoming => '$count 件已安排日期',
-      TodoView.all => '$count 件未完成',
-      TodoView.completed => '$count 件完成记录',
+            ? l10n.noScheduleToday
+            : l10n.todayProgressSummary(
+                progress.completed,
+                progress.total,
+                streak,
+              ),
+      TodoView.upcoming => l10n.upcomingScheduledCount(count),
+      TodoView.all => l10n.openTaskCount(count),
+      TodoView.completed => l10n.completedRecordCount(count),
     };
   }
 }
@@ -590,19 +599,20 @@ class _SelectionTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return SizedBox(
       height: 64,
       child: Row(
         children: [
           IconButton(
-            tooltip: '退出选择',
+            tooltip: l10n.exitSelection,
             onPressed: onCancel,
             icon: const Icon(Icons.close_rounded),
           ),
           const SizedBox(width: 4),
           Expanded(
             child: Text(
-              '已选择 $selectedCount 项',
+              l10n.selectedCount(selectedCount),
               style: theme.textTheme.titleMedium,
             ),
           ),
@@ -628,6 +638,7 @@ class _SelectionActionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     return Material(
       key: const ValueKey<String>('selection-action-bar'),
       color: scheme.surfaceContainerHigh,
@@ -649,14 +660,14 @@ class _SelectionActionBar extends StatelessWidget {
                   key: const ValueKey<String>('select-all-button'),
                   selected: allSelected,
                   showCheckmark: true,
-                  label: const Text('全选'),
+                  label: Text(l10n.selectAll),
                   onSelected: (_) => onSelectAll(),
                 ),
               ),
             ),
             const SizedBox(width: 8),
             Tooltip(
-              message: '删除所选任务',
+              message: l10n.deleteSelectedTasks,
               child: FilledButton.icon(
                 onPressed: selectedCount == 0 ? null : onDelete,
                 style: FilledButton.styleFrom(
@@ -664,7 +675,7 @@ class _SelectionActionBar extends StatelessWidget {
                   foregroundColor: scheme.onErrorContainer,
                 ),
                 icon: const Icon(Icons.delete_outline_rounded),
-                label: Text('删除 $selectedCount 项'),
+                label: Text(l10n.deleteSelectedCount(selectedCount)),
               ),
             ),
           ],
@@ -707,13 +718,14 @@ class _CategoryFilters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return SizedBox(
       height: 40,
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
           _CategoryChip(
-            label: '全部',
+            label: l10n.filterAll,
             icon: Icons.apps_rounded,
             selected: selected == null,
             onSelected: () => onChanged(null),
@@ -724,7 +736,7 @@ class _CategoryFilters extends StatelessWidget {
             (category) => Padding(
               padding: const EdgeInsets.only(right: 8),
               child: _CategoryChip(
-                label: category.label,
+                label: category.localizedLabel(l10n),
                 icon: category.icon,
                 selected: selected == category,
                 onSelected: () => onChanged(category),
@@ -798,11 +810,12 @@ class _ActiveCategoryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return InputChip(
       avatar: Icon(category.icon, size: 16),
-      label: Text(category.label),
+      label: Text(category.localizedLabel(l10n)),
       onDeleted: onClear,
-      deleteButtonTooltipMessage: '清除分类筛选',
+      deleteButtonTooltipMessage: l10n.clearCategoryFilter,
     );
   }
 }
@@ -824,21 +837,22 @@ class _EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final l10n = context.l10n;
     final title = filtered
-        ? '没有找到匹配的任务'
+        ? l10n.emptyFilteredTitle
         : switch (view) {
-            TodoView.today => '今天很轻盈',
-            TodoView.upcoming => '接下来还没有安排',
-            TodoView.all => '没有未完成任务',
-            TodoView.completed => '还没有完成记录',
+            TodoView.today => l10n.emptyTodayTitle,
+            TodoView.upcoming => l10n.emptyUpcomingTitle,
+            TodoView.all => l10n.emptyAllTitle,
+            TodoView.completed => l10n.emptyCompletedTitle,
           };
     final description = filtered
-        ? '调整搜索词或分类后再试。'
+        ? l10n.emptyFilteredDescription
         : switch (view) {
-            TodoView.today => '添加一件今天想完成的小事。',
-            TodoView.upcoming => '把未来要做的事记下来。',
-            TodoView.all => '添加一件新的任务。',
-            TodoView.completed => '完成第一件任务后，这里会留下记录。',
+            TodoView.today => l10n.emptyTodayDescription,
+            TodoView.upcoming => l10n.emptyUpcomingDescription,
+            TodoView.all => l10n.emptyAllDescription,
+            TodoView.completed => l10n.emptyCompletedDescription,
           };
 
     return Material(
@@ -880,12 +894,12 @@ class _EmptyState extends StatelessWidget {
                 ? OutlinedButton.icon(
                     onPressed: onClearFilters,
                     icon: const Icon(Icons.filter_alt_off_rounded),
-                    label: const Text('清除筛选'),
+                    label: Text(l10n.clearFilters),
                   )
                 : FilledButton.tonalIcon(
                     onPressed: onAdd,
                     icon: const Icon(Icons.add_rounded),
-                    label: const Text('添加任务'),
+                    label: Text(l10n.addTask),
                   );
 
             if (constraints.maxWidth < 430) {

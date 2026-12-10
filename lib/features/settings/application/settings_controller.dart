@@ -34,6 +34,11 @@ class SettingsController extends ChangeNotifier {
     _update(_settings.copyWith(themePreference: preference));
   }
 
+  void setLanguagePreference(AppLanguagePreference preference) {
+    if (_settings.languagePreference == preference) return;
+    _update(_settings.copyWith(languagePreference: preference));
+  }
+
   void setQuickAnimations(bool enabled) {
     if (_settings.quickAnimations == enabled) return;
     _update(_settings.copyWith(quickAnimations: enabled));

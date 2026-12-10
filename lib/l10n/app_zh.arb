@@ -1,0 +1,262 @@
+{
+  "@@locale": "zh",
+  "appTitle": "Every ToDo",
+  "appTagline": "每一件小事，都算数。",
+  "actionCancel": "取消",
+  "actionDelete": "删除",
+  "actionClose": "关闭",
+  "actionUndo": "撤销",
+  "actionConfirm": "确定",
+  "navToday": "今日",
+  "navUpcoming": "即将到来",
+  "navAll": "全部",
+  "navCompleted": "已完成",
+  "navSettings": "设置",
+  "tasksTodayTitle": "今日任务",
+  "tasksUpcomingTitle": "即将到来的任务",
+  "tasksAllTitle": "全部任务",
+  "tasksCompletedTitle": "已完成任务",
+  "filteredResults": "筛选结果",
+  "resultCount": "{count, plural, other{{count} 个结果}}",
+  "@resultCount": {
+    "description": "Number of tasks matching the active filters",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noScheduleToday": "今天还没有排期",
+  "todayProgressSummary": "{completed}/{total} 已完成 · 连续 {streak} 天",
+  "@todayProgressSummary": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "streak": {
+        "type": "int"
+      }
+    }
+  },
+  "upcomingScheduledCount": "{count, plural, other{{count} 件已安排日期}}",
+  "@upcomingScheduledCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "openTaskCount": "{count, plural, other{{count} 件未完成}}",
+  "@openTaskCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "completedRecordCount": "{count, plural, other{{count} 件完成记录}}",
+  "@completedRecordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchTasks": "搜索任务",
+  "collapseSearch": "收起搜索",
+  "newTask": "新建任务",
+  "filterTasks": "筛选任务",
+  "collapseFilters": "收起筛选",
+  "moreActions": "更多操作",
+  "batchSelect": "批量选择",
+  "searchTasksOrNotes": "搜索任务或备注",
+  "clearSearch": "清除搜索",
+  "filterAll": "全部",
+  "clearCategoryFilter": "清除分类筛选",
+  "taskAdded": "已加入清单。",
+  "taskUpdated": "任务已更新。",
+  "taskDeleted": "任务已删除。",
+  "exitSelection": "退出选择",
+  "selectedCount": "{count, plural, other{已选择 {count} 项}}",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectAll": "全选",
+  "deleteSelectedTasks": "删除所选任务",
+  "deleteSelectedCount": "{count, plural, other{删除 {count} 项}}",
+  "@deleteSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteTasksTitle": "{count, plural, other{删除 {count} 条任务？}}",
+  "@deleteTasksTitle": {
+    "description": "Confirmation title for deleting selected tasks",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteIrreversible": "删除后无法恢复。",
+  "deletedTasksMessage": "{count, plural, other{已删除 {count} 条任务。}}",
+  "@deletedTasksMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "allDoneToday": "今天的任务，全部完成了。",
+  "praiseCompleted": "完成了，继续按自己的节奏来。",
+  "praiseSmallStep": "这一小步已经算数。",
+  "praiseNiceWork": "做得很好，保持节奏。",
+  "praiseCrisp": "完成得很利落。",
+  "praiseProgress": "今天的进度又向前了一点。",
+  "emptyFilteredTitle": "没有找到匹配的任务",
+  "emptyTodayTitle": "今天很轻盈",
+  "emptyUpcomingTitle": "接下来还没有安排",
+  "emptyAllTitle": "没有未完成任务",
+  "emptyCompletedTitle": "还没有完成记录",
+  "emptyFilteredDescription": "调整搜索词或分类后再试。",
+  "emptyTodayDescription": "添加一件今天想完成的小事。",
+  "emptyUpcomingDescription": "把未来要做的事记下来。",
+  "emptyAllDescription": "添加一件新的任务。",
+  "emptyCompletedDescription": "完成第一件任务后，这里会留下记录。",
+  "clearFilters": "清除筛选",
+  "addTask": "添加任务",
+  "categoryInbox": "收件箱",
+  "categoryPersonal": "生活",
+  "categoryWork": "工作",
+  "categoryHealth": "健康",
+  "categoryStudy": "学习",
+  "priorityLow": "低优先级",
+  "priorityNormal": "普通",
+  "priorityHigh": "高优先级",
+  "priorityBadge": "优先",
+  "overdueDate": "逾期 · {date}",
+  "@overdueDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recurrenceWeekly": "每{weekday}",
+  "@recurrenceWeekly": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "recurrenceMonthly": "每月{day}日",
+  "@recurrenceMonthly": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "editTask": "编辑任务",
+  "selectTask": "选择任务",
+  "deselectTask": "取消选择任务",
+  "markIncomplete": "标记为未完成",
+  "completeTask": "完成任务",
+  "addTaskHeading": "记下一件小事",
+  "editTaskHeading": "编辑任务",
+  "addTaskSubtitle": "不用想得太远，此刻的一步就很好",
+  "editTaskSubtitle": "调整细节，让它更适合现在的你",
+  "taskTitleLabel": "要做什么？",
+  "taskTitleHint": "例如：整理本周的阅读笔记",
+  "taskTitleValidation": "先写下一个任务吧",
+  "taskNoteLabel": "补充说明（可选）",
+  "taskNoteHint": "给未来的自己留一点上下文",
+  "taskCategoryField": "放进哪个分类",
+  "taskPriorityField": "优先级",
+  "deleteTaskTooltip": "删除任务",
+  "saveChanges": "保存修改",
+  "addToTodo": "加入清单",
+  "scheduleAndRepeat": "计划与重复",
+  "repeatNone": "不重复",
+  "repeatWeekly": "每周",
+  "repeatMonthly": "每月",
+  "noDueDate": "不设日期",
+  "dueToday": "今天",
+  "dueTomorrow": "明天",
+  "selectDate": "选择日期",
+  "nextOccurrence": "下次：{date}",
+  "@nextOccurrence": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "weekdayField": "每周几",
+  "dayOfMonthField": "每月几日",
+  "dayOfMonthOption": "{day} 日",
+  "@dayOfMonthOption": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlyFallback": "若当月没有该日期，将安排在当月最后一天。",
+  "chooseTaskDate": "选择任务日期",
+  "deleteTaskTitle": "删除这条任务？",
+  "deleteTaskContent": "删除后无法恢复，但你的其他进度不会受到影响。",
+  "keepTask": "保留",
+  "settingsTitle": "设置",
+  "settingsIntro": "把 Every ToDo 调成适合你的节奏。",
+  "appearance": "外观",
+  "themeSystem": "跟随系统",
+  "themeLight": "浅色",
+  "themeDark": "深色",
+  "language": "语言",
+  "languageSystem": "跟随系统",
+  "languageChinese": "简体中文",
+  "languageEnglish": "English",
+  "motionAndFeedback": "动效与反馈",
+  "quickMode": "快速模式",
+  "quickModeDescription": "只保留勾选、切换和短促反馈，跳过长时庆祝动效。",
+  "haptics": "触感反馈",
+  "hapticsDescription": "在支持的设备上，完成任务时给出轻柔触感。",
+  "quickMotionStatus": "当前使用 MD3E 快速动效：反馈更利落，仍保留完成任务时的即时满足感。",
+  "fullMotionStatus": "当前使用完整 MD3E 动效：弹簧、彩纸与庆祝提示会一起出现。",
+  "platforms": "跨平台",
+  "sharedPlatformsTitle": "Android · iOS · macOS · Linux · Windows",
+  "sharedPlatformsDescription": "共享同一套 Flutter 业务核心与响应式界面。",
+  "webPlatformDescription": "任务保存在浏览器 localStorage，不依赖后端服务器。",
+  "harmonyPlatformDescription": "通过 Flutter OHOS 工具链接入，核心层无需改动。",
+  "adapterBadge": "适配层",
+  "watchTitle": "手表端",
+  "watchDescription": "路线图中：将复用领域模型与仓储接口，单独设计小屏交互。",
+  "yesterday": "昨天",
+  "daysFromNow": "{count, plural, other{{count} 天后}}",
+  "daysAgo": "{count, plural, other{{count} 天前}}",
+  "@daysFromNow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

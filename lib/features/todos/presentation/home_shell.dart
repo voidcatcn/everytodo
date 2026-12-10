@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_motion.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_background.dart';
 import '../../../shared/widgets/brand_mark.dart';
 import '../../settings/presentation/settings_sheet.dart';
@@ -180,19 +181,20 @@ class _HomeShellState extends State<HomeShell>
     if (!mounted || result == null) return;
 
     final controller = context.read<TodoController>();
+    final l10n = context.l10n;
     switch (result) {
       case SaveTaskResult(:final draft):
         if (task == null) {
           controller.addTodo(draft);
-          _showMessage('已加入清单。');
+          _showMessage(l10n.taskAdded);
         } else {
           controller.updateTodo(task.id, draft);
-          _showMessage('任务已更新。');
+          _showMessage(l10n.taskUpdated);
         }
       case DeleteTaskResult():
         if (task != null) {
           controller.deleteTodo(task.id);
-          _showMessage('任务已删除。');
+          _showMessage(l10n.taskDeleted);
         }
     }
   }
@@ -218,6 +220,7 @@ class _AppNavigationRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final destinations = _destinations(context.l10n);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
@@ -239,7 +242,7 @@ class _AppNavigationRail extends StatelessWidget {
                 ? const BrandLockup()
                 : const Center(child: BrandMark(size: 42)),
           ),
-          destinations: _destinations
+          destinations: destinations
               .map(
                 (item) => NavigationRailDestination(
                   icon: Icon(item.icon),
@@ -265,10 +268,11 @@ class _AppNavigationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final destinations = _destinations(context.l10n);
     return NavigationBar(
       selectedIndex: selectedIndex,
       onDestinationSelected: onSelected,
-      destinations: _destinations
+      destinations: destinations
           .map(
             (item) => NavigationDestination(
               icon: Icon(item.icon),
@@ -293,30 +297,32 @@ class _NavigationItem {
   final IconData selectedIcon;
 }
 
-const List<_NavigationItem> _destinations = <_NavigationItem>[
-  _NavigationItem(
-    label: '今日',
-    icon: Icons.today_outlined,
-    selectedIcon: Icons.today_rounded,
-  ),
-  _NavigationItem(
-    label: '即将到来',
-    icon: Icons.event_outlined,
-    selectedIcon: Icons.event_rounded,
-  ),
-  _NavigationItem(
-    label: '全部',
-    icon: Icons.checklist_outlined,
-    selectedIcon: Icons.checklist_rounded,
-  ),
-  _NavigationItem(
-    label: '已完成',
-    icon: Icons.task_alt_outlined,
-    selectedIcon: Icons.task_alt_rounded,
-  ),
-  _NavigationItem(
-    label: '设置',
-    icon: Icons.settings_outlined,
-    selectedIcon: Icons.settings_rounded,
-  ),
-];
+List<_NavigationItem> _destinations(AppLocalizations l10n) {
+  return <_NavigationItem>[
+    _NavigationItem(
+      label: l10n.navToday,
+      icon: Icons.today_outlined,
+      selectedIcon: Icons.today_rounded,
+    ),
+    _NavigationItem(
+      label: l10n.navUpcoming,
+      icon: Icons.event_outlined,
+      selectedIcon: Icons.event_rounded,
+    ),
+    _NavigationItem(
+      label: l10n.navAll,
+      icon: Icons.checklist_outlined,
+      selectedIcon: Icons.checklist_rounded,
+    ),
+    _NavigationItem(
+      label: l10n.navCompleted,
+      icon: Icons.task_alt_outlined,
+      selectedIcon: Icons.task_alt_rounded,
+    ),
+    _NavigationItem(
+      label: l10n.navSettings,
+      icon: Icons.settings_outlined,
+      selectedIcon: Icons.settings_rounded,
+    ),
+  ];
+}

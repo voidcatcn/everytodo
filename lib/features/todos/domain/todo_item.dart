@@ -1,27 +1,9 @@
 import '../../../core/utils/date_time_x.dart';
 import 'todo_recurrence.dart';
 
-enum TodoCategory {
-  inbox('收件箱'),
-  personal('生活'),
-  work('工作'),
-  health('健康'),
-  study('学习');
+enum TodoCategory { inbox, personal, work, health, study }
 
-  const TodoCategory(this.label);
-
-  final String label;
-}
-
-enum TodoPriority {
-  low('低优先级'),
-  normal('普通'),
-  high('高优先级');
-
-  const TodoPriority(this.label);
-
-  final String label;
-}
+enum TodoPriority { low, normal, high }
 
 const Object _unset = Object();
 

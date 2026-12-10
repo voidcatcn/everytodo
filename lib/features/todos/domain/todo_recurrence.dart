@@ -22,13 +22,6 @@ class TodoRecurrence {
   final int? weekday;
   final int? monthDay;
 
-  String get label {
-    return switch (type) {
-      TodoRecurrenceType.weekly => '每周${_weekdayLabel(weekday!)}',
-      TodoRecurrenceType.monthly => '每月$monthDay日',
-    };
-  }
-
   DateTime nextOccurrence(DateTime from, {bool inclusive = false}) {
     final base = from.dateOnly;
     return switch (type) {
@@ -78,10 +71,6 @@ class TodoRecurrence {
         json['monthDay'] as int? ?? 1,
       ),
     };
-  }
-
-  static String _weekdayLabel(int weekday) {
-    return const <String>['一', '二', '三', '四', '五', '六', '日'][weekday - 1];
   }
 
   @override

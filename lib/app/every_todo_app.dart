@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../features/settings/application/settings_controller.dart';
 import '../features/settings/domain/app_settings.dart';
 import '../features/todos/presentation/home_shell.dart';
+import '../l10n/l10n.dart';
 import 'theme/app_theme.dart';
 
 class EveryTodoApp extends StatelessWidget {
@@ -19,11 +20,11 @@ class EveryTodoApp extends StatelessWidget {
     };
 
     return MaterialApp(
-      title: 'Every ToDo',
+      onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
-      locale: const Locale('zh', 'CN'),
-      supportedLocales: const <Locale>[Locale('zh', 'CN'), Locale('en')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      locale: _localeFor(settings.languagePreference),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: AppTheme.light(quickAnimations: settings.quickAnimations),
       darkTheme: AppTheme.dark(quickAnimations: settings.quickAnimations),
       themeMode: themeMode,
@@ -36,4 +37,12 @@ class EveryTodoApp extends StatelessWidget {
       home: const HomeShell(),
     );
   }
+}
+
+Locale? _localeFor(AppLanguagePreference preference) {
+  return switch (preference) {
+    AppLanguagePreference.system => null,
+    AppLanguagePreference.zh => const Locale('zh'),
+    AppLanguagePreference.en => const Locale('en'),
+  };
 }

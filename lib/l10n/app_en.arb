@@ -1,0 +1,262 @@
+{
+  "@@locale": "en",
+  "appTitle": "Every ToDo",
+  "appTagline": "Every little thing counts.",
+  "actionCancel": "Cancel",
+  "actionDelete": "Delete",
+  "actionClose": "Close",
+  "actionUndo": "Undo",
+  "actionConfirm": "Confirm",
+  "navToday": "Today",
+  "navUpcoming": "Upcoming",
+  "navAll": "All",
+  "navCompleted": "Completed",
+  "navSettings": "Settings",
+  "tasksTodayTitle": "Today's tasks",
+  "tasksUpcomingTitle": "Upcoming tasks",
+  "tasksAllTitle": "All tasks",
+  "tasksCompletedTitle": "Completed tasks",
+  "filteredResults": "Filtered results",
+  "resultCount": "{count, plural, =1{1 result} other{{count} results}}",
+  "@resultCount": {
+    "description": "Number of tasks matching the active filters",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noScheduleToday": "Nothing scheduled for today",
+  "todayProgressSummary": "{completed}/{total} complete · {streak}-day streak",
+  "@todayProgressSummary": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "streak": {
+        "type": "int"
+      }
+    }
+  },
+  "upcomingScheduledCount": "{count, plural, =1{1 task scheduled} other{{count} tasks scheduled}}",
+  "@upcomingScheduledCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "openTaskCount": "{count, plural, =1{1 open task} other{{count} open tasks}}",
+  "@openTaskCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "completedRecordCount": "{count, plural, =1{1 completed task} other{{count} completed tasks}}",
+  "@completedRecordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchTasks": "Search tasks",
+  "collapseSearch": "Close search",
+  "newTask": "New task",
+  "filterTasks": "Filter tasks",
+  "collapseFilters": "Close filters",
+  "moreActions": "More actions",
+  "batchSelect": "Select multiple",
+  "searchTasksOrNotes": "Search tasks or notes",
+  "clearSearch": "Clear search",
+  "filterAll": "All",
+  "clearCategoryFilter": "Clear category filter",
+  "taskAdded": "Added to your list.",
+  "taskUpdated": "Task updated.",
+  "taskDeleted": "Task deleted.",
+  "exitSelection": "Exit selection",
+  "selectedCount": "{count, plural, =1{1 selected} other{{count} selected}}",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectAll": "Select all",
+  "deleteSelectedTasks": "Delete selected tasks",
+  "deleteSelectedCount": "{count, plural, =1{Delete 1} other{Delete {count}}}",
+  "@deleteSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteTasksTitle": "{count, plural, =1{Delete this task?} other{Delete {count} tasks?}}",
+  "@deleteTasksTitle": {
+    "description": "Confirmation title for deleting selected tasks",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteIrreversible": "This cannot be undone.",
+  "deletedTasksMessage": "{count, plural, =1{Deleted 1 task.} other{Deleted {count} tasks.}}",
+  "@deletedTasksMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "allDoneToday": "Everything for today is done.",
+  "praiseCompleted": "Done. Keep going at your own pace.",
+  "praiseSmallStep": "That small step counts.",
+  "praiseNiceWork": "Nice work. Keep your rhythm.",
+  "praiseCrisp": "Cleanly done.",
+  "praiseProgress": "Today moved forward a little more.",
+  "emptyFilteredTitle": "No matching tasks",
+  "emptyTodayTitle": "Today feels light",
+  "emptyUpcomingTitle": "Nothing coming up yet",
+  "emptyAllTitle": "No open tasks",
+  "emptyCompletedTitle": "No completed tasks yet",
+  "emptyFilteredDescription": "Try a different search term or category.",
+  "emptyTodayDescription": "Add one small thing you want to finish today.",
+  "emptyUpcomingDescription": "Write down what you want to do later.",
+  "emptyAllDescription": "Add a new task.",
+  "emptyCompletedDescription": "Your completed tasks will appear here.",
+  "clearFilters": "Clear filters",
+  "addTask": "Add task",
+  "categoryInbox": "Inbox",
+  "categoryPersonal": "Personal",
+  "categoryWork": "Work",
+  "categoryHealth": "Health",
+  "categoryStudy": "Study",
+  "priorityLow": "Low priority",
+  "priorityNormal": "Normal",
+  "priorityHigh": "High priority",
+  "priorityBadge": "Priority",
+  "overdueDate": "Overdue · {date}",
+  "@overdueDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recurrenceWeekly": "Every {weekday}",
+  "@recurrenceWeekly": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "recurrenceMonthly": "Monthly on day {day}",
+  "@recurrenceMonthly": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "editTask": "Edit task",
+  "selectTask": "Select task",
+  "deselectTask": "Deselect task",
+  "markIncomplete": "Mark as incomplete",
+  "completeTask": "Complete task",
+  "addTaskHeading": "Capture a small thing",
+  "editTaskHeading": "Edit task",
+  "addTaskSubtitle": "You do not need the whole path, just the next step.",
+  "editTaskSubtitle": "Adjust the details to fit what you need now.",
+  "taskTitleLabel": "What needs doing?",
+  "taskTitleHint": "For example: organize this week's reading notes",
+  "taskTitleValidation": "Write down a task first.",
+  "taskNoteLabel": "Notes (optional)",
+  "taskNoteHint": "Leave a little context for your future self",
+  "taskCategoryField": "Category",
+  "taskPriorityField": "Priority",
+  "deleteTaskTooltip": "Delete task",
+  "saveChanges": "Save changes",
+  "addToTodo": "Add to list",
+  "scheduleAndRepeat": "Schedule and repeat",
+  "repeatNone": "Does not repeat",
+  "repeatWeekly": "Weekly",
+  "repeatMonthly": "Monthly",
+  "noDueDate": "No date",
+  "dueToday": "Today",
+  "dueTomorrow": "Tomorrow",
+  "selectDate": "Select date",
+  "nextOccurrence": "Next: {date}",
+  "@nextOccurrence": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "weekdayField": "Day of week",
+  "dayOfMonthField": "Day of month",
+  "dayOfMonthOption": "Day {day}",
+  "@dayOfMonthOption": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlyFallback": "If that day does not exist, the task moves to the last day of the month.",
+  "chooseTaskDate": "Choose task date",
+  "deleteTaskTitle": "Delete this task?",
+  "deleteTaskContent": "This cannot be undone. Your other progress is not affected.",
+  "keepTask": "Keep",
+  "settingsTitle": "Settings",
+  "settingsIntro": "Tune Every ToDo to your rhythm.",
+  "appearance": "Appearance",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "language": "Language",
+  "languageSystem": "System",
+  "languageChinese": "简体中文",
+  "languageEnglish": "English",
+  "motionAndFeedback": "Motion and feedback",
+  "quickMode": "Quick mode",
+  "quickModeDescription": "Keep only check, switch, and brief feedback motion.",
+  "haptics": "Haptics",
+  "hapticsDescription": "Give a gentle vibration when completing a task on supported devices.",
+  "quickMotionStatus": "MD3E quick motion is on: feedback stays crisp while completions remain satisfying.",
+  "fullMotionStatus": "Full MD3E motion is on: springs, confetti, and celebration feedback appear together.",
+  "platforms": "Cross-platform",
+  "sharedPlatformsTitle": "Android · iOS · macOS · Linux · Windows",
+  "sharedPlatformsDescription": "One Flutter business core and one responsive interface.",
+  "webPlatformDescription": "Tasks are stored in browser localStorage with no backend server.",
+  "harmonyPlatformDescription": "Connected through the Flutter OHOS toolchain without changing the core.",
+  "adapterBadge": "Adapter",
+  "watchTitle": "Wearables",
+  "watchDescription": "Roadmap: reuse the domain and repository interfaces with a dedicated small-screen UI.",
+  "yesterday": "Yesterday",
+  "daysFromNow": "{count, plural, =1{In 1 day} other{In {count} days}}",
+  "daysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@daysFromNow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

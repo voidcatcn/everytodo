@@ -1,5 +1,6 @@
 import 'package:every_todo/app/every_todo_app.dart';
 import 'package:every_todo/features/settings/application/settings_controller.dart';
+import 'package:every_todo/features/settings/domain/app_settings.dart';
 import 'package:every_todo/features/todos/application/todo_controller.dart';
 import 'package:every_todo/features/todos/domain/todo_item.dart';
 import 'package:every_todo/features/todos/presentation/widgets/task_card.dart';
@@ -251,7 +252,11 @@ void main() {
 
 Future<Widget> _testApp({required List<TodoItem> todos}) async {
   final todoController = TodoController(FakeTodoRepository(todos));
-  final settingsController = SettingsController(FakeSettingsRepository());
+  final settingsController = SettingsController(
+    FakeSettingsRepository(
+      const AppSettings(languagePreference: AppLanguagePreference.zh),
+    ),
+  );
   await todoController.initialize();
   await settingsController.initialize();
 

@@ -1,5 +1,6 @@
 import 'package:every_todo/app/every_todo_app.dart';
 import 'package:every_todo/features/settings/application/settings_controller.dart';
+import 'package:every_todo/features/settings/domain/app_settings.dart';
 import 'package:every_todo/features/todos/application/todo_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,7 +18,11 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final todos = TodoController(FakeTodoRepository());
-    final settings = SettingsController(FakeSettingsRepository());
+    final settings = SettingsController(
+      FakeSettingsRepository(
+        const AppSettings(languagePreference: AppLanguagePreference.zh),
+      ),
+    );
     await todos.initialize();
     await settings.initialize();
 

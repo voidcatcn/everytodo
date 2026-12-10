@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_motion.dart';
-import '../../../../core/utils/date_time_x.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../shared/localization/date_labels.dart';
 import '../../domain/todo_item.dart';
 import '../todo_visuals.dart';
 
@@ -41,6 +42,7 @@ class _TaskCardState extends State<TaskCard> {
     final overdue = todo.isOverdue(widget.now ?? DateTime.now());
     final palette = categoryPalette(todo.category, scheme);
     final motion = AppMotion.of(context);
+    final l10n = context.l10n;
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(28),
     );
@@ -114,7 +116,7 @@ class _TaskCardState extends State<TaskCard> {
                           children: [
                             _MetaPill(
                               icon: todo.category.icon,
-                              label: todo.category.label,
+                              label: todo.category.localizedLabel(l10n),
                               background: palette.background,
                               foreground: palette.foreground,
                             ),
@@ -124,9 +126,18 @@ class _TaskCardState extends State<TaskCard> {
                                     ? Icons.notifications_active_rounded
                                     : Icons.schedule_rounded,
                                 label: overdue
-                                    ? '逾期 · ${friendlyDateLabel(dueDate, relativeTo: widget.now)}'
+                                    ? l10n.overdueDate(
+                                        friendlyDateLabel(
+                                          l10n,
+                                          dueDate,
+                                          localeName: l10n.localeName,
+                                          relativeTo: widget.now,
+                                        ),
+                                      )
                                     : friendlyDateLabel(
+                                        l10n,
                                         dueDate,
+                                        localeName: l10n.localeName,
                                         relativeTo: widget.now,
                                       ),
                                 background: overdue
@@ -139,14 +150,14 @@ class _TaskCardState extends State<TaskCard> {
                             if (todo.recurrence case final recurrence?)
                               _MetaPill(
                                 icon: Icons.repeat_rounded,
-                                label: recurrence.label,
+                                label: recurrence.localizedLabel(l10n),
                                 background: scheme.surfaceContainerHighest,
                                 foreground: scheme.onSurfaceVariant,
                               ),
                             if (todo.priority == TodoPriority.high)
                               _MetaPill(
                                 icon: Icons.bolt_rounded,
-                                label: '优先',
+                                label: l10n.priorityBadge,
                                 background: scheme.tertiaryContainer,
                                 foreground: scheme.onTertiaryContainer,
                               ),
@@ -158,7 +169,7 @@ class _TaskCardState extends State<TaskCard> {
                   if (!widget.selectionMode) ...[
                     const SizedBox(width: 4),
                     IconButton(
-                      tooltip: '编辑任务',
+                      tooltip: l10n.editTask,
                       onPressed: widget.onEdit,
                       icon: const Icon(Icons.edit_outlined),
                       visualDensity: VisualDensity.compact,
@@ -183,6 +194,7 @@ class _SelectionIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     return SizedBox.square(
       dimension: 44,
       child: Center(
@@ -191,7 +203,7 @@ class _SelectionIndicator extends StatelessWidget {
           child: Checkbox(
             value: selected,
             onChanged: onChanged == null ? null : (_) => onChanged!(),
-            semanticLabel: selected ? '取消选择任务' : '选择任务',
+            semanticLabel: selected ? l10n.deselectTask : l10n.selectTask,
             shape: const CircleBorder(),
             side: BorderSide(color: scheme.outlineVariant),
           ),
@@ -210,8 +222,9 @@ class _CompletionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     return Tooltip(
-      message: completed ? '标记为未完成' : '完成任务',
+      message: completed ? l10n.markIncomplete : l10n.completeTask,
       child: SizedBox.square(
         dimension: 44,
         child: Center(
@@ -220,7 +233,9 @@ class _CompletionButton extends StatelessWidget {
             child: Checkbox(
               value: completed,
               onChanged: (_) => onPressed(),
-              semanticLabel: completed ? '标记为未完成' : '标记为完成',
+              semanticLabel: completed
+                  ? l10n.markIncomplete
+                  : l10n.completeTask,
               shape: const CircleBorder(),
               side: BorderSide(color: scheme.outlineVariant),
             ),
