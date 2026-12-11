@@ -1,3 +1,5 @@
+[![CI Build](https://github.com/voidcatcn/everytodo/actions/workflows/ci.yml/badge.svg)](https://github.com/voidcatcn/everytodo/actions/workflows/ci.yml)
+
 # Every ToDo
 
 > 每一件小事，都算数。
@@ -129,6 +131,23 @@ flutter build web --release --no-web-resources-cdn
 - `flutter build web --release --no-web-resources-cdn`：构建成功
 - `flutter build windows --release`：构建成功
 - OSV 扫描：123 个解析依赖，0 个已知漏洞
+
+## CI 构建
+
+GitHub Actions 工作流见 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)。每次推送 `main`、提交 PR 或手动触发时执行：
+
+- `flutter analyze --fatal-infos`
+- `flutter test --coverage`
+- Android APK + AAB
+- Web Release
+- Windows Release
+- Linux Release
+- macOS Release
+- iOS 未签名 Release
+
+各平台构建产物会作为 Actions Artifact 保留 14 天。CI 固定 Flutter `3.50.2`，并固定第三方 Action 的提交 SHA。
+
+注意：当前 Android Release 使用仓库模板中的 debug 签名，仅用于 CI 验证和内部测试；正式商店发布前必须配置独立 release keystore。iOS Artifact 未签名，正式分发仍需 Apple Developer 证书与 Provisioning Profile。
 
 ## 路线图
 
