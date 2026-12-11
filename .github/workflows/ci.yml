@@ -184,6 +184,14 @@ jobs:
       HARMONY_FLUTTER_COMMIT: 6a06546f5753d1f8f8e30b7d59e3a8a376b5e0a9
       HARMONY_FLUTTER_ROOT: /opt/flutter-ohos
     steps:
+      - name: Upgrade Git for SHA-256 repository support
+        run: |
+          apt-get update
+          apt-get install -y software-properties-common
+          add-apt-repository -y ppa:git-core/ppa
+          apt-get update
+          apt-get install -y git
+          git --version
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Cache Flutter OHOS SDK
