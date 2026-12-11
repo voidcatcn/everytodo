@@ -171,6 +171,51 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  harmonyos:
+    name: HarmonyOS HAP cross-compile
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container:
+      image: ghcr.io/niuhuan/harmony-next-flutter-pipeline-docker/image:latest
+      options: --user root
+    env:
+      HARMONY_FLUTTER_TAG: 3.50.0+ohos-0.0.1-pre
+      HARMONY_FLUTTER_COMMIT: 6a06546f5753d1f8f8e30b7d59e3a8a376b5e0a9
+      HARMONY_FLUTTER_ROOT: /opt/flutter-ohos
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Cache Flutter OHOS SDK
+        id: flutter-ohos-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /opt/flutter-ohos
+          key: flutter-ohos-${{ env.HARMONY_FLUTTER_COMMIT }}
+      - name: Install Flutter OHOS SDK
+        if: steps.flutter-ohos-cache.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch "$HARMONY_FLUTTER_TAG" https://gitcode.com/openharmony-sig/flutter_flutter.git "$HARMONY_FLUTTER_ROOT"
+          test "$(git -C "$HARMONY_FLUTTER_ROOT" rev-parse HEAD)" = "$HARMONY_FLUTTER_COMMIT"
+      - name: Configure Flutter OHOS
+        run: |
+          git config --global --add safe.directory "$HARMONY_FLUTTER_ROOT"
+          echo "$HARMONY_FLUTTER_ROOT/bin" >> "$GITHUB_PATH"
+          "$HARMONY_FLUTTER_ROOT/bin/flutter" --version
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Cross-compile HarmonyOS HAP
+        run: |
+          flutter build hap --release --no-codesign --target-platform=ohos-arm64
+          find ohos/entry/build -type f -name '*.hap' -print
+      - name: Upload HarmonyOS artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # Node 24 pinned main
+        with:
+          name: every-todo-harmonyos-unsigned
+          path: ohos/entry/build/default/outputs/default/*.hap
+          if-no-files-found: error
+          retention-days: 14
+
   apple:
     name: macOS and unsigned iOS
     needs: quality
@@ -209,7 +254,7 @@ jobs:
   ci-success:
     name: CI passed
     if: always()
-    needs: [quality, android, web, windows, linux, apple]
+    needs: [quality, android, web, windows, linux, harmonyos, apple]
     runs-on: ubuntu-latest
     steps:
       - name: Verify the build matrix

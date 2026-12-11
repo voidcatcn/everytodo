@@ -85,7 +85,7 @@ presentation -> application -> domain <- data
 | macOS | 已生成 | Flutter stable |
 | Linux | 已生成 | Flutter stable |
 | Windows | 已生成 | Flutter stable |
-| HarmonyOS | 适配路径就绪 | 使用 Flutter OHOS 工具链生成 `ohos/` 宿主；业务核心与 UI 无需改动 |
+| HarmonyOS | 已接入构建 | Stage 模型 `ohos/` 宿主；Actions 容器交叉编译 ARM64 HAP |
 | Web | 已支持 | 纯静态部署，Todo 本地保存在浏览器 localStorage，不依赖服务器 |
 | 手表系统 | 路线图 | 复用领域模型，单独设计小屏与低功耗交互 |
 
@@ -144,6 +144,7 @@ GitHub Actions 工作流见 [`.github/workflows/ci.yml`](.github/workflows/ci.ym
 - Linux Release
 - macOS Release
 - iOS 未签名 Release
+- HarmonyOS ARM64 未签名 HAP（容器交叉编译）
 
 各平台构建产物会作为 Actions Artifact 保留 14 天。CI 固定 Flutter `3.50.2`，并固定第三方 Action 的提交 SHA。
 
@@ -151,7 +152,7 @@ GitHub Actions 工作流见 [`.github/workflows/ci.yml`](.github/workflows/ci.ym
 
 ## 路线图
 
-- HarmonyOS 宿主工程与 `shared_preferences_ohos` 插件联调
+- HarmonyOS 真机生命周期、签名与商店分发联调
 - 手表端小屏交互与专注计时
 - 可选的加密云同步
 - 导入 / 导出与平台提醒

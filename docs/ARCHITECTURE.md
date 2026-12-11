@@ -23,6 +23,7 @@ Every ToDo 的核心目标不是把全部逻辑塞进页面，而是把“任务
 
 - `SharedPreferencesTodoRepository`
 - `SharedPreferencesSettingsRepository`
+- `shared_preferences_ohos` 固定提交副本，为 HarmonyOS 提供本地键值存储
 
 数据层负责序列化与持久化。更换为 SQLite、云同步或 HarmonyOS 原生存储时，只需实现同一仓储接口。
 
@@ -139,6 +140,6 @@ application
 ## 扩展点
 
 - 云同步：新增 `RemoteTodoRepository` 或组合仓储
-- HarmonyOS：新增 OHOS 插件实现，保留现仓储接口
+- HarmonyOS：`ohos/` Stage 模型宿主与 Android 风格插件接线已接入；签名与真机验收仍是发布前工作
 - 手表端：复用 Domain + Application，替换 Presentation
 - 提醒：新增 `ReminderScheduler` 接口，平台分别实现

@@ -34,6 +34,7 @@ For a full advisory scan, submit the resolved Pub package versions to the OSV AP
 - Malformed todo records are skipped individually while the original payload remains recoverable.
 - Failed writes remain pending in memory and expose a retry action instead of being reported as saved.
 - Duplicate or empty persisted todo IDs are repaired without dropping task content.
+- HarmonyOS builds use a vendored `shared_preferences_ohos` plugin pinned by upstream commit and never embed signing secrets.
 - Completing, reopening, undoing, and re-completing recurring tasks cannot accumulate duplicate next occurrences.
 - Invalid settings value types fall back to safe defaults.
 - Android cloud/device backup is disabled for local task data.
@@ -52,7 +53,7 @@ flutter build web --release --no-web-resources-cdn
 - Do not store passwords, access tokens, recovery phrases, or other secrets as tasks.
 - Web CJK fallback fonts may be fetched from `fonts.gstatic.com`; this host is explicitly allowlisted in the CSP. Bundle a local CJK font for strict offline/no-third-party deployments.
 - Android debug/profile manifests include `INTERNET` for Flutter tooling. The release manifest does not.
-- HarmonyOS requires a separate Flutter OHOS toolchain and platform security review before release.
+- HarmonyOS HAP artifacts are unsigned; real-device and signed-distribution security review remains required.
 - A desktop or mobile device with compromised OS-level access can read application data.
 - Multiple Web tabs are not transactionally merged; use one editing tab at a time.
 - Flutter Web JavaScript builds require `unsafe-eval` in the current CSP; scripts remain same-origin.

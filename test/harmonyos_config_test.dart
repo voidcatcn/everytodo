@@ -1,0 +1,40 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('HarmonyOS host and persistence plugin are wired', () {
+    final app = File('ohos/AppScope/app.json5').readAsStringSync();
+    final module = File('ohos/entry/src/main/module.json5').readAsStringSync();
+    final plugin = File('packages/shared_preferences_ohos/pubspec.yaml')
+        .readAsStringSync();
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    final ci = File('.github/workflows/ci.yml').readAsStringSync();
+
+    expect(app, contains('"bundleName": "com.everytodo.everytodo"'));
+    expect(app, contains('"versionName": "0.1.0"'));
+    expect(module, contains('"phone"'));
+    expect(module, contains('"tablet"'));
+    expect(module, isNot(contains('ohos.permission.INTERNET')));
+    expect(plugin, contains('implements: shared_preferences'));
+    expect(plugin, contains('ohos:'));
+    expect(pubspec, contains('shared_preferences_ohos:'));
+    expect(pubspec, contains('path: packages/shared_preferences_ohos'));
+    expect(ci, contains('HarmonyOS HAP cross-compile'));
+    expect(ci, contains('flutter build hap --release --no-codesign'));
+    expect(ci, contains('--target-platform=ohos-arm64'));
+  });
+
+  test('HarmonyOS resource strings are valid UTF-8 JSON', () {
+    for (final path in <String>[
+      'ohos/AppScope/resources/base/element/string.json',
+      'ohos/entry/src/main/resources/base/element/string.json',
+      'ohos/entry/src/main/resources/en_US/element/string.json',
+      'ohos/entry/src/main/resources/zh_CN/element/string.json',
+    ]) {
+      final decoded = jsonDecode(File(path).readAsStringSync());
+      expect(decoded, isA<Map<String, dynamic>>());
+    }
+  });
+}

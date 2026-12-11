@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Every ToDo task companion"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Every ToDo task companion"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Every ToDo"
+    }
+  ]
+}
