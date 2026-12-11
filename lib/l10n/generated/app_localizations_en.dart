@@ -533,4 +533,15 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get storageSaveFailed =>
+      'Could not save changes. Your tasks are still in this session; check storage and retry.';
+
+  @override
+  String get actionRetry => 'Retry';
+
+  @override
+  String get storageLoadFailed =>
+      'Saved tasks could not be read. The original data was preserved for recovery.';
 }

@@ -8,12 +8,21 @@ class FakeTodoRepository implements TodoRepository {
     : stored = initial == null ? null : List<TodoItem>.of(initial);
 
   List<TodoItem>? stored;
+  int saveFailuresRemaining = 0;
+  Object? loadError;
 
   @override
-  Future<List<TodoItem>?> load() async => stored;
+  Future<List<TodoItem>?> load() async {
+    if (loadError case final error?) throw error;
+    return stored;
+  }
 
   @override
   Future<void> save(List<TodoItem> todos) async {
+    if (saveFailuresRemaining > 0) {
+      saveFailuresRemaining--;
+      throw StateError('Simulated save failure');
+    }
     stored = List<TodoItem>.of(todos);
   }
 }

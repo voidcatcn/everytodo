@@ -78,6 +78,78 @@ void main() {
     },
   );
 
+  test(
+    'reopening a recurring todo removes its pending next occurrence',
+    () async {
+      final generatedIds = <String>['next-1', 'next-2'];
+      var generatedIndex = 0;
+      final controller = TodoController(
+        FakeTodoRepository(<TodoItem>[
+          TodoItem(
+            id: 'weekly',
+            title: 'Weekly review',
+            createdAt: DateTime(2026, 12, 1),
+            dueDate: DateTime(2026, 12, 7),
+            recurrence: TodoRecurrence.weekly(DateTime.monday),
+          ),
+        ]),
+        now: () => now,
+        idGenerator: () => generatedIds[generatedIndex++],
+      );
+      await controller.initialize();
+
+      controller.toggleTodo('weekly');
+      expect(controller.todos.length, 2);
+
+      controller.toggleTodo('weekly');
+      expect(controller.todos.length, 1);
+      expect(controller.todos.single.id, 'weekly');
+      expect(controller.todos.single.isCompleted, isFalse);
+
+      controller.toggleTodo('weekly');
+      expect(controller.todos.length, 2);
+      expect(controller.todos.map((todo) => todo.id).toSet(), <String>{
+        'weekly',
+        'next-2',
+      });
+      expect(controller.todos.where((todo) => !todo.isCompleted).length, 1);
+    },
+  );
+
+  test(
+    'repeated complete and reopen cycles never accumulate duplicates',
+    () async {
+      var nextId = 0;
+      final controller = TodoController(
+        FakeTodoRepository(<TodoItem>[
+          TodoItem(
+            id: 'weekly',
+            title: 'Weekly review',
+            createdAt: DateTime(2026, 12, 1),
+            dueDate: DateTime(2026, 12, 7),
+            recurrence: TodoRecurrence.weekly(DateTime.monday),
+          ),
+        ]),
+        now: () => now,
+        idGenerator: () => 'cycle-${nextId++}',
+      );
+      await controller.initialize();
+
+      for (var cycle = 0; cycle < 20; cycle++) {
+        controller.toggleTodo('weekly');
+        expect(controller.todos.length, 2, reason: 'complete cycle $cycle');
+        controller.toggleTodo('weekly');
+        expect(controller.todos.length, 1, reason: 'reopen cycle $cycle');
+        expect(controller.todos.single.id, 'weekly');
+      }
+
+      await controller.flushWrites();
+      expect(controller.todos.map((todo) => todo.id).toSet(), <String>{
+        'weekly',
+      });
+    },
+  );
+
   test('deleteTodos removes every selected task in one commit', () async {
     final repository = FakeTodoRepository(<TodoItem>[
       TodoItem(id: 'a', title: 'A', createdAt: now),

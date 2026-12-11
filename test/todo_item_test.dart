@@ -14,6 +14,7 @@ void main() {
       createdAt: DateTime(2026, 12, 7, 9, 30),
       completedAt: DateTime(2026, 12, 7, 10),
       recurrence: TodoRecurrence.monthly(1),
+      recurrenceSourceId: 'previous-occurrence',
     );
 
     final restored = TodoItem.fromJson(todo.toJson());
@@ -27,6 +28,7 @@ void main() {
     expect(restored.createdAt, todo.createdAt);
     expect(restored.completedAt, todo.completedAt);
     expect(restored.recurrence, todo.recurrence);
+    expect(restored.recurrenceSourceId, 'previous-occurrence');
   });
 
   test('copyWith can clear a completed state', () {

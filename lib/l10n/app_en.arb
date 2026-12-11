@@ -258,5 +258,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "storageSaveFailed": "Could not save changes. Your tasks are still in this session; check storage and retry.",
+  "actionRetry": "Retry",
+  "storageLoadFailed": "Saved tasks could not be read. The original data was preserved for recovery."
 }

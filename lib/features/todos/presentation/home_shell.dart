@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -38,6 +40,7 @@ class _HomeShellState extends State<HomeShell>
   TodoCategory? _category;
   TabController? _tabController;
   bool? _quickMotion;
+  Object? _reportedStorageError;
 
   TodoView get _view => _destination.todoView ?? TodoView.today;
 
@@ -83,6 +86,13 @@ class _HomeShellState extends State<HomeShell>
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final storageError = context.select<TodoController, Object?>(
+      (controller) => controller.lastError,
+    );
+    final hasPendingWrite = context.select<TodoController, bool>(
+      (controller) => controller.hasPendingWrite,
+    );
+    _scheduleStorageError(storageError, hasPendingWrite: hasPendingWrite);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -203,6 +213,38 @@ class _HomeShellState extends State<HomeShell>
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _scheduleStorageError(Object? error, {required bool hasPendingWrite}) {
+    if (error == null) {
+      _reportedStorageError = null;
+      return;
+    }
+    if (identical(error, _reportedStorageError)) return;
+    _reportedStorageError = error;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final l10n = context.l10n;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              hasPendingWrite ? l10n.storageSaveFailed : l10n.storageLoadFailed,
+            ),
+            action: hasPendingWrite
+                ? SnackBarAction(
+                    label: l10n.actionRetry,
+                    onPressed: () {
+                      unawaited(
+                        context.read<TodoController>().retryPendingWrite(),
+                      );
+                    },
+                  )
+                : null,
+          ),
+        );
+    });
   }
 }
 

@@ -46,14 +46,18 @@ class TodoController extends ChangeNotifier {
   Future<void> _writeChain = Future<void>.value();
   bool _isReady = false;
   Object? _lastError;
+  List<TodoItem>? _pendingSnapshot;
+  int _commitVersion = 0;
 
   List<TodoItem> get todos => List<TodoItem>.unmodifiable(_todos);
   bool get isReady => _isReady;
   Object? get lastError => _lastError;
+  bool get hasPendingWrite => _pendingSnapshot != null;
 
   Future<void> initialize() async {
     try {
-      _todos = await _repository.load() ?? const <TodoItem>[];
+      final loaded = await _repository.load() ?? const <TodoItem>[];
+      _todos = _repairDuplicateIds(loaded);
     } catch (error) {
       _lastError = error;
       _todos = const <TodoItem>[];
@@ -149,7 +153,7 @@ class TodoController extends ChangeNotifier {
   TodoItem addTodo(TodoDraft draft) {
     final now = _now();
     final todo = TodoItem(
-      id: _idGenerator(),
+      id: _nextUniqueId(),
       title: draft.title.trim(),
       note: draft.note.trim(),
       category: draft.category,
@@ -173,6 +177,7 @@ class TodoController extends ChangeNotifier {
         priority: draft.priority,
         dueDate: draft.dueDate?.dateOnly,
         recurrence: draft.recurrence,
+        recurrenceSourceId: null,
       ),
     );
   }
@@ -186,11 +191,12 @@ class TodoController extends ChangeNotifier {
     final current = _todos[index];
     if (current.isCompleted) {
       final reopened = current.copyWith(completedAt: null);
-      _todos = <TodoItem>[
-        ..._todos.take(index),
-        reopened,
-        ..._todos.skip(index + 1),
-      ];
+      _todos = _todos
+          .map((todo) => todo.id == current.id ? reopened : todo)
+          .where(
+            (todo) => todo.isCompleted || todo.recurrenceSourceId != current.id,
+          )
+          .toList(growable: false);
       _commit();
       return TodoToggleResult(todo: reopened, nowCompleted: false);
     }
@@ -205,13 +211,14 @@ class TodoController extends ChangeNotifier {
           ? dueDate
           : now;
       nextOccurrence = TodoItem(
-        id: _idGenerator(),
+        id: _nextUniqueId(),
         title: current.title,
         note: current.note,
         category: current.category,
         priority: current.priority,
         dueDate: recurrence.nextOccurrence(recurrenceBase),
         recurrence: recurrence,
+        recurrenceSourceId: current.id,
         createdAt: now,
       );
     }
@@ -263,6 +270,36 @@ class TodoController extends ChangeNotifier {
     _commit();
   }
 
+  List<TodoItem> _repairDuplicateIds(List<TodoItem> todos) {
+    final seen = <String>{};
+    final repaired = <TodoItem>[];
+    for (final todo in todos) {
+      if (todo.id.isNotEmpty && seen.add(todo.id)) {
+        repaired.add(todo);
+        continue;
+      }
+      final id = _nextUniqueId(reserved: seen);
+      repaired.add(todo.copyWith(id: id));
+    }
+    return List<TodoItem>.unmodifiable(repaired);
+  }
+
+  String _nextUniqueId({Set<String>? reserved}) {
+    final used = reserved ?? _todos.map((todo) => todo.id).toSet();
+    for (var attempt = 0; attempt < 32; attempt++) {
+      final candidate = _idGenerator();
+      if (candidate.isNotEmpty && used.add(candidate)) return candidate;
+    }
+
+    var suffix = 0;
+    String candidate;
+    do {
+      candidate = '${_now().microsecondsSinceEpoch}-recovered-$suffix';
+      suffix++;
+    } while (used.contains(candidate));
+    return candidate;
+  }
+
   void _replace(String id, TodoItem Function(TodoItem todo) transform) {
     final index = _todos.indexWhere((todo) => todo.id == id);
     if (index == -1) return;
@@ -274,17 +311,39 @@ class TodoController extends ChangeNotifier {
     _commit();
   }
 
+  Future<void> flushWrites() => _writeChain;
+
+  Future<void> retryPendingWrite() {
+    final snapshot = _pendingSnapshot;
+    if (snapshot == null) return _writeChain;
+    final version = _commitVersion;
+    _writeChain = _writeChain.then((_) => _saveSnapshot(snapshot, version));
+    return _writeChain;
+  }
+
   void _commit() {
     notifyListeners();
     final snapshot = List<TodoItem>.of(_todos, growable: false);
-    _writeChain = _writeChain.then((_) async {
-      try {
-        await _repository.save(snapshot);
+    final version = ++_commitVersion;
+    _pendingSnapshot = snapshot;
+    _writeChain = _writeChain.then((_) => _saveSnapshot(snapshot, version));
+  }
+
+  Future<void> _saveSnapshot(List<TodoItem> snapshot, int version) async {
+    try {
+      await _repository.save(snapshot);
+      if (identical(_pendingSnapshot, snapshot) && version == _commitVersion) {
+        final hadError = _lastError != null;
+        _pendingSnapshot = null;
         _lastError = null;
-      } catch (error) {
-        _lastError = error;
+        if (hadError) notifyListeners();
       }
-    });
+    } catch (error) {
+      if (identical(_pendingSnapshot, snapshot) && version == _commitVersion) {
+        _lastError = error;
+        notifyListeners();
+      }
+    }
   }
 
   int _compareTodos(TodoItem a, TodoItem b, TodoView view) {

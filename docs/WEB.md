@@ -6,11 +6,15 @@ Every ToDo 的 Web 版本是纯静态应用，不需要 API 或数据库服务�
 
 Todo 和设置通过 `shared_preferences` 的 Web 实现保存到浏览器 `localStorage`：
 
-- Todo 数据键：`every_todo.todos.v1`
+- Todo 主数据键：`every_todo.todos.v1`
+- Todo 备份键：`every_todo.todos.backup.v1`
+- Todo 损坏恢复键：`every_todo.todos.recovery.v1`
 - 设置数据键：`every_todo.settings.v1`
 - Web 插件会在实际 localStorage 键名前添加 `flutter.` 前缀
 
-数据只属于当前浏览器与当前站点 origin。刷新、关闭标签页或重新打开浏览器后仍会保留；清除站点数据会删除任务。localStorage 不加密，也不跨设备同步。
+Todo 使用带 revision 的双副本保存：先写入备份，再写入主数据。任一副本无法读取时，应用会选择 revision 更高且记录更多的有效副本。若所有副本都损坏，原始内容会保留在恢复键中，界面会明确提示，而不是静默显示空列表。
+
+写入失败时，最新内存快照会保持为待写入状态，并显示“重试”操作。不要在多个标签页中同时编辑同一份 Todo，因为 localStorage 没有跨标签页事务合并。
 
 ## 构建
 

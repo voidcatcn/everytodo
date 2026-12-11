@@ -28,6 +28,10 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
 
   @override
   Future<void> save(AppSettings settings) async {
-    await _preferences.setString(_storageKey, jsonEncode(settings.toJson()));
+    final payload = jsonEncode(settings.toJson());
+    final didWrite = await _preferences.setString(_storageKey, payload);
+    if (!didWrite || _preferences.getString(_storageKey) != payload) {
+      throw StateError('Could not persist application settings.');
+    }
   }
 }

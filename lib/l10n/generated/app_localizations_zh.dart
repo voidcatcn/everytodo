@@ -507,4 +507,13 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get storageSaveFailed => '保存失败。任务仍保留在当前会话中，请检查存储空间后重试。';
+
+  @override
+  String get actionRetry => '重试';
+
+  @override
+  String get storageLoadFailed => '无法读取已保存的任务。原始数据已保留，可用于恢复。';
 }

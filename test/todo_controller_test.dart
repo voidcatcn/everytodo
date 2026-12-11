@@ -93,6 +93,68 @@ void main() {
       expect(repository.stored?.every((todo) => todo.isCompleted), isTrue);
     });
 
+    test('repairs duplicate persisted ids without dropping tasks', () async {
+      final controller = TodoController(
+        FakeTodoRepository(<TodoItem>[
+          _todo('duplicate', title: 'First'),
+          _todo('duplicate', title: 'Second'),
+        ]),
+        now: () => now,
+        idGenerator: () => 'repaired',
+      );
+      await controller.initialize();
+
+      expect(controller.todos.length, 2);
+      expect(controller.todos.map((todo) => todo.title), <String>[
+        'First',
+        'Second',
+      ]);
+      expect(controller.todos.map((todo) => todo.id).toSet().length, 2);
+    });
+
+    test('skips generated id collisions', () async {
+      final generatedIds = <String>['same', 'same', 'unique'];
+      var generatedIndex = 0;
+      final controller = TodoController(
+        FakeTodoRepository(),
+        now: () => now,
+        idGenerator: () => generatedIds[generatedIndex++],
+      );
+      await controller.initialize();
+
+      controller.addTodo(const TodoDraft(title: 'First'));
+      controller.addTodo(const TodoDraft(title: 'Second'));
+
+      expect(controller.todos.map((todo) => todo.id), <String>[
+        'unique',
+        'same',
+      ]);
+    });
+
+    test('keeps failed writes pending and retries them', () async {
+      final repository = FakeTodoRepository()..saveFailuresRemaining = 1;
+      final controller = TodoController(
+        repository,
+        now: () => now,
+        idGenerator: () => 'retry-task',
+      );
+      await controller.initialize();
+
+      controller.addTodo(const TodoDraft(title: 'Do not lose me'));
+      await controller.flushWrites();
+
+      expect(controller.todos.single.title, 'Do not lose me');
+      expect(controller.lastError, isNotNull);
+      expect(controller.hasPendingWrite, isTrue);
+      expect(repository.stored, isNull);
+
+      await controller.retryPendingWrite();
+
+      expect(controller.lastError, isNull);
+      expect(controller.hasPendingWrite, isFalse);
+      expect(repository.stored?.single.title, 'Do not lose me');
+    });
+
     test('adds and updates todos through drafts', () async {
       final controller = TodoController(
         FakeTodoRepository(),

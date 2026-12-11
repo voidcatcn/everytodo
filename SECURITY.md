@@ -12,11 +12,12 @@ Every ToDo is a local-first task application.
 
 ## Dependency scan
 
-Checked on 2026-12-08:
+Checked on 2026-12-11:
 
-- 57 Pub packages scanned against the OSV database
+- 123 resolved Pub and npm packages scanned against the OSV database
 - 0 known vulnerabilities reported
-- `material_ui`, `cupertino_ui`, and `vector_math` updated to their latest resolvable patch/minor versions
+- `npm audit` reports 0 vulnerabilities for runtime and development dependencies
+- `provider` updated to `6.1.6`
 
 Re-run with:
 
@@ -28,7 +29,12 @@ For a full advisory scan, submit the resolved Pub package versions to the OSV AP
 
 ## Hardening in place
 
-- Malformed todo records are skipped individually instead of crashing the application.
+- Todo data uses two revisioned copies; loading selects the newest valid, most complete copy.
+- Fully unreadable todo payloads are preserved under a recovery key and reported to the user.
+- Malformed todo records are skipped individually while the original payload remains recoverable.
+- Failed writes remain pending in memory and expose a retry action instead of being reported as saved.
+- Duplicate or empty persisted todo IDs are repaired without dropping task content.
+- Completing, reopening, undoing, and re-completing recurring tasks cannot accumulate duplicate next occurrences.
 - Invalid settings value types fall back to safe defaults.
 - Android cloud/device backup is disabled for local task data.
 - Web CSP restricts scripts, styles, images, frames, forms, and connections.
@@ -48,6 +54,8 @@ flutter build web --release --no-web-resources-cdn
 - Android debug/profile manifests include `INTERNET` for Flutter tooling. The release manifest does not.
 - HarmonyOS requires a separate Flutter OHOS toolchain and platform security review before release.
 - A desktop or mobile device with compromised OS-level access can read application data.
+- Multiple Web tabs are not transactionally merged; use one editing tab at a time.
+- Flutter Web JavaScript builds require `unsafe-eval` in the current CSP; scripts remain same-origin.
 
 ## Reporting
 

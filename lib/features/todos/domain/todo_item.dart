@@ -18,6 +18,7 @@ class TodoItem {
     this.dueDate,
     this.completedAt,
     this.recurrence,
+    this.recurrenceSourceId,
   });
 
   final String id;
@@ -29,6 +30,7 @@ class TodoItem {
   final DateTime createdAt;
   final DateTime? completedAt;
   final TodoRecurrence? recurrence;
+  final String? recurrenceSourceId;
 
   bool get isCompleted => completedAt != null;
   bool get repeats => recurrence != null;
@@ -39,6 +41,7 @@ class TodoItem {
   }
 
   TodoItem copyWith({
+    String? id,
     String? title,
     String? note,
     TodoCategory? category,
@@ -46,9 +49,10 @@ class TodoItem {
     Object? dueDate = _unset,
     Object? completedAt = _unset,
     Object? recurrence = _unset,
+    Object? recurrenceSourceId = _unset,
   }) {
     return TodoItem(
-      id: id,
+      id: id ?? this.id,
       title: title ?? this.title,
       note: note ?? this.note,
       category: category ?? this.category,
@@ -61,6 +65,9 @@ class TodoItem {
       recurrence: identical(recurrence, _unset)
           ? this.recurrence
           : recurrence as TodoRecurrence?,
+      recurrenceSourceId: identical(recurrenceSourceId, _unset)
+          ? this.recurrenceSourceId
+          : recurrenceSourceId as String?,
     );
   }
 
@@ -74,6 +81,7 @@ class TodoItem {
     'createdAt': createdAt.toIso8601String(),
     'completedAt': completedAt?.toIso8601String(),
     'recurrence': recurrence?.toJson(),
+    'recurrenceSourceId': recurrenceSourceId,
   };
 
   factory TodoItem.fromJson(Map<String, dynamic> json) {
@@ -98,6 +106,9 @@ class TodoItem {
       completedAt: _tryParseDate(json['completedAt']),
       recurrence: recurrenceJson is Map<String, dynamic>
           ? TodoRecurrence.fromJson(recurrenceJson)
+          : null,
+      recurrenceSourceId: json['recurrenceSourceId'] is String
+          ? json['recurrenceSourceId'] as String
           : null,
     );
   }

@@ -928,6 +928,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 day ago} other{{count} days ago}}'**
   String daysAgo(int count);
+
+  /// No description provided for @storageSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save changes. Your tasks are still in this session; check storage and retry.'**
+  String get storageSaveFailed;
+
+  /// No description provided for @actionRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get actionRetry;
+
+  /// No description provided for @storageLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved tasks could not be read. The original data was preserved for recovery.'**
+  String get storageLoadFailed;
 }
 
 class _AppLocalizationsDelegate

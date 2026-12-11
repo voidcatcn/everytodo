@@ -18,7 +18,7 @@ Every ToDo 是一个使用 Flutter 构建的跨平台待办应用。它以 Mater
 - **快速模式**：只使用 MD3E 短时长与快曲线令牌
 - 独立设置页面，支持浅色 / 深色 / 跟随系统
 - 国际化支持：跟随系统、简体中文与 English 实时切换，语言偏好本地持久化
-- 本地持久化，无需账号与网络
+- 本地持久化，无需账号与网络；Todo 使用双副本、损坏恢复与写入失败重试
 - 响应式布局：手机底部导航、桌面侧边导航，任务列表始终占据首屏主体
 
 ## 设计
@@ -125,9 +125,10 @@ flutter build web --release --no-web-resources-cdn
 当前仓库已通过：
 
 - `flutter analyze`：0 个问题
-- `flutter test`：31 项测试全部通过
+- `flutter test`：42 项测试全部通过
 - `flutter build web --release --no-web-resources-cdn`：构建成功
 - `flutter build windows --release`：构建成功
+- OSV 扫描：123 个解析依赖，0 个已知漏洞
 
 ## 路线图
 
