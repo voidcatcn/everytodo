@@ -8,9 +8,9 @@ void main() {
     final pubspec = File('pubspec.yaml').readAsStringSync();
     final ohosApp = File('ohos/AppScope/app.json5').readAsStringSync();
 
-    expect(pubspec, contains('version: 0.2.0+2'));
-    expect(ohosApp, contains('"versionCode": 2'));
-    expect(ohosApp, contains('"versionName": "0.2.0"'));
-    expect(appVersion, '0.2.0');
+    expect(pubspec, contains('version: 0.3.0+3'));
+    expect(ohosApp, contains('"versionCode": 3'));
+    expect(ohosApp, contains('"versionName": "0.3.0"'));
+    expect(appVersion, '0.3.0');
   });
 }
