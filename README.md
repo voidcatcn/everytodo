@@ -72,7 +72,7 @@ lib/
 presentation -> application -> domain <- data
 ```
 
-领域层不依赖 Flutter；数据层只实现领域仓储接口；页面通过 Provider 消费 Controller。未来接入云同步、HarmonyOS 或手表端时，可替换仓储实现而不重写业务核心。
+领域层不依赖 Flutter；数据层只实现领域仓储接口；页面通过 Provider 消费 Controller。未来接入云同步或手表端时，可替换仓储实现而不重写业务核心。
 
 更完整的说明见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 
@@ -127,7 +127,7 @@ flutter build web --release --no-web-resources-cdn
 当前仓库已通过：
 
 - `flutter analyze`：0 个问题
-- `flutter test`：42 项测试全部通过
+- `flutter test`：48 项测试全部通过
 - `flutter build web --release --no-web-resources-cdn`：构建成功
 - `flutter build windows --release`：构建成功
 - OSV 扫描：123 个解析依赖，0 个已知漏洞

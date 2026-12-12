@@ -140,6 +140,6 @@ application
 ## 扩展点
 
 - 云同步：新增 `RemoteTodoRepository` 或组合仓储
-- HarmonyOS：`ohos/` Stage 模型宿主与 Android 风格插件接线已接入；签名与真机验收仍是发布前工作
+- HarmonyOS：`ohos/` Stage 模型宿主与 Flutter OHOS 插件接线已接入；签名与真机验收仍是发布前工作
 - 手表端：复用 Domain + Application，替换 Presentation
 - 提醒：新增 `ReminderScheduler` 接口，平台分别实现
