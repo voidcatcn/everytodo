@@ -216,6 +216,12 @@ jobs:
         run: flutter pub get
       - name: Cross-compile HarmonyOS HAP
         run: |
+          # The first pass materializes oh_modules; Flutter OHOS 3.50's HAR
+          # references API 26 AutoFill declarations unavailable in the API 24 SDK.
+          set +e
+          flutter build hap --release --no-codesign --target-platform=ohos-arm64
+          set -e
+          python3 tool/ohos/patch_flutter_embedding.py .
           flutter build hap --release --no-codesign --target-platform=ohos-arm64
           find ohos/entry/build -type f -name '*.hap' -print
       - name: Upload HarmonyOS artifact

@@ -41,8 +41,14 @@ export FLUTTER_ROOT=/opt/flutter-ohos
 cp tool/ohos/pubspec_overrides.yaml pubspec_overrides.yaml
 flutter --version
 flutter pub get
+
+# 第一次构建用于生成 oh_modules，随后补齐 API 24 的 ArkTS 类型兼容
+flutter build hap --release --no-codesign --target-platform=ohos-arm64 || true
+python3 tool/ohos/patch_flutter_embedding.py .
 flutter build hap --release --no-codesign --target-platform=ohos-arm64
 ```
+
+`patch_flutter_embedding.py` 只补 ArkTS 编译期缺失的 API 26 AutoFill 类型，并保留 API 26 设备上的真实运行时调用。
 
 `pubspec_overrides.yaml` 只在 OHOS 工具链下生效，将 `material_ui` 与 `cupertino_ui` 固定到包含 `TargetPlatform.ohos` 的 CPF Flutter 分支；标准 Flutter 构建不会使用该文件。
 

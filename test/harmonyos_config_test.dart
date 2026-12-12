@@ -13,6 +13,8 @@ void main() {
     final ci = File('.github/workflows/ci.yml').readAsStringSync();
     final overrides = File('tool/ohos/pubspec_overrides.yaml')
         .readAsStringSync();
+    final embeddingPatch = File('tool/ohos/patch_flutter_embedding.py')
+        .readAsStringSync();
 
     expect(app, contains('"bundleName": "com.everytodo.everytodo"'));
     expect(app, contains('"versionName": "0.1.0"'));
@@ -30,6 +32,9 @@ void main() {
     expect(overrides, contains('material_ui:'));
     expect(overrides, contains('cupertino_ui:'));
     expect(overrides, contains('44d1c332baaa9df02e20e8054675a4977d299140'));
+    expect(ci, contains('patch_flutter_embedding.py'));
+    expect(embeddingPatch, contains('CompatFillRequest'));
+    expect(embeddingPatch, contains('(autoFillManager as ESObject)'));
   });
 
   test('HarmonyOS resource strings are valid UTF-8 JSON', () {
