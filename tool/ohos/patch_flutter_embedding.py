@@ -67,7 +67,8 @@ def patch_autofill(path: Path) -> bool:
     for old, new in replacements.items():
         text = text.replace(old, new)
     text = text.replace(anchor, SHIMS + '\n' + anchor, 1)
-    path.write_text(text, encoding='utf-8', newline='\n')
+    with path.open('w', encoding='utf-8', newline='\n') as file:
+        file.write(text)
     return True
 
 
@@ -79,7 +80,8 @@ def patch_competition_strategy(path: Path) -> bool:
         raise SystemExit(f'missing CompetitionStrategy use in {path}')
     text = text.replace('CompetitionStrategy.DEFAULT', '(0 as ESObject)')
     text = '// EVERY_TODO_OHOS_COMPAT: API 24 numeric default strategy.\n' + text
-    path.write_text(text, encoding='utf-8', newline='\n')
+    with path.open('w', encoding='utf-8', newline='\n') as file:
+        file.write(text)
     return True
 
 
