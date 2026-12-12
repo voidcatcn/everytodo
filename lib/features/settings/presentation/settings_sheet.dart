@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../app/app_version.dart';
 import '../../../app/theme/app_motion.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/brand_mark.dart';
@@ -276,7 +277,7 @@ class SettingsPage extends StatelessWidget {
                             const SizedBox(height: 28),
                             Center(
                               child: Text(
-                                '${l10n.appTitle} · 0.1.0\n${l10n.appTagline}',
+                                '${l10n.appTitle} · $appVersion\n${l10n.appTagline}',
                                 textAlign: TextAlign.center,
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: scheme.onSurfaceVariant,
