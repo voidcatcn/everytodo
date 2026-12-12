@@ -25,6 +25,7 @@ class EveryTodoApp extends StatelessWidget {
       locale: _localeFor(settings.languagePreference),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localeListResolutionCallback: _resolveLocale,
       theme: AppTheme.light(quickAnimations: settings.quickAnimations),
       darkTheme: AppTheme.dark(quickAnimations: settings.quickAnimations),
       themeMode: themeMode,
@@ -43,6 +44,62 @@ Locale? _localeFor(AppLanguagePreference preference) {
   return switch (preference) {
     AppLanguagePreference.system => null,
     AppLanguagePreference.zh => const Locale('zh'),
+    AppLanguagePreference.zhHant => const Locale.fromSubtags(
+      languageCode: 'zh',
+      scriptCode: 'Hant',
+    ),
     AppLanguagePreference.en => const Locale('en'),
+    AppLanguagePreference.es => const Locale('es'),
+    AppLanguagePreference.fr => const Locale('fr'),
+    AppLanguagePreference.de => const Locale('de'),
+    AppLanguagePreference.pt => const Locale('pt'),
+    AppLanguagePreference.ru => const Locale('ru'),
+    AppLanguagePreference.it => const Locale('it'),
+    AppLanguagePreference.tr => const Locale('tr'),
+    AppLanguagePreference.ar => const Locale('ar'),
+    AppLanguagePreference.hi => const Locale('hi'),
+    AppLanguagePreference.ja => const Locale('ja'),
+    AppLanguagePreference.ko => const Locale('ko'),
+    AppLanguagePreference.id => const Locale('id'),
+    AppLanguagePreference.vi => const Locale('vi'),
   };
+}
+
+Locale _resolveLocale(List<Locale>? preferred, Iterable<Locale> supported) {
+  final supportedLocales = supported.toList(growable: false);
+  for (final candidate in preferred ?? const <Locale>[]) {
+    for (final locale in supportedLocales) {
+      if (candidate.languageCode == locale.languageCode &&
+          candidate.scriptCode != null &&
+          candidate.scriptCode == locale.scriptCode) {
+        return locale;
+      }
+    }
+
+    if (candidate.languageCode == 'zh') {
+      final isTraditional =
+          candidate.countryCode == 'TW' ||
+          candidate.countryCode == 'HK' ||
+          candidate.countryCode == 'MO';
+      if (isTraditional) {
+        for (final locale in supportedLocales) {
+          if (locale.languageCode == 'zh' && locale.scriptCode == 'Hant') {
+            return locale;
+          }
+        }
+      }
+    }
+
+    for (final locale in supportedLocales) {
+      if (candidate.languageCode == locale.languageCode &&
+          locale.scriptCode == null) {
+        return locale;
+      }
+    }
+
+    for (final locale in supportedLocales) {
+      if (candidate.languageCode == locale.languageCode) return locale;
+    }
+  }
+  return const Locale('en');
 }

@@ -51,12 +51,64 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('设置'), findsWidgets);
 
-    await tester.tap(find.text('English'));
+    final englishChip = find.byKey(const ValueKey<String>('language-en'));
+    await tester.ensureVisible(englishChip);
+    await tester.tap(englishChip);
     await tester.pumpAndSettle();
 
     expect(settings.settings.languagePreference, AppLanguagePreference.en);
     expect(find.text('Settings'), findsWidgets);
     expect(find.text('Today'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('all 16 locales render and Arabic uses RTL', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    for (final preference in AppLanguagePreference.values.where(
+      (value) => value != AppLanguagePreference.system,
+    )) {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        await _testApp(
+          initialSettings: AppSettings(languagePreference: preference),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull, reason: preference.name);
+      await tester.tap(find.byIcon(Icons.settings_outlined));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(ValueKey<String>('language-${preference.name}')),
+        findsOneWidget,
+        reason: preference.name,
+      );
+      expect(tester.takeException(), isNull, reason: preference.name);
+
+      if (preference == AppLanguagePreference.ar) {
+        final context = tester.element(find.byType(NavigationBar));
+        expect(Directionality.of(context), TextDirection.rtl);
+      }
+    }
+  });
+
+  testWidgets('traditional Chinese system locale resolves correctly', (
+    tester,
+  ) async {
+    tester.platformDispatcher.localesTestValue = const <Locale>[
+      Locale('zh', 'TW'),
+    ];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+
+    await tester.pumpWidget(await _testApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('今天的任務'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

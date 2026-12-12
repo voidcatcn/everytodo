@@ -106,30 +106,30 @@ class SettingsPage extends StatelessWidget {
                             const SizedBox(height: 28),
                             _SectionTitle(label: l10n.language),
                             const SizedBox(height: 12),
-                            SegmentedButton<AppLanguagePreference>(
-                              segments: <ButtonSegment<AppLanguagePreference>>[
-                                ButtonSegment<AppLanguagePreference>(
-                                  value: AppLanguagePreference.system,
-                                  icon: const Icon(Icons.translate_rounded),
-                                  label: Text(l10n.languageSystem),
-                                ),
-                                ButtonSegment<AppLanguagePreference>(
-                                  value: AppLanguagePreference.zh,
-                                  label: Text(l10n.languageChinese),
-                                ),
-                                ButtonSegment<AppLanguagePreference>(
-                                  value: AppLanguagePreference.en,
-                                  label: Text(l10n.languageEnglish),
-                                ),
-                              ],
-                              selected: <AppLanguagePreference>{
-                                settings.languagePreference,
-                              },
-                              onSelectionChanged: (selection) {
-                                controller.setLanguagePreference(
-                                  selection.first,
-                                );
-                              },
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: AppLanguagePreference.values
+                                  .map(
+                                    (preference) => ChoiceChip(
+                                      key: ValueKey<String>(
+                                        'language-${preference.name}',
+                                      ),
+                                      selected:
+                                          settings.languagePreference ==
+                                          preference,
+                                      showCheckmark: true,
+                                      label: Text(
+                                        _languageLabel(l10n, preference),
+                                      ),
+                                      onSelected: (_) {
+                                        controller.setLanguagePreference(
+                                          preference,
+                                        );
+                                      },
+                                    ),
+                                  )
+                                  .toList(growable: false),
                             ),
                             const SizedBox(height: 28),
                             _SectionTitle(label: l10n.motionAndFeedback),
@@ -297,6 +297,28 @@ class SettingsPage extends StatelessWidget {
       },
     );
   }
+}
+
+String _languageLabel(AppLocalizations l10n, AppLanguagePreference preference) {
+  return switch (preference) {
+    AppLanguagePreference.system => l10n.languageSystem,
+    AppLanguagePreference.zh => l10n.languageChinese,
+    AppLanguagePreference.zhHant => l10n.languageChineseTraditional,
+    AppLanguagePreference.en => l10n.languageEnglish,
+    AppLanguagePreference.es => l10n.languageSpanish,
+    AppLanguagePreference.fr => l10n.languageFrench,
+    AppLanguagePreference.de => l10n.languageGerman,
+    AppLanguagePreference.pt => l10n.languagePortuguese,
+    AppLanguagePreference.ru => l10n.languageRussian,
+    AppLanguagePreference.it => l10n.languageItalian,
+    AppLanguagePreference.tr => l10n.languageTurkish,
+    AppLanguagePreference.ar => l10n.languageArabic,
+    AppLanguagePreference.hi => l10n.languageHindi,
+    AppLanguagePreference.ja => l10n.languageJapanese,
+    AppLanguagePreference.ko => l10n.languageKorean,
+    AppLanguagePreference.id => l10n.languageIndonesian,
+    AppLanguagePreference.vi => l10n.languageVietnamese,
+  };
 }
 
 class _SectionTitle extends StatelessWidget {

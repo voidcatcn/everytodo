@@ -5,7 +5,20 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_ar.dart';
+import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+import 'app_localizations_fr.dart';
+import 'app_localizations_hi.dart';
+import 'app_localizations_id.dart';
+import 'app_localizations_it.dart';
+import 'app_localizations_ja.dart';
+import 'app_localizations_ko.dart';
+import 'app_localizations_pt.dart';
+import 'app_localizations_ru.dart';
+import 'app_localizations_tr.dart';
+import 'app_localizations_vi.dart';
 import 'app_localizations_zh.dart';
 
 // ignore_for_file: type=lint
@@ -91,8 +104,22 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('de'),
     Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('hi'),
+    Locale('id'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('pt'),
+    Locale('ru'),
+    Locale('tr'),
+    Locale('vi'),
     Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
   /// No description provided for @appTitle.
@@ -200,7 +227,7 @@ abstract class AppLocalizations {
   /// Number of tasks matching the active filters
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 result} other{{count} results}}'**
+  /// **'Results: {count}'**
   String resultCount(int count);
 
   /// No description provided for @noScheduleToday.
@@ -218,19 +245,19 @@ abstract class AppLocalizations {
   /// No description provided for @upcomingScheduledCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 task scheduled} other{{count} tasks scheduled}}'**
+  /// **'Scheduled: {count}'**
   String upcomingScheduledCount(int count);
 
   /// No description provided for @openTaskCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 open task} other{{count} open tasks}}'**
+  /// **'Open: {count}'**
   String openTaskCount(int count);
 
   /// No description provided for @completedRecordCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 completed task} other{{count} completed tasks}}'**
+  /// **'Completed: {count}'**
   String completedRecordCount(int count);
 
   /// No description provided for @searchTasks.
@@ -326,7 +353,7 @@ abstract class AppLocalizations {
   /// No description provided for @selectedCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 selected} other{{count} selected}}'**
+  /// **'Selected: {count}'**
   String selectedCount(int count);
 
   /// No description provided for @selectAll.
@@ -344,13 +371,13 @@ abstract class AppLocalizations {
   /// No description provided for @deleteSelectedCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Delete 1} other{Delete {count}}}'**
+  /// **'Delete ({count})'**
   String deleteSelectedCount(int count);
 
   /// Confirmation title for deleting selected tasks
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Delete this task?} other{Delete {count} tasks?}}'**
+  /// **'Delete tasks? ({count})'**
   String deleteTasksTitle(int count);
 
   /// No description provided for @deleteIrreversible.
@@ -362,7 +389,7 @@ abstract class AppLocalizations {
   /// No description provided for @deletedTasksMessage.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Deleted 1 task.} other{Deleted {count} tasks.}}'**
+  /// **'Deleted tasks: {count}.'**
   String deletedTasksMessage(int count);
 
   /// No description provided for @allDoneToday.
@@ -920,13 +947,13 @@ abstract class AppLocalizations {
   /// No description provided for @daysFromNow.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{In 1 day} other{In {count} days}}'**
+  /// **'In {count} days'**
   String daysFromNow(int count);
 
   /// No description provided for @daysAgo.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 day ago} other{{count} days ago}}'**
+  /// **'{count} days ago'**
   String daysAgo(int count);
 
   /// No description provided for @storageSaveFailed.
@@ -946,6 +973,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved tasks could not be read. The original data was preserved for recovery.'**
   String get storageLoadFailed;
+
+  /// No description provided for @languageChineseTraditional.
+  ///
+  /// In en, this message translates to:
+  /// **'繁體中文'**
+  String get languageChineseTraditional;
+
+  /// No description provided for @languageSpanish.
+  ///
+  /// In en, this message translates to:
+  /// **'Español'**
+  String get languageSpanish;
+
+  /// No description provided for @languageHindi.
+  ///
+  /// In en, this message translates to:
+  /// **'हिन्दी'**
+  String get languageHindi;
+
+  /// No description provided for @languageArabic.
+  ///
+  /// In en, this message translates to:
+  /// **'العربية'**
+  String get languageArabic;
+
+  /// No description provided for @languagePortuguese.
+  ///
+  /// In en, this message translates to:
+  /// **'Português'**
+  String get languagePortuguese;
+
+  /// No description provided for @languageRussian.
+  ///
+  /// In en, this message translates to:
+  /// **'Русский'**
+  String get languageRussian;
+
+  /// No description provided for @languageJapanese.
+  ///
+  /// In en, this message translates to:
+  /// **'日本語'**
+  String get languageJapanese;
+
+  /// No description provided for @languageFrench.
+  ///
+  /// In en, this message translates to:
+  /// **'Français'**
+  String get languageFrench;
+
+  /// No description provided for @languageGerman.
+  ///
+  /// In en, this message translates to:
+  /// **'Deutsch'**
+  String get languageGerman;
+
+  /// No description provided for @languageKorean.
+  ///
+  /// In en, this message translates to:
+  /// **'한국어'**
+  String get languageKorean;
+
+  /// No description provided for @languageItalian.
+  ///
+  /// In en, this message translates to:
+  /// **'Italiano'**
+  String get languageItalian;
+
+  /// No description provided for @languageTurkish.
+  ///
+  /// In en, this message translates to:
+  /// **'Türkçe'**
+  String get languageTurkish;
+
+  /// No description provided for @languageIndonesian.
+  ///
+  /// In en, this message translates to:
+  /// **'Bahasa Indonesia'**
+  String get languageIndonesian;
+
+  /// No description provided for @languageVietnamese.
+  ///
+  /// In en, this message translates to:
+  /// **'Tiếng Việt'**
+  String get languageVietnamese;
 }
 
 class _AppLocalizationsDelegate
@@ -958,18 +1069,71 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'zh'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'ar',
+    'de',
+    'en',
+    'es',
+    'fr',
+    'hi',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'pt',
+    'ru',
+    'tr',
+    'vi',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return AppLocalizationsZhHant();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'de':
+      return AppLocalizationsDe();
     case 'en':
       return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+    case 'fr':
+      return AppLocalizationsFr();
+    case 'hi':
+      return AppLocalizationsHi();
+    case 'id':
+      return AppLocalizationsId();
+    case 'it':
+      return AppLocalizationsIt();
+    case 'ja':
+      return AppLocalizationsJa();
+    case 'ko':
+      return AppLocalizationsKo();
+    case 'pt':
+      return AppLocalizationsPt();
+    case 'ru':
+      return AppLocalizationsRu();
+    case 'tr':
+      return AppLocalizationsTr();
+    case 'vi':
+      return AppLocalizationsVi();
     case 'zh':
       return AppLocalizationsZh();
   }

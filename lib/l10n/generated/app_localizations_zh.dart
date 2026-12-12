@@ -62,12 +62,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String resultCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个结果',
-    );
-    return '$_temp0';
+    return '$count 个结果';
   }
 
   @override
@@ -80,32 +75,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String upcomingScheduledCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 件已安排日期',
-    );
-    return '$_temp0';
+    return '$count 件已安排日期';
   }
 
   @override
   String openTaskCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 件未完成',
-    );
-    return '$_temp0';
+    return '$count 件未完成';
   }
 
   @override
   String completedRecordCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 件完成记录',
-    );
-    return '$_temp0';
+    return '$count 件完成记录';
   }
 
   @override
@@ -155,12 +135,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String selectedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已选择 $count 项',
-    );
-    return '$_temp0';
+    return '已选择 $count 项';
   }
 
   @override
@@ -171,22 +146,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String deleteSelectedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '删除 $count 项',
-    );
-    return '$_temp0';
+    return '删除 $count 项';
   }
 
   @override
   String deleteTasksTitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '删除 $count 条任务？',
-    );
-    return '$_temp0';
+    return '删除 $count 条任务？';
   }
 
   @override
@@ -194,12 +159,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String deletedTasksMessage(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已删除 $count 条任务。',
-    );
-    return '$_temp0';
+    return '已删除 $count 条任务。';
   }
 
   @override
@@ -490,22 +450,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String daysFromNow(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 天后',
-    );
-    return '$_temp0';
+    return '$count 天后';
   }
 
   @override
   String daysAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 天前',
-    );
-    return '$_temp0';
+    return '$count 天前';
   }
 
   @override
@@ -516,4 +466,551 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storageLoadFailed => '无法读取已保存的任务。原始数据已保留，可用于恢复。';
+
+  @override
+  String get languageChineseTraditional => '繁體中文';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get languageHindi => 'हिन्दी';
+
+  @override
+  String get languageArabic => 'العربية';
+
+  @override
+  String get languagePortuguese => 'Português';
+
+  @override
+  String get languageRussian => 'Русский';
+
+  @override
+  String get languageJapanese => '日本語';
+
+  @override
+  String get languageFrench => 'Français';
+
+  @override
+  String get languageGerman => 'Deutsch';
+
+  @override
+  String get languageKorean => '한국어';
+
+  @override
+  String get languageItalian => 'Italiano';
+
+  @override
+  String get languageTurkish => 'Türkçe';
+
+  @override
+  String get languageIndonesian => 'Bahasa Indonesia';
+
+  @override
+  String get languageVietnamese => 'Tiếng Việt';
+}
+
+/// The translations for Chinese, using the Han script (`zh_Hant`).
+class AppLocalizationsZhHant extends AppLocalizationsZh {
+  AppLocalizationsZhHant() : super('zh_Hant');
+
+  @override
+  String get appTitle => 'Every ToDo';
+
+  @override
+  String get appTagline => '每一件小事，都算數。';
+
+  @override
+  String get actionCancel => '取消';
+
+  @override
+  String get actionDelete => '刪除';
+
+  @override
+  String get actionClose => '關閉';
+
+  @override
+  String get actionUndo => '復原';
+
+  @override
+  String get actionConfirm => '確認';
+
+  @override
+  String get navToday => '今日';
+
+  @override
+  String get navUpcoming => '即將到來';
+
+  @override
+  String get navAll => '全部';
+
+  @override
+  String get navCompleted => '已完成';
+
+  @override
+  String get navSettings => '設定';
+
+  @override
+  String get tasksTodayTitle => '今天的任務';
+
+  @override
+  String get tasksUpcomingTitle => '即將到來的任務';
+
+  @override
+  String get tasksAllTitle => '所有任務';
+
+  @override
+  String get tasksCompletedTitle => '已完成的任務';
+
+  @override
+  String get filteredResults => '篩選結果';
+
+  @override
+  String resultCount(int count) {
+    return '結果：$count';
+  }
+
+  @override
+  String get noScheduleToday => '今天沒有安排';
+
+  @override
+  String todayProgressSummary(int completed, int total, int streak) {
+    return '$completed/$total 已完成 · 連續 $streak 天';
+  }
+
+  @override
+  String upcomingScheduledCount(int count) {
+    return '已安排：$count';
+  }
+
+  @override
+  String openTaskCount(int count) {
+    return '未完成：$count';
+  }
+
+  @override
+  String completedRecordCount(int count) {
+    return '完成紀錄：$count';
+  }
+
+  @override
+  String get searchTasks => '搜尋任務';
+
+  @override
+  String get collapseSearch => '關閉搜尋';
+
+  @override
+  String get newTask => '新增任務';
+
+  @override
+  String get filterTasks => '篩選任務';
+
+  @override
+  String get collapseFilters => '關閉篩選';
+
+  @override
+  String get moreActions => '更多操作';
+
+  @override
+  String get batchSelect => '選擇多個';
+
+  @override
+  String get searchTasksOrNotes => '搜尋任務或筆記';
+
+  @override
+  String get clearSearch => '清除搜尋';
+
+  @override
+  String get filterAll => '全部';
+
+  @override
+  String get clearCategoryFilter => '清除類別篩選';
+
+  @override
+  String get taskAdded => '已加入清單。';
+
+  @override
+  String get taskUpdated => '任務已更新。';
+
+  @override
+  String get taskDeleted => '任務已刪除。';
+
+  @override
+  String get exitSelection => '退出選取';
+
+  @override
+  String selectedCount(int count) {
+    return '已選取 $count 項';
+  }
+
+  @override
+  String get selectAll => '全選';
+
+  @override
+  String get deleteSelectedTasks => '刪除所選任務';
+
+  @override
+  String deleteSelectedCount(int count) {
+    return '刪除 ($count)';
+  }
+
+  @override
+  String deleteTasksTitle(int count) {
+    return '刪除 $count 條任務？';
+  }
+
+  @override
+  String get deleteIrreversible => '此操作無法復原。';
+
+  @override
+  String deletedTasksMessage(int count) {
+    return '已刪除 $count 條任務。';
+  }
+
+  @override
+  String get allDoneToday => '今天的任務，全部完成了。';
+
+  @override
+  String get praiseCompleted => '完成了。按照你自己的步調繼續。';
+
+  @override
+  String get praiseSmallStep => '那一小步也算數。';
+
+  @override
+  String get praiseNiceWork => '做得很好。保持你的節奏。';
+
+  @override
+  String get praiseCrisp => '處理得很乾淨。';
+
+  @override
+  String get praiseProgress => '今天又前進了一點。';
+
+  @override
+  String get emptyFilteredTitle => '沒有匹配的任務';
+
+  @override
+  String get emptyTodayTitle => '今天很輕盈';
+
+  @override
+  String get emptyUpcomingTitle => '接下來還沒有安排';
+
+  @override
+  String get emptyAllTitle => '沒有未完成的任務';
+
+  @override
+  String get emptyCompletedTitle => '還沒有完成紀錄';
+
+  @override
+  String get emptyFilteredDescription => '試試不同的搜尋詞或類別。';
+
+  @override
+  String get emptyTodayDescription => '新增一件你今天想完成的小事。';
+
+  @override
+  String get emptyUpcomingDescription => '寫下你稍後想做的事情。';
+
+  @override
+  String get emptyAllDescription => '新增任務。';
+
+  @override
+  String get emptyCompletedDescription => '您完成的任務將顯示在這裡。';
+
+  @override
+  String get clearFilters => '清除篩選';
+
+  @override
+  String get addTask => '新增任務';
+
+  @override
+  String get categoryInbox => '收件匣';
+
+  @override
+  String get categoryPersonal => '個人';
+
+  @override
+  String get categoryWork => '工作';
+
+  @override
+  String get categoryHealth => '健康';
+
+  @override
+  String get categoryStudy => '學習';
+
+  @override
+  String get priorityLow => '低優先級';
+
+  @override
+  String get priorityNormal => '普通';
+
+  @override
+  String get priorityHigh => '高優先級';
+
+  @override
+  String get priorityBadge => '優先';
+
+  @override
+  String overdueDate(String date) {
+    return '逾期 · $date';
+  }
+
+  @override
+  String recurrenceWeekly(String weekday) {
+    return '每$weekday';
+  }
+
+  @override
+  String recurrenceMonthly(int day) {
+    return '每月的 $day 日';
+  }
+
+  @override
+  String get editTask => '編輯任務';
+
+  @override
+  String get selectTask => '選擇任務';
+
+  @override
+  String get deselectTask => '取消選擇任務';
+
+  @override
+  String get markIncomplete => '標記為未完成';
+
+  @override
+  String get completeTask => '完成任務';
+
+  @override
+  String get addTaskHeading => '記下一件小事';
+
+  @override
+  String get editTaskHeading => '編輯任務';
+
+  @override
+  String get addTaskSubtitle => '不用想得太遠，此刻的一步就很好';
+
+  @override
+  String get editTaskSubtitle => '調整細節，讓它更適合現在的你';
+
+  @override
+  String get taskTitleLabel => '要做什麼？';
+
+  @override
+  String get taskTitleHint => '例如：整理本週的閱讀筆記';
+
+  @override
+  String get taskTitleValidation => '先寫下一個任務吧';
+
+  @override
+  String get taskNoteLabel => '備註（可選）';
+
+  @override
+  String get taskNoteHint => '給未來的自己留一點上下文';
+
+  @override
+  String get taskCategoryField => '類別';
+
+  @override
+  String get taskPriorityField => '優先順序';
+
+  @override
+  String get deleteTaskTooltip => '刪除任務';
+
+  @override
+  String get saveChanges => '儲存變更';
+
+  @override
+  String get addToTodo => '加入清單';
+
+  @override
+  String get scheduleAndRepeat => '排程與重複';
+
+  @override
+  String get repeatNone => '不重複';
+
+  @override
+  String get repeatWeekly => '每週';
+
+  @override
+  String get repeatMonthly => '每月';
+
+  @override
+  String get noDueDate => '無日期';
+
+  @override
+  String get dueToday => '今天';
+
+  @override
+  String get dueTomorrow => '明天';
+
+  @override
+  String get selectDate => '選擇日期';
+
+  @override
+  String nextOccurrence(String date) {
+    return '下次：$date';
+  }
+
+  @override
+  String get weekdayField => '星期幾';
+
+  @override
+  String get dayOfMonthField => '每月日期';
+
+  @override
+  String dayOfMonthOption(int day) {
+    return '日 $day';
+  }
+
+  @override
+  String get monthlyFallback => '如果該日不存在，任務將移至本月的最後一天。';
+
+  @override
+  String get chooseTaskDate => '選擇任務日期';
+
+  @override
+  String get deleteTaskTitle => '刪除此任務？';
+
+  @override
+  String get deleteTaskContent => '此操作無法復原。您的其他進度不受影響。';
+
+  @override
+  String get keepTask => '保留';
+
+  @override
+  String get settingsTitle => '設定';
+
+  @override
+  String get settingsIntro => '把 Every ToDo 調成適合你的節奏。';
+
+  @override
+  String get appearance => '外觀';
+
+  @override
+  String get themeSystem => '系統';
+
+  @override
+  String get themeLight => '亮色';
+
+  @override
+  String get themeDark => '暗色';
+
+  @override
+  String get language => '語言';
+
+  @override
+  String get languageSystem => '系統';
+
+  @override
+  String get languageChinese => '简体中文';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get motionAndFeedback => '動態與回饋';
+
+  @override
+  String get quickMode => '快速模式';
+
+  @override
+  String get quickModeDescription => '只保留勾選、切換和短暫回饋，跳過長時間慶祝動效。';
+
+  @override
+  String get haptics => '觸覺';
+
+  @override
+  String get hapticsDescription => '在支援的裝置上，完成任務時給出輕柔觸感。';
+
+  @override
+  String get quickMotionStatus => '目前使用 MD3E 快速動效：回饋更俐落，仍保留完成任務時的即時滿足感。';
+
+  @override
+  String get fullMotionStatus => '目前使用完整 MD3E 動效：彈簧、彩紙與慶祝提示會一起出現。';
+
+  @override
+  String get platforms => '跨平台';
+
+  @override
+  String get sharedPlatformsTitle => 'Android · iOS · macOS · Linux · Windows';
+
+  @override
+  String get sharedPlatformsDescription => '共享同一套 Flutter 業務核心與響應式介面。';
+
+  @override
+  String get webPlatformDescription => '任務儲存在瀏覽器 localStorage，無需後端伺服器。';
+
+  @override
+  String get harmonyPlatformDescription => '通過 Flutter OHOS 工具鏈連接，核心未改變。';
+
+  @override
+  String get adapterBadge => '適配器';
+
+  @override
+  String get watchTitle => '可穿戴設備';
+
+  @override
+  String get watchDescription => '路線圖中：將重複使用領域模型與儲存庫介面，單獨設計小螢幕互動。';
+
+  @override
+  String get yesterday => '昨天';
+
+  @override
+  String daysFromNow(int count) {
+    return '$count 天後';
+  }
+
+  @override
+  String daysAgo(int count) {
+    return '$count 天前';
+  }
+
+  @override
+  String get storageSaveFailed => '儲存失敗。任務仍保留在目前工作階段中，請檢查儲存空間後重試。';
+
+  @override
+  String get actionRetry => '重試';
+
+  @override
+  String get storageLoadFailed => '無法讀取已儲存的任務。原始資料已保留，可用於還原。';
+
+  @override
+  String get languageChineseTraditional => '繁體中文';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get languageHindi => 'हिन्दी';
+
+  @override
+  String get languageArabic => 'العربية';
+
+  @override
+  String get languagePortuguese => 'Português';
+
+  @override
+  String get languageRussian => 'Русский';
+
+  @override
+  String get languageJapanese => '日本語';
+
+  @override
+  String get languageFrench => 'Français';
+
+  @override
+  String get languageGerman => 'Deutsch';
+
+  @override
+  String get languageKorean => '한국어';
+
+  @override
+  String get languageItalian => 'Italiano';
+
+  @override
+  String get languageTurkish => 'Türkçe';
+
+  @override
+  String get languageIndonesian => 'Bahasa Indonesia';
+
+  @override
+  String get languageVietnamese => 'Tiếng Việt';
 }

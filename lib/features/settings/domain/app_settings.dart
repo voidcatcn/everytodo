@@ -1,6 +1,24 @@
 enum AppThemePreference { system, light, dark }
 
-enum AppLanguagePreference { system, zh, en }
+enum AppLanguagePreference {
+  system,
+  zh,
+  zhHant,
+  en,
+  es,
+  fr,
+  de,
+  pt,
+  ru,
+  it,
+  tr,
+  ar,
+  hi,
+  ja,
+  ko,
+  id,
+  vi,
+}
 
 class AppSettings {
   const AppSettings({

@@ -17,54 +17,12 @@
   "tasksAllTitle": "全部任务",
   "tasksCompletedTitle": "已完成任务",
   "filteredResults": "筛选结果",
-  "resultCount": "{count, plural, other{{count} 个结果}}",
-  "@resultCount": {
-    "description": "Number of tasks matching the active filters",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "resultCount": "{count} 个结果",
   "noScheduleToday": "今天还没有排期",
   "todayProgressSummary": "{completed}/{total} 已完成 · 连续 {streak} 天",
-  "@todayProgressSummary": {
-    "placeholders": {
-      "completed": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      },
-      "streak": {
-        "type": "int"
-      }
-    }
-  },
-  "upcomingScheduledCount": "{count, plural, other{{count} 件已安排日期}}",
-  "@upcomingScheduledCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "openTaskCount": "{count, plural, other{{count} 件未完成}}",
-  "@openTaskCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "completedRecordCount": "{count, plural, other{{count} 件完成记录}}",
-  "@completedRecordCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "upcomingScheduledCount": "{count} 件已安排日期",
+  "openTaskCount": "{count} 件未完成",
+  "completedRecordCount": "{count} 件完成记录",
   "searchTasks": "搜索任务",
   "collapseSearch": "收起搜索",
   "newTask": "新建任务",
@@ -80,42 +38,13 @@
   "taskUpdated": "任务已更新。",
   "taskDeleted": "任务已删除。",
   "exitSelection": "退出选择",
-  "selectedCount": "{count, plural, other{已选择 {count} 项}}",
-  "@selectedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "selectedCount": "已选择 {count} 项",
   "selectAll": "全选",
   "deleteSelectedTasks": "删除所选任务",
-  "deleteSelectedCount": "{count, plural, other{删除 {count} 项}}",
-  "@deleteSelectedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "deleteTasksTitle": "{count, plural, other{删除 {count} 条任务？}}",
-  "@deleteTasksTitle": {
-    "description": "Confirmation title for deleting selected tasks",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "deleteSelectedCount": "删除 {count} 项",
+  "deleteTasksTitle": "删除 {count} 条任务？",
   "deleteIrreversible": "删除后无法恢复。",
-  "deletedTasksMessage": "{count, plural, other{已删除 {count} 条任务。}}",
-  "@deletedTasksMessage": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "deletedTasksMessage": "已删除 {count} 条任务。",
   "allDoneToday": "今天的任务，全部完成了。",
   "praiseCompleted": "完成了，继续按自己的节奏来。",
   "praiseSmallStep": "这一小步已经算数。",
@@ -144,29 +73,8 @@
   "priorityHigh": "高优先级",
   "priorityBadge": "优先",
   "overdueDate": "逾期 · {date}",
-  "@overdueDate": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "recurrenceWeekly": "每{weekday}",
-  "@recurrenceWeekly": {
-    "placeholders": {
-      "weekday": {
-        "type": "String"
-      }
-    }
-  },
   "recurrenceMonthly": "每月{day}日",
-  "@recurrenceMonthly": {
-    "placeholders": {
-      "day": {
-        "type": "int"
-      }
-    }
-  },
   "editTask": "编辑任务",
   "selectTask": "选择任务",
   "deselectTask": "取消选择任务",
@@ -195,23 +103,9 @@
   "dueTomorrow": "明天",
   "selectDate": "选择日期",
   "nextOccurrence": "下次：{date}",
-  "@nextOccurrence": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "weekdayField": "每周几",
   "dayOfMonthField": "每月几日",
   "dayOfMonthOption": "{day} 日",
-  "@dayOfMonthOption": {
-    "placeholders": {
-      "day": {
-        "type": "int"
-      }
-    }
-  },
   "monthlyFallback": "若当月没有该日期，将安排在当月最后一天。",
   "chooseTaskDate": "选择任务日期",
   "deleteTaskTitle": "删除这条任务？",
@@ -243,8 +137,127 @@
   "watchTitle": "手表端",
   "watchDescription": "路线图中：将复用领域模型与仓储接口，单独设计小屏交互。",
   "yesterday": "昨天",
-  "daysFromNow": "{count, plural, other{{count} 天后}}",
-  "daysAgo": "{count, plural, other{{count} 天前}}",
+  "daysFromNow": "{count} 天后",
+  "daysAgo": "{count} 天前",
+  "storageSaveFailed": "保存失败。任务仍保留在当前会话中，请检查存储空间后重试。",
+  "actionRetry": "重试",
+  "storageLoadFailed": "无法读取已保存的任务。原始数据已保留，可用于恢复。",
+  "languageChineseTraditional": "繁體中文",
+  "languageSpanish": "Español",
+  "languageHindi": "हिन्दी",
+  "languageArabic": "العربية",
+  "languagePortuguese": "Português",
+  "languageRussian": "Русский",
+  "languageJapanese": "日本語",
+  "languageFrench": "Français",
+  "languageGerman": "Deutsch",
+  "languageKorean": "한국어",
+  "@resultCount": {
+    "description": "Number of tasks matching the active filters",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@todayProgressSummary": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "streak": {
+        "type": "int"
+      }
+    }
+  },
+  "@upcomingScheduledCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@openTaskCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@completedRecordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@deleteSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@deleteTasksTitle": {
+    "description": "Confirmation title for deleting selected tasks",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@deletedTasksMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@overdueDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@recurrenceWeekly": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "@recurrenceMonthly": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "@nextOccurrence": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@dayOfMonthOption": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
   "@daysFromNow": {
     "placeholders": {
       "count": {
@@ -259,7 +272,8 @@
       }
     }
   },
-  "storageSaveFailed": "保存失败。任务仍保留在当前会话中，请检查存储空间后重试。",
-  "actionRetry": "重试",
-  "storageLoadFailed": "无法读取已保存的任务。原始数据已保留，可用于恢复。"
+  "languageItalian": "Italiano",
+  "languageTurkish": "Türkçe",
+  "languageIndonesian": "Bahasa Indonesia",
+  "languageVietnamese": "Tiếng Việt"
 }

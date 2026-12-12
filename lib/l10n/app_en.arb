@@ -17,54 +17,12 @@
   "tasksAllTitle": "All tasks",
   "tasksCompletedTitle": "Completed tasks",
   "filteredResults": "Filtered results",
-  "resultCount": "{count, plural, =1{1 result} other{{count} results}}",
-  "@resultCount": {
-    "description": "Number of tasks matching the active filters",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "resultCount": "Results: {count}",
   "noScheduleToday": "Nothing scheduled for today",
   "todayProgressSummary": "{completed}/{total} complete · {streak}-day streak",
-  "@todayProgressSummary": {
-    "placeholders": {
-      "completed": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      },
-      "streak": {
-        "type": "int"
-      }
-    }
-  },
-  "upcomingScheduledCount": "{count, plural, =1{1 task scheduled} other{{count} tasks scheduled}}",
-  "@upcomingScheduledCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "openTaskCount": "{count, plural, =1{1 open task} other{{count} open tasks}}",
-  "@openTaskCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "completedRecordCount": "{count, plural, =1{1 completed task} other{{count} completed tasks}}",
-  "@completedRecordCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "upcomingScheduledCount": "Scheduled: {count}",
+  "openTaskCount": "Open: {count}",
+  "completedRecordCount": "Completed: {count}",
   "searchTasks": "Search tasks",
   "collapseSearch": "Close search",
   "newTask": "New task",
@@ -80,42 +38,13 @@
   "taskUpdated": "Task updated.",
   "taskDeleted": "Task deleted.",
   "exitSelection": "Exit selection",
-  "selectedCount": "{count, plural, =1{1 selected} other{{count} selected}}",
-  "@selectedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "selectedCount": "Selected: {count}",
   "selectAll": "Select all",
   "deleteSelectedTasks": "Delete selected tasks",
-  "deleteSelectedCount": "{count, plural, =1{Delete 1} other{Delete {count}}}",
-  "@deleteSelectedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "deleteTasksTitle": "{count, plural, =1{Delete this task?} other{Delete {count} tasks?}}",
-  "@deleteTasksTitle": {
-    "description": "Confirmation title for deleting selected tasks",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "deleteSelectedCount": "Delete ({count})",
+  "deleteTasksTitle": "Delete tasks? ({count})",
   "deleteIrreversible": "This cannot be undone.",
-  "deletedTasksMessage": "{count, plural, =1{Deleted 1 task.} other{Deleted {count} tasks.}}",
-  "@deletedTasksMessage": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "deletedTasksMessage": "Deleted tasks: {count}.",
   "allDoneToday": "Everything for today is done.",
   "praiseCompleted": "Done. Keep going at your own pace.",
   "praiseSmallStep": "That small step counts.",
@@ -144,29 +73,8 @@
   "priorityHigh": "High priority",
   "priorityBadge": "Priority",
   "overdueDate": "Overdue · {date}",
-  "@overdueDate": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "recurrenceWeekly": "Every {weekday}",
-  "@recurrenceWeekly": {
-    "placeholders": {
-      "weekday": {
-        "type": "String"
-      }
-    }
-  },
   "recurrenceMonthly": "Monthly on day {day}",
-  "@recurrenceMonthly": {
-    "placeholders": {
-      "day": {
-        "type": "int"
-      }
-    }
-  },
   "editTask": "Edit task",
   "selectTask": "Select task",
   "deselectTask": "Deselect task",
@@ -195,23 +103,9 @@
   "dueTomorrow": "Tomorrow",
   "selectDate": "Select date",
   "nextOccurrence": "Next: {date}",
-  "@nextOccurrence": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "weekdayField": "Day of week",
   "dayOfMonthField": "Day of month",
   "dayOfMonthOption": "Day {day}",
-  "@dayOfMonthOption": {
-    "placeholders": {
-      "day": {
-        "type": "int"
-      }
-    }
-  },
   "monthlyFallback": "If that day does not exist, the task moves to the last day of the month.",
   "chooseTaskDate": "Choose task date",
   "deleteTaskTitle": "Delete this task?",
@@ -243,8 +137,127 @@
   "watchTitle": "Wearables",
   "watchDescription": "Roadmap: reuse the domain and repository interfaces with a dedicated small-screen UI.",
   "yesterday": "Yesterday",
-  "daysFromNow": "{count, plural, =1{In 1 day} other{In {count} days}}",
-  "daysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "daysFromNow": "In {count} days",
+  "daysAgo": "{count} days ago",
+  "storageSaveFailed": "Could not save changes. Your tasks are still in this session; check storage and retry.",
+  "actionRetry": "Retry",
+  "storageLoadFailed": "Saved tasks could not be read. The original data was preserved for recovery.",
+  "languageChineseTraditional": "繁體中文",
+  "languageSpanish": "Español",
+  "languageHindi": "हिन्दी",
+  "languageArabic": "العربية",
+  "languagePortuguese": "Português",
+  "languageRussian": "Русский",
+  "languageJapanese": "日本語",
+  "languageFrench": "Français",
+  "languageGerman": "Deutsch",
+  "languageKorean": "한국어",
+  "@resultCount": {
+    "description": "Number of tasks matching the active filters",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@todayProgressSummary": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "streak": {
+        "type": "int"
+      }
+    }
+  },
+  "@upcomingScheduledCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@openTaskCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@completedRecordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@deleteSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@deleteTasksTitle": {
+    "description": "Confirmation title for deleting selected tasks",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@deletedTasksMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@overdueDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@recurrenceWeekly": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "@recurrenceMonthly": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "@nextOccurrence": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@dayOfMonthOption": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
   "@daysFromNow": {
     "placeholders": {
       "count": {
@@ -259,7 +272,8 @@
       }
     }
   },
-  "storageSaveFailed": "Could not save changes. Your tasks are still in this session; check storage and retry.",
-  "actionRetry": "Retry",
-  "storageLoadFailed": "Saved tasks could not be read. The original data was preserved for recovery."
+  "languageItalian": "Italiano",
+  "languageTurkish": "Türkçe",
+  "languageIndonesian": "Bahasa Indonesia",
+  "languageVietnamese": "Tiếng Việt"
 }

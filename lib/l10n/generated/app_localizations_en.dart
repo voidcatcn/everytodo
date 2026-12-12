@@ -62,13 +62,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String resultCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count results',
-      one: '1 result',
-    );
-    return '$_temp0';
+    return 'Results: $count';
   }
 
   @override
@@ -81,35 +75,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String upcomingScheduledCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count tasks scheduled',
-      one: '1 task scheduled',
-    );
-    return '$_temp0';
+    return 'Scheduled: $count';
   }
 
   @override
   String openTaskCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count open tasks',
-      one: '1 open task',
-    );
-    return '$_temp0';
+    return 'Open: $count';
   }
 
   @override
   String completedRecordCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count completed tasks',
-      one: '1 completed task',
-    );
-    return '$_temp0';
+    return 'Completed: $count';
   }
 
   @override
@@ -159,13 +135,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String selectedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count selected',
-      one: '1 selected',
-    );
-    return '$_temp0';
+    return 'Selected: $count';
   }
 
   @override
@@ -176,24 +146,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deleteSelectedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Delete $count',
-      one: 'Delete 1',
-    );
-    return '$_temp0';
+    return 'Delete ($count)';
   }
 
   @override
   String deleteTasksTitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Delete $count tasks?',
-      one: 'Delete this task?',
-    );
-    return '$_temp0';
+    return 'Delete tasks? ($count)';
   }
 
   @override
@@ -201,13 +159,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deletedTasksMessage(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Deleted $count tasks.',
-      one: 'Deleted 1 task.',
-    );
-    return '$_temp0';
+    return 'Deleted tasks: $count.';
   }
 
   @override
@@ -514,24 +466,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String daysFromNow(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'In $count days',
-      one: 'In 1 day',
-    );
-    return '$_temp0';
+    return 'In $count days';
   }
 
   @override
   String daysAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count days ago',
-      one: '1 day ago',
-    );
-    return '$_temp0';
+    return '$count days ago';
   }
 
   @override
@@ -544,4 +484,46 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get storageLoadFailed =>
       'Saved tasks could not be read. The original data was preserved for recovery.';
+
+  @override
+  String get languageChineseTraditional => '繁體中文';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get languageHindi => 'हिन्दी';
+
+  @override
+  String get languageArabic => 'العربية';
+
+  @override
+  String get languagePortuguese => 'Português';
+
+  @override
+  String get languageRussian => 'Русский';
+
+  @override
+  String get languageJapanese => '日本語';
+
+  @override
+  String get languageFrench => 'Français';
+
+  @override
+  String get languageGerman => 'Deutsch';
+
+  @override
+  String get languageKorean => '한국어';
+
+  @override
+  String get languageItalian => 'Italiano';
+
+  @override
+  String get languageTurkish => 'Türkçe';
+
+  @override
+  String get languageIndonesian => 'Bahasa Indonesia';
+
+  @override
+  String get languageVietnamese => 'Tiếng Việt';
 }
