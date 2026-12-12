@@ -11,6 +11,8 @@ void main() {
         .readAsStringSync();
     final pubspec = File('pubspec.yaml').readAsStringSync();
     final ci = File('.github/workflows/ci.yml').readAsStringSync();
+    final overrides = File('tool/ohos/pubspec_overrides.yaml')
+        .readAsStringSync();
 
     expect(app, contains('"bundleName": "com.everytodo.everytodo"'));
     expect(app, contains('"versionName": "0.1.0"'));
@@ -24,6 +26,10 @@ void main() {
     expect(ci, contains('HarmonyOS HAP cross-compile'));
     expect(ci, contains('flutter build hap --release --no-codesign'));
     expect(ci, contains('--target-platform=ohos-arm64'));
+    expect(ci, contains('tool/ohos/pubspec_overrides.yaml'));
+    expect(overrides, contains('material_ui:'));
+    expect(overrides, contains('cupertino_ui:'));
+    expect(overrides, contains('44d1c332baaa9df02e20e8054675a4977d299140'));
   });
 
   test('HarmonyOS resource strings are valid UTF-8 JSON', () {

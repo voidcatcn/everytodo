@@ -1,0 +1,11 @@
+dependency_overrides:
+  material_ui:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_packages.git
+      ref: 44d1c332baaa9df02e20e8054675a4977d299140
+      path: packages/material_ui
+  cupertino_ui:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_packages.git
+      ref: 44d1c332baaa9df02e20e8054675a4977d299140
+      path: packages/cupertino_ui

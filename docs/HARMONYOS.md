@@ -38,10 +38,13 @@ flutter build hap --release --no-codesign --target-platform=ohos-arm64
 export PATH=/opt/flutter-ohos/bin:$PATH
 export FLUTTER_ROOT=/opt/flutter-ohos
 
+cp tool/ohos/pubspec_overrides.yaml pubspec_overrides.yaml
 flutter --version
 flutter pub get
 flutter build hap --release --no-codesign --target-platform=ohos-arm64
 ```
+
+`pubspec_overrides.yaml` 只在 OHOS 工具链下生效，将 `material_ui` 与 `cupertino_ui` 固定到包含 `TargetPlatform.ohos` 的 CPF Flutter 分支；标准 Flutter 构建不会使用该文件。
 
 产物位于：
 

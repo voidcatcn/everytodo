@@ -210,6 +210,8 @@ jobs:
           git config --global --add safe.directory "$HARMONY_FLUTTER_ROOT"
           echo "$HARMONY_FLUTTER_ROOT/bin" >> "$GITHUB_PATH"
           "$HARMONY_FLUTTER_ROOT/bin/flutter" --version
+      - name: Prepare HarmonyOS dependency overrides
+        run: cp tool/ohos/pubspec_overrides.yaml pubspec_overrides.yaml
       - name: Resolve dependencies
         run: flutter pub get
       - name: Cross-compile HarmonyOS HAP

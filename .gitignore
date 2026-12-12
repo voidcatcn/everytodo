@@ -150,3 +150,6 @@ node_modules/
 .cloudflare/
 .dev.vars*
 .env*
+
+# Flutter OHOS build override
+/pubspec_overrides.yaml
