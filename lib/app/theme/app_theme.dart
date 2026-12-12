@@ -98,7 +98,6 @@ abstract final class AppTheme {
         variant: StyleVariant.material3Expressive,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
-        variant: StyleVariant.material3Expressive,
         style: ElevatedButton.styleFrom(
           minimumSize: const Size(48, 48),
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
