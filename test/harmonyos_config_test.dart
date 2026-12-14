@@ -9,6 +9,12 @@ void main() {
     final module = File('ohos/entry/src/main/module.json5').readAsStringSync();
     final plugin = File('packages/shared_preferences_ohos/pubspec.yaml')
         .readAsStringSync();
+    final notificationPlugin = File(
+      'packages/everytodo_notifications_ohos/pubspec.yaml',
+    ).readAsStringSync();
+    final notificationModule = File(
+      'packages/everytodo_notifications_ohos/ohos/src/main/module.json5',
+    ).readAsStringSync();
     final pubspec = File('pubspec.yaml').readAsStringSync();
     final ci = File('.github/workflows/ci.yml').readAsStringSync();
     final overrides = File('tool/ohos/pubspec_overrides.yaml')
@@ -25,6 +31,13 @@ void main() {
     expect(plugin, contains('ohos:'));
     expect(pubspec, contains('shared_preferences_ohos:'));
     expect(pubspec, contains('path: packages/shared_preferences_ohos'));
+    expect(pubspec, contains('path: packages/everytodo_notifications_ohos'));
+    expect(notificationPlugin, contains('pluginClass:'));
+    expect(
+      notificationModule,
+      contains('ohos.permission.NOTIFICATION_CONTROLLER'),
+    );
+    expect(module, contains('ohos.permission.NOTIFICATION_CONTROLLER'));
     expect(ci, contains('HarmonyOS HAP cross-compile'));
     expect(ci, contains('flutter build hap --release --no-codesign'));
     expect(ci, contains('--target-platform=ohos-arm64'));

@@ -92,7 +92,7 @@ presentation -> application -> domain <- data
 | macOS | 已生成 | Flutter stable |
 | Linux | 已生成 | Flutter stable |
 | Windows | 已生成 | Flutter stable |
-| HarmonyOS | 已接入构建 | Stage 模型 `ohos/` 宿主；当前为应用内提醒，原生通知待适配 |
+| HarmonyOS | 已接入构建 | Stage 模型宿主、系统本地通知与定时提醒 Agent |
 | Web | 已支持 | 纯静态部署，Todo 本地保存在浏览器 localStorage，不依赖服务器 |
 | 手表系统 | 路线图 | 复用领域模型，单独设计小屏与低功耗交互 |
 
@@ -134,10 +134,10 @@ flutter build web --release --no-web-resources-cdn
 当前仓库已通过：
 
 - `flutter analyze`：0 个问题
-- `flutter test`：66 项测试全部通过
+- `flutter test`：67 项测试全部通过
 - `flutter build web --release --no-web-resources-cdn`：构建成功
 - `flutter build windows --release`：构建成功
-- OSV 扫描：75 个 Pub 包与 65 个 npm 包，0 个已知漏洞
+- OSV 扫描：74 个托管 Pub 包与 65 个 npm 包，0 个已知漏洞
 
 ## CI 构建
 
@@ -160,7 +160,7 @@ GitHub Actions 工作流见 [`.github/workflows/ci.yml`](.github/workflows/ci.ym
 ## 路线图
 
 - HarmonyOS 真机生命周期、签名与商店分发联调
-- HarmonyOS 原生系统通知与后台提醒
+- HarmonyOS 通知点击深链与真机后台提醒验收
 - 手表端小屏交互与专注计时
 - 可选的加密云同步
 - 导入 / 导出与提醒重复规则

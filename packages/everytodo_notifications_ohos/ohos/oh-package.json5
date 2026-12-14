@@ -1,0 +1,11 @@
+{
+  "name": "everytodo_notifications_ohos",
+  "version": "0.1.0",
+  "description": "Every ToDo HarmonyOS local notification bridge.",
+  "main": "index.ets",
+  "author": "Every ToDo",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@ohos/flutter_ohos": "file:libs/flutter.har"
+  }
+}

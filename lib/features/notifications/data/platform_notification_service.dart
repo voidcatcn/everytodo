@@ -17,17 +17,22 @@ class PlatformNotificationService implements TodoNotificationService {
   static const MethodChannel _androidChannel = MethodChannel(
     'every_todo/notifications',
   );
+  static const MethodChannel _ohosChannel = MethodChannel(
+    'every_todo/notifications_ohos',
+  );
 
   final FlutterLocalNotificationsPlugin _plugin;
   TodoNotificationTapHandler? _notificationTapHandler;
   UrgentLaunchHandler? _urgentLaunchHandler;
   bool _initialized = false;
   bool _notificationLaunchConsumed = false;
+  bool _ohosDetected = false;
 
   @override
   bool get supportsSystemNotifications {
     if (kIsWeb) return false;
-    return defaultTargetPlatform == TargetPlatform.android ||
+    return _ohosDetected ||
+        defaultTargetPlatform == TargetPlatform.android ||
         defaultTargetPlatform == TargetPlatform.iOS;
   }
 
@@ -52,10 +57,24 @@ class PlatformNotificationService implements TodoNotificationService {
   Future<void> initialize() async {
     if (_initialized) return;
 
+    if (!kIsWeb) {
+      try {
+        _ohosDetected =
+            await _ohosChannel.invokeMethod<bool>('isAvailable') ?? false;
+      } on MissingPluginException {
+        _ohosDetected = false;
+      } on PlatformException {
+        _ohosDetected = false;
+      }
+    }
     if (isAndroid) {
       _androidChannel.setMethodCallHandler(_handleAndroidCall);
     }
     if (!supportsSystemNotifications) {
+      _initialized = true;
+      return;
+    }
+    if (_ohosDetected) {
       _initialized = true;
       return;
     }
@@ -79,6 +98,10 @@ class PlatformNotificationService implements TodoNotificationService {
     if (!supportsSystemNotifications) return false;
     await initialize();
 
+    if (_ohosDetected) {
+      return await _ohosChannel.invokeMethod<bool>('requestPermissions') ??
+          false;
+    }
     if (isAndroid) {
       final android = _plugin
           .resolvePlatformSpecificImplementation<
@@ -145,6 +168,7 @@ class PlatformNotificationService implements TodoNotificationService {
   @override
   Future<String?> consumeNotificationLaunchTodoId() async {
     if (!supportsSystemNotifications) return null;
+    if (_ohosDetected) return null;
     if (_notificationLaunchConsumed) return null;
     _notificationLaunchConsumed = true;
     await initialize();
@@ -163,6 +187,10 @@ class PlatformNotificationService implements TodoNotificationService {
   Future<void> cancelAll() async {
     if (!supportsSystemNotifications) return;
     await initialize();
+    if (_ohosDetected) {
+      await _ohosChannel.invokeMethod<void>('cancelAll');
+      return;
+    }
     await _plugin.cancelAll();
   }
 
@@ -170,6 +198,16 @@ class PlatformNotificationService implements TodoNotificationService {
   Future<void> schedule(TodoReminder reminder) async {
     if (!supportsSystemNotifications) return;
     await initialize();
+    if (_ohosDetected) {
+      await _ohosChannel.invokeMethod<void>('zonedSchedule', <String, Object?>{
+        'id': reminder.notificationId,
+        'title': _notificationTitle(reminder),
+        'body': _notificationBody(reminder.todo),
+        'scheduledDate': reminder.reminderAt.millisecondsSinceEpoch,
+        'payload': reminder.todo.id,
+      });
+      return;
+    }
 
     final scheduled = tz.TZDateTime.from(reminder.reminderAt.toUtc(), tz.UTC);
     Future<void> scheduleWith(AndroidScheduleMode mode) {
@@ -195,6 +233,15 @@ class PlatformNotificationService implements TodoNotificationService {
   Future<void> showNow(TodoReminder reminder) async {
     if (!supportsSystemNotifications) return;
     await initialize();
+    if (_ohosDetected) {
+      await _ohosChannel.invokeMethod<void>('show', <String, Object?>{
+        'id': reminder.notificationId,
+        'title': _notificationTitle(reminder),
+        'body': _notificationBody(reminder.todo),
+        'payload': reminder.todo.id,
+      });
+      return;
+    }
     await _plugin.show(
       reminder.notificationId,
       _notificationTitle(reminder),
@@ -208,6 +255,13 @@ class PlatformNotificationService implements TodoNotificationService {
   Future<void> cancel(TodoItem todo) async {
     if (!supportsSystemNotifications) return;
     await initialize();
+    if (_ohosDetected) {
+      await _ohosChannel.invokeMethod<void>(
+        'cancel',
+        todoNotificationIdFor(todo.id),
+      );
+      return;
+    }
     await _plugin.cancel(todoNotificationIdFor(todo.id));
   }
 

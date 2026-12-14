@@ -26,6 +26,7 @@ Every ToDo 的核心目标不是把全部逻辑塞进页面，而是把“任务
 - `SharedPreferencesTodoRepository`
 - `SharedPreferencesSettingsRepository`
 - `PlatformNotificationService`：Android / iOS 原生本地通知与 Android MethodChannel
+- `everytodo_notifications_ohos`：HarmonyOS `notificationManager` / `reminderAgentManager` 本地桥接
 - `shared_preferences_ohos` 固定提交副本，为 HarmonyOS 提供本地键值存储
 
 数据层负责序列化与持久化。更换为 SQLite、云同步或 HarmonyOS 原生存储时，只需实现同一仓储接口。
@@ -55,6 +56,7 @@ Every ToDo 的核心目标不是把全部逻辑塞进页面，而是把“任务
 
 - 任务只有日期精度，因此提醒时间固定为任务日期当天本地 `09:00` 再减去提前分钟数
 - Android / iOS 使用 `flutter_local_notifications` 安排系统本地通知，并回传点击 payload
+- HarmonyOS 通过本地原生插件安排系统本地通知与一次性 reminder Agent
 - 桌面端检测到提醒后只通过 `HomeShell` 显示应用内通知，不注册系统通知
 - 同一任务、同一计划日期在进程内只展示一次；完成或删除任务会使待展示提醒失效
 - Android 紧急通知使用全屏 Intent；无障碍服务识别本应用标记后启动 Activity，并通过 MethodChannel 交回 Flutter
@@ -163,6 +165,6 @@ application <---- notifications
 ## 扩展点
 
 - 云同步：新增 `RemoteTodoRepository` 或组合仓储
-- HarmonyOS：`ohos/` Stage 模型宿主与 Flutter OHOS 插件接线已接入；签名与真机验收仍是发布前工作
+- HarmonyOS：`ohos/` Stage 模型宿主、通知桥接与 Flutter OHOS 插件接线已接入；签名、通知点击深链与真机验收仍是发布前工作
 - 手表端：复用 Domain + Application，替换 Presentation
 - 新平台提醒：实现 `TodoNotificationService`，无需修改提醒调度与 UI

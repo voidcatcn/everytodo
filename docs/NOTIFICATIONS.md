@@ -9,10 +9,10 @@ Every ToDo 的提醒完全在本机完成，不依赖账号、服务器或远程
 | Android | 系统本地通知 | 系统全屏 Intent + 可选无障碍自动打开应用 |
 | iOS | 系统本地通知 | 时间敏感通知；打开应用后使用全屏接管 |
 | Windows / macOS / Linux | 应用内左上角滑入提醒 | 应用内全屏接管弹窗 |
-| HarmonyOS | 当前为应用内提醒 | 应用内全屏接管弹窗 |
+| HarmonyOS | 系统本地通知 + 定时提醒 Agent | 系统通知；应用打开时使用全屏接管 |
 | Web | 当前为应用内提醒 | 应用内全屏接管弹窗 |
 
-桌面系统不注册系统通知；应用需要保持运行才能收到提醒。HarmonyOS 原生后台通知仍是后续适配项。
+桌面系统不注册系统通知；应用需要保持运行才能收到提醒。HarmonyOS 使用本仓库的本地通知插件，不依赖远程推送；通知点击深链仍在路线图。
 
 ## 计划时间
 
@@ -57,5 +57,6 @@ Android 紧急通知会：
 
 - 通知标题和备注可能显示在锁屏；敏感内容不应写入任务标题或备注。
 - 所有提醒数据与任务数据均保存在本机应用存储中。
+- HarmonyOS 通过 `everytodo_notifications_ohos` 注册 `notificationManager` 与 `reminderAgentManager`，不发送网络请求。
 - Android 无障碍服务不申请窗口内容读取能力，配置中 `canRetrieveWindowContent=false`。
 - `POST_NOTIFICATIONS`、`SCHEDULE_EXACT_ALARM`、`USE_FULL_SCREEN_INTENT` 与 `BIND_ACCESSIBILITY_SERVICE` 的用途见 [SECURITY.md](../SECURITY.md)。

@@ -1,0 +1,19 @@
+name: everytodo_notifications_ohos
+description: HarmonyOS local notification bridge for Every ToDo.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.4.0
+  flutter: ">=3.19.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      ohos:
+        package: com.everytodo.notifications_ohos
+        pluginClass: EveryTodoNotificationsOhosPlugin
