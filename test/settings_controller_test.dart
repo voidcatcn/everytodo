@@ -36,4 +36,27 @@ void main() {
     expect(restored.languagePreference, AppLanguagePreference.en);
     expect(legacy.languagePreference, AppLanguagePreference.system);
   });
+
+  test('notification settings survive JSON and legacy data is safe', () {
+    const settings = AppSettings(
+      notificationsEnabled: false,
+      notificationLeadMinutes: 999,
+    );
+
+    final restored = AppSettings.fromJson(settings.toJson());
+    final legacy = AppSettings.fromJson(<String, dynamic>{});
+
+    expect(restored.notificationsEnabled, isFalse);
+    expect(restored.notificationLeadMinutes, 999);
+    expect(legacy.notificationsEnabled, isTrue);
+    expect(legacy.notificationLeadMinutes, 10);
+  });
+
+  test('notification lead time accepts values beyond the slider range', () {
+    final controller = SettingsController(FakeSettingsRepository());
+
+    controller.setNotificationLeadMinutes(999);
+
+    expect(controller.settings.notificationLeadMinutes, 999);
+  });
 }

@@ -14,6 +14,8 @@ Every ToDo 的核心目标不是把全部逻辑塞进页面，而是把“任务
 - `TodoDraft`：新增/编辑输入模型
 - `TodoRecurrence`：每周/每月重复规则与下一次日期计算
 - `TodoRepository`：持久化抽象
+- `TodoReminder`：任务日期、提前分钟数与本地提醒时间的纯领域计算
+- `TodoNotificationService`：系统通知、通知点击与 Android 紧急启动的平台边界
 
 这一层是纯 Dart，不依赖 Flutter、插件或平台 API。
 
@@ -23,6 +25,7 @@ Every ToDo 的核心目标不是把全部逻辑塞进页面，而是把“任务
 
 - `SharedPreferencesTodoRepository`
 - `SharedPreferencesSettingsRepository`
+- `PlatformNotificationService`：Android / iOS 原生本地通知与 Android MethodChannel
 - `shared_preferences_ohos` 固定提交副本，为 HarmonyOS 提供本地键值存储
 
 数据层负责序列化与持久化。更换为 SQLite、云同步或 HarmonyOS 原生存储时，只需实现同一仓储接口。
@@ -40,8 +43,22 @@ Every ToDo 的核心目标不是把全部逻辑塞进页面，而是把“任务
 - 完成周期任务时保留完成记录，并自动生成下一次实例；撤销或重新打开会回滚未完成的下一实例
 - 批量删除通过一次状态提交完成，操作入口固定在底部浮动操作框
 - 完成与选择状态使用 MD3 `Checkbox` 内建勾选动画
+- `TodoNotificationController` 订阅任务与设置变化，重新同步提醒，并按任务 ID 与计划日期去重
+- 桌面端提醒留在应用内；移动端系统通知点击会通过本地 payload 回到对应任务
+- Android 无障碍启动信号只携带“打开紧急接管”意图，实际任务从本地任务列表匹配
 
 `SettingsController` 同样只依赖 `SettingsRepository`。
+
+### Notifications
+
+`lib/features/notifications`
+
+- 任务只有日期精度，因此提醒时间固定为任务日期当天本地 `09:00` 再减去提前分钟数
+- Android / iOS 使用 `flutter_local_notifications` 安排系统本地通知，并回传点击 payload
+- 桌面端检测到提醒后只通过 `HomeShell` 显示应用内通知，不注册系统通知
+- 同一任务、同一计划日期在进程内只展示一次；完成或删除任务会使待展示提醒失效
+- Android 紧急通知使用全屏 Intent；无障碍服务识别本应用标记后启动 Activity，并通过 MethodChannel 交回 Flutter
+- 所有平台行为由 `TodoNotificationService` 隔离，Controller 不依赖插件类型
 
 ### Presentation
 
@@ -52,6 +69,7 @@ Every ToDo 的核心目标不是把全部逻辑塞进页面，而是把“任务
 - `TodoPage` 负责当前视图、筛选与搜索
 - `TaskCard`、`TaskEditorSheet` 只处理交互与呈现
 - `CelebrationOverlay` 独立管理正反馈覆盖层
+- 桌面非紧急提醒从左侧滑入；紧急提醒使用不可误关闭的全屏接管弹窗
 
 ### Localization
 
@@ -73,10 +91,10 @@ presentation
     +----> l10n
     |
     v
-application
-    |
-    v
-   domain
+application <---- notifications
+    |                  |
+    v                  v
+  domain <-------------+
     ^
     |
    data
@@ -129,6 +147,7 @@ application
 - `Material` 的形状、抬升与 InkSparkle 反馈
 - Expressive `IconButton` 与 `ElevatedButton`
 - `AnimatedSize` / `AnimatedPadding` 使用官方 MD3E 时长与曲线令牌
+- 应用内提醒使用 `AnimatedSlide` + `AppMotion`，紧急接管使用 MD3 `Dialog.fullscreen`
 
 新增组件必须优先复用官方组件动效；确需组合动画时，也只能消费 `AppMotion` 中的 Material 令牌。
 ## 可测试性
@@ -136,6 +155,8 @@ application
 - Controller 接受 `now` 与 `idGenerator` 注入
 - 仓储通过接口替换为测试 Fake
 - Widget 测试覆盖移动端、桌面端导航、一级设置页、16 语言渲染、RTL、语言实时切换、批量删除与周期计划入口
+- 提醒测试覆盖系统通知排程、通知点击、Android 紧急启动、桌面应用内提醒、去重与关闭提醒
+- 分钟滑块测试覆盖 10 分钟磁吸区和超范围数字输入不回写 clamp
 - Controller 测试覆盖周期任务生成、撤销和批量删除
 - Domain 测试覆盖 JSON 往返、筛选、进度与持久化
 
@@ -144,4 +165,4 @@ application
 - 云同步：新增 `RemoteTodoRepository` 或组合仓储
 - HarmonyOS：`ohos/` Stage 模型宿主与 Flutter OHOS 插件接线已接入；签名与真机验收仍是发布前工作
 - 手表端：复用 Domain + Application，替换 Presentation
-- 提醒：新增 `ReminderScheduler` 接口，平台分别实现
+- 新平台提醒：实现 `TodoNotificationService`，无需修改提醒调度与 UI

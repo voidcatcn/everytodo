@@ -526,4 +526,65 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get languageVietnamese => 'Tiếng Việt';
+
+  @override
+  String get reminders => 'Promemoria';
+
+  @override
+  String get notificationsEnabled => 'Attiva promemoria';
+
+  @override
+  String get notificationsDescription =>
+      'Notifiche di sistema su mobile e avvisi nell’app sul computer.';
+
+  @override
+  String get notificationLeadTime => 'Avvisa in anticipo';
+
+  @override
+  String get notificationLeadDescription =>
+      'Stabilisce quanto prima deve apparire il promemoria rispetto all’orario previsto.';
+
+  @override
+  String get notificationPermissionFailed =>
+      'Il permesso per le notifiche non è stato concesso. I promemoria potrebbero non arrivare.';
+
+  @override
+  String get estimatedDuration => 'Tempo stimato';
+
+  @override
+  String get minutesUnit => 'min';
+
+  @override
+  String reminderMinutes(int minutes) {
+    return 'Tempo stimato: $minutes min';
+  }
+
+  @override
+  String get urgentTask => 'Attività urgente';
+
+  @override
+  String get urgentTaskDescription =>
+      'Le attività urgenti possono usare il controllo tramite accessibilità Android e un avviso a schermo intero sul computer.';
+
+  @override
+  String get enableAccessibility => 'Attiva il controllo tramite accessibilità';
+
+  @override
+  String get accessibilityEnabled => 'Controllo tramite accessibilità attivo';
+
+  @override
+  String get urgentAccessibilityDescription =>
+      'Consente a Every ToDo di aprire automaticamente i promemoria urgenti. Solo per le attività urgenti.';
+
+  @override
+  String get urgentTakeoverTitle => 'Attività urgente';
+
+  @override
+  String get reminderOpen => 'Vedi attività';
+
+  @override
+  String get reminderLater => 'Più tardi';
+
+  @override
+  String get startNow => 'Inizia ora';
 }

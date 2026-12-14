@@ -1,4 +1,5 @@
 import 'package:every_todo/app/every_todo_app.dart';
+import 'package:every_todo/features/notifications/application/todo_notification_controller.dart';
 import 'package:every_todo/features/settings/application/settings_controller.dart';
 import 'package:every_todo/features/settings/domain/app_settings.dart';
 import 'package:every_todo/features/todos/application/todo_controller.dart';
@@ -25,12 +26,16 @@ void main() {
     );
     await todos.initialize();
     await settings.initialize();
+    final notifications = buildTestNotificationController(todos, settings);
 
     await tester.pumpWidget(
       MultiProvider(
         providers: [
           ChangeNotifierProvider<TodoController>.value(value: todos),
           ChangeNotifierProvider<SettingsController>.value(value: settings),
+          ChangeNotifierProvider<TodoNotificationController>.value(
+            value: notifications,
+          ),
         ],
         child: const EveryTodoApp(),
       ),

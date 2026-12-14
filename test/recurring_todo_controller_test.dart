@@ -18,6 +18,8 @@ void main() {
           createdAt: DateTime(2026, 12, 1),
           dueDate: DateTime(2026, 12, 9),
           recurrence: TodoRecurrence.weekly(DateTime.wednesday),
+          estimatedMinutes: 45,
+          isUrgent: true,
         ),
       ]);
       final controller = TodoController(
@@ -38,6 +40,11 @@ void main() {
             .dueDate,
         DateTime(2026, 12, 16),
       );
+      final next = controller.todos.singleWhere(
+        (todo) => todo.id == 'next-weekly',
+      );
+      expect(next.estimatedMinutes, 45);
+      expect(next.isUrgent, isTrue);
 
       controller.undoCompletion(
         'weekly',

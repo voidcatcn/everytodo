@@ -529,4 +529,65 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get languageVietnamese => 'Tiếng Việt';
+
+  @override
+  String get reminders => 'Erinnerungen';
+
+  @override
+  String get notificationsEnabled => 'Erinnerungen aktivieren';
+
+  @override
+  String get notificationsDescription =>
+      'Unterwegs Systembenachrichtigungen, am Desktop Hinweise innerhalb der App.';
+
+  @override
+  String get notificationLeadTime => 'Vorher erinnern';
+
+  @override
+  String get notificationLeadDescription =>
+      'Legt fest, wie früh eine Erinnerung vor der geplanten Zeit erscheint.';
+
+  @override
+  String get notificationPermissionFailed =>
+      'Die Benachrichtigungsberechtigung wurde nicht erteilt. Erinnerungen kommen möglicherweise nicht an.';
+
+  @override
+  String get estimatedDuration => 'Geschätzte Dauer';
+
+  @override
+  String get minutesUnit => 'Min.';
+
+  @override
+  String reminderMinutes(int minutes) {
+    return 'Geschätzt: $minutes Min.';
+  }
+
+  @override
+  String get urgentTask => 'Dringende Aufgabe';
+
+  @override
+  String get urgentTaskDescription =>
+      'Dringende Aufgaben können die Android-Bedienungshilfe und einen bildschirmfüllenden Desktop-Hinweis verwenden.';
+
+  @override
+  String get enableAccessibility => 'Bedienungshilfe aktivieren';
+
+  @override
+  String get accessibilityEnabled => 'Bedienungshilfe aktiviert';
+
+  @override
+  String get urgentAccessibilityDescription =>
+      'Erlaubt Every ToDo, dringende Erinnerungen automatisch zu öffnen. Wird nur für dringende Aufgaben genutzt.';
+
+  @override
+  String get urgentTakeoverTitle => 'Dringende Aufgabe';
+
+  @override
+  String get reminderOpen => 'Aufgabe ansehen';
+
+  @override
+  String get reminderLater => 'Später';
+
+  @override
+  String get startNow => 'Jetzt starten';
 }

@@ -528,4 +528,65 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get languageVietnamese => 'Tiếng Việt';
+
+  @override
+  String get reminders => 'Напоминания';
+
+  @override
+  String get notificationsEnabled => 'Включить напоминания';
+
+  @override
+  String get notificationsDescription =>
+      'На мобильных — системные уведомления, на компьютере — напоминания внутри приложения.';
+
+  @override
+  String get notificationLeadTime => 'Напомнить заранее';
+
+  @override
+  String get notificationLeadDescription =>
+      'Определяет, насколько раньше запланированного времени появится напоминание.';
+
+  @override
+  String get notificationPermissionFailed =>
+      'Разрешение на уведомления не предоставлено. Напоминания могут не прийти.';
+
+  @override
+  String get estimatedDuration => 'Ожидаемое время';
+
+  @override
+  String get minutesUnit => 'мин';
+
+  @override
+  String reminderMinutes(int minutes) {
+    return 'Ожидается: $minutes мин';
+  }
+
+  @override
+  String get urgentTask => 'Срочная задача';
+
+  @override
+  String get urgentTaskDescription =>
+      'Для срочных задач можно включить перехват через специальные возможности Android и полноэкранное напоминание на компьютере.';
+
+  @override
+  String get enableAccessibility => 'Включить перехват через спец. возможности';
+
+  @override
+  String get accessibilityEnabled => 'Перехват через спец. возможности включён';
+
+  @override
+  String get urgentAccessibilityDescription =>
+      'Разрешает Every ToDo автоматически открывать срочные напоминания. Используется только для срочных задач.';
+
+  @override
+  String get urgentTakeoverTitle => 'Срочная задача';
+
+  @override
+  String get reminderOpen => 'Открыть задачу';
+
+  @override
+  String get reminderLater => 'Позже';
+
+  @override
+  String get startNow => 'Начать сейчас';
 }

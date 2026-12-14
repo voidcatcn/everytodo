@@ -160,6 +160,8 @@ class TodoController extends ChangeNotifier {
       priority: draft.priority,
       dueDate: draft.dueDate?.dateOnly,
       recurrence: draft.recurrence,
+      estimatedMinutes: draft.estimatedMinutes,
+      isUrgent: draft.isUrgent,
       createdAt: now,
     );
     _todos = <TodoItem>[todo, ..._todos];
@@ -178,6 +180,8 @@ class TodoController extends ChangeNotifier {
         dueDate: draft.dueDate?.dateOnly,
         recurrence: draft.recurrence,
         recurrenceSourceId: null,
+        estimatedMinutes: draft.estimatedMinutes,
+        isUrgent: draft.isUrgent,
       ),
     );
   }
@@ -219,6 +223,8 @@ class TodoController extends ChangeNotifier {
         dueDate: recurrence.nextOccurrence(recurrenceBase),
         recurrence: recurrence,
         recurrenceSourceId: current.id,
+        estimatedMinutes: current.estimatedMinutes,
+        isUrgent: current.isUrgent,
         createdAt: now,
       );
     }

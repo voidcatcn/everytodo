@@ -1,4 +1,5 @@
 import 'package:every_todo/app/every_todo_app.dart';
+import 'package:every_todo/features/notifications/application/todo_notification_controller.dart';
 import 'package:every_todo/features/settings/application/settings_controller.dart';
 import 'package:every_todo/features/settings/domain/app_settings.dart';
 import 'package:every_todo/features/todos/application/todo_controller.dart';
@@ -26,12 +27,16 @@ void main() {
     );
     await todos.initialize();
     await settings.initialize();
+    final notifications = buildTestNotificationController(todos, settings);
 
     await tester.pumpWidget(
       MultiProvider(
         providers: [
           ChangeNotifierProvider<TodoController>.value(value: todos),
           ChangeNotifierProvider<SettingsController>.value(value: settings),
+          ChangeNotifierProvider<TodoNotificationController>.value(
+            value: notifications,
+          ),
         ],
         child: const EveryTodoApp(),
       ),
@@ -44,6 +49,14 @@ void main() {
       find.widgetWithText(TextFormField, '要做什么？'),
       '不能静默丢失',
     );
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
+    await tester.dragUntilVisible(
+      find.widgetWithText(FilledButton, '加入清单'),
+      find.byType(SingleChildScrollView).last,
+      const Offset(0, -260),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, '加入清单'));
     await tester.pumpAndSettle();
 
@@ -77,12 +90,16 @@ void main() {
     );
     await todos.initialize();
     await settings.initialize();
+    final notifications = buildTestNotificationController(todos, settings);
 
     await tester.pumpWidget(
       MultiProvider(
         providers: [
           ChangeNotifierProvider<TodoController>.value(value: todos),
           ChangeNotifierProvider<SettingsController>.value(value: settings),
+          ChangeNotifierProvider<TodoNotificationController>.value(
+            value: notifications,
+          ),
         ],
         child: const EveryTodoApp(),
       ),

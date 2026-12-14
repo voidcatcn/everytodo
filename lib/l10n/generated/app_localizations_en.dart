@@ -526,4 +526,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageVietnamese => 'Tiếng Việt';
+
+  @override
+  String get reminders => 'Reminders';
+
+  @override
+  String get notificationsEnabled => 'Enable reminders';
+
+  @override
+  String get notificationsDescription =>
+      'Use system notifications on mobile and in-app alerts on desktop.';
+
+  @override
+  String get notificationLeadTime => 'Notify ahead';
+
+  @override
+  String get notificationLeadDescription =>
+      'Controls how early a reminder appears before the planned task time.';
+
+  @override
+  String get notificationPermissionFailed =>
+      'Notification permission was not granted. Reminders may not be delivered.';
+
+  @override
+  String get estimatedDuration => 'Estimated time';
+
+  @override
+  String get minutesUnit => 'min';
+
+  @override
+  String reminderMinutes(int minutes) {
+    return 'Estimated $minutes min';
+  }
+
+  @override
+  String get urgentTask => 'Urgent task';
+
+  @override
+  String get urgentTaskDescription =>
+      'Urgent tasks can use Android accessibility takeover and full-screen desktop alerts.';
+
+  @override
+  String get enableAccessibility => 'Enable accessibility takeover';
+
+  @override
+  String get accessibilityEnabled => 'Accessibility takeover enabled';
+
+  @override
+  String get urgentAccessibilityDescription =>
+      'Allows Every ToDo to open urgent reminders automatically. Only urgent tasks use this.';
+
+  @override
+  String get urgentTakeoverTitle => 'Urgent task';
+
+  @override
+  String get reminderOpen => 'View task';
+
+  @override
+  String get reminderLater => 'Later';
+
+  @override
+  String get startNow => 'Start now';
 }

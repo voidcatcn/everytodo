@@ -524,4 +524,65 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get languageVietnamese => 'Tiếng Việt';
+
+  @override
+  String get reminders => 'التذكيرات';
+
+  @override
+  String get notificationsEnabled => 'تفعيل التذكيرات';
+
+  @override
+  String get notificationsDescription =>
+      'إشعارات النظام على الهاتف، وتنبيهات داخل التطبيق على سطح المكتب.';
+
+  @override
+  String get notificationLeadTime => 'التنبيه مسبقًا';
+
+  @override
+  String get notificationLeadDescription =>
+      'يحدد كم من الوقت قبل الموعد المخطط يظهر التذكير.';
+
+  @override
+  String get notificationPermissionFailed =>
+      'لم يتم منح إذن الإشعارات. قد لا تصل التذكيرات.';
+
+  @override
+  String get estimatedDuration => 'الوقت المتوقع';
+
+  @override
+  String get minutesUnit => 'دقيقة';
+
+  @override
+  String reminderMinutes(int minutes) {
+    return 'الوقت المتوقع: $minutes دقيقة';
+  }
+
+  @override
+  String get urgentTask => 'مهمة عاجلة';
+
+  @override
+  String get urgentTaskDescription =>
+      'يمكن للمهام العاجلة استخدام التحكم عبر إمكانية الوصول في Android وتنبيه بملء الشاشة على سطح المكتب.';
+
+  @override
+  String get enableAccessibility => 'تفعيل التحكم عبر إمكانية الوصول';
+
+  @override
+  String get accessibilityEnabled => 'التحكم عبر إمكانية الوصول مفعّل';
+
+  @override
+  String get urgentAccessibilityDescription =>
+      'يسمح لـ Every ToDo بفتح التذكيرات العاجلة تلقائيًا. يُستخدم للمهام العاجلة فقط.';
+
+  @override
+  String get urgentTakeoverTitle => 'مهمة عاجلة';
+
+  @override
+  String get reminderOpen => 'عرض المهمة';
+
+  @override
+  String get reminderLater => 'لاحقًا';
+
+  @override
+  String get startNow => 'ابدأ الآن';
 }

@@ -527,4 +527,67 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get languageVietnamese => 'Tiếng Việt';
+
+  @override
+  String get reminders => 'Lembretes';
+
+  @override
+  String get notificationsEnabled => 'Ativar lembretes';
+
+  @override
+  String get notificationsDescription =>
+      'No celular, notificações do sistema; no computador, avisos dentro do app.';
+
+  @override
+  String get notificationLeadTime => 'Avisar com antecedência';
+
+  @override
+  String get notificationLeadDescription =>
+      'Define com quanta antecedência o lembrete aparece antes do horário planejado.';
+
+  @override
+  String get notificationPermissionFailed =>
+      'A permissão de notificações não foi concedida. Talvez os lembretes não sejam entregues.';
+
+  @override
+  String get estimatedDuration => 'Tempo estimado';
+
+  @override
+  String get minutesUnit => 'min';
+
+  @override
+  String reminderMinutes(int minutes) {
+    return 'Tempo estimado: $minutes min';
+  }
+
+  @override
+  String get urgentTask => 'Tarefa urgente';
+
+  @override
+  String get urgentTaskDescription =>
+      'Tarefas urgentes podem usar a tomada de controle por acessibilidade do Android e alertas em tela cheia no computador.';
+
+  @override
+  String get enableAccessibility =>
+      'Ativar tomada de controle por acessibilidade';
+
+  @override
+  String get accessibilityEnabled =>
+      'Tomada de controle por acessibilidade ativada';
+
+  @override
+  String get urgentAccessibilityDescription =>
+      'Permite que o Every ToDo abra lembretes urgentes automaticamente. Usado apenas em tarefas urgentes.';
+
+  @override
+  String get urgentTakeoverTitle => 'Tarefa urgente';
+
+  @override
+  String get reminderOpen => 'Ver tarefa';
+
+  @override
+  String get reminderLater => 'Mais tarde';
+
+  @override
+  String get startNow => 'Começar agora';
 }

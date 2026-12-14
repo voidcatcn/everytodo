@@ -1,4 +1,5 @@
 import 'package:every_todo/app/every_todo_app.dart';
+import 'package:every_todo/features/notifications/application/todo_notification_controller.dart';
 import 'package:every_todo/features/settings/application/settings_controller.dart';
 import 'package:every_todo/features/settings/domain/app_settings.dart';
 import 'package:every_todo/features/todos/application/todo_controller.dart';
@@ -120,6 +121,10 @@ Future<Widget> _testApp({
   final todoController = TodoController(FakeTodoRepository());
   final settingsController =
       settings ?? SettingsController(FakeSettingsRepository(initialSettings));
+  final notificationController = buildTestNotificationController(
+    todoController,
+    settingsController,
+  );
   await todoController.initialize();
   await settingsController.initialize();
 
@@ -128,6 +133,9 @@ Future<Widget> _testApp({
       ChangeNotifierProvider<TodoController>.value(value: todoController),
       ChangeNotifierProvider<SettingsController>.value(
         value: settingsController,
+      ),
+      ChangeNotifierProvider<TodoNotificationController>.value(
+        value: notificationController,
       ),
     ],
     child: const EveryTodoApp(),

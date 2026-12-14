@@ -4,6 +4,7 @@ import '../../../app/theme/app_motion.dart';
 import '../../../core/utils/date_time_x.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/localization/date_labels.dart';
+import '../../../shared/widgets/minute_slider_field.dart';
 import '../domain/todo_draft.dart';
 import '../domain/todo_item.dart';
 import '../domain/todo_recurrence.dart';
@@ -59,6 +60,8 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
   late _RepeatChoice _repeatChoice;
   late int _weekday;
   late int _monthDay;
+  late int _estimatedMinutes;
+  late bool _isUrgent;
 
   bool get _isEditing => widget.task != null;
 
@@ -75,6 +78,8 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
     final seedDate = _dueDate ?? DateTime.now();
     _weekday = recurrence?.weekday ?? seedDate.weekday;
     _monthDay = recurrence?.monthDay ?? seedDate.day;
+    _estimatedMinutes = task?.estimatedMinutes ?? 30;
+    _isUrgent = task?.isUrgent ?? false;
     _repeatChoice = switch (recurrence?.type) {
       TodoRecurrenceType.weekly => _RepeatChoice.weekly,
       TodoRecurrenceType.monthly => _RepeatChoice.monthly,
@@ -234,6 +239,36 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                             );
                           })
                           .toList(growable: false),
+                    ),
+                    const SizedBox(height: 22),
+                    MinuteSliderField(
+                      label: l10n.estimatedDuration,
+                      value: _estimatedMinutes,
+                      min: 1,
+                      max: 480,
+                      snapStep: 10,
+                      snapThreshold: 3,
+                      unitLabel: l10n.minutesUnit,
+                      textFieldKey: const ValueKey<String>(
+                        'estimated-minutes-input',
+                      ),
+                      sliderKey: const ValueKey<String>(
+                        'estimated-minutes-slider',
+                      ),
+                      onChanged: (value) {
+                        setState(() => _estimatedMinutes = value);
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    SwitchListTile.adaptive(
+                      value: _isUrgent,
+                      onChanged: (value) {
+                        setState(() => _isUrgent = value);
+                      },
+                      contentPadding: EdgeInsets.zero,
+                      secondary: const Icon(Icons.priority_high_rounded),
+                      title: Text(l10n.urgentTask),
+                      subtitle: Text(l10n.urgentTaskDescription),
                     ),
                     const SizedBox(height: 22),
                     _buildScheduleSection(today, tomorrow),
@@ -508,6 +543,8 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
           priority: _priority,
           dueDate: dueDate,
           recurrence: recurrence,
+          estimatedMinutes: _estimatedMinutes,
+          isUrgent: _isUrgent,
         ),
       ),
     );

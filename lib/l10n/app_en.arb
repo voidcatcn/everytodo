@@ -275,5 +275,30 @@
   "languageItalian": "Italiano",
   "languageTurkish": "Türkçe",
   "languageIndonesian": "Bahasa Indonesia",
-  "languageVietnamese": "Tiếng Việt"
+  "languageVietnamese": "Tiếng Việt",
+  "reminders": "Reminders",
+  "notificationsEnabled": "Enable reminders",
+  "notificationsDescription": "Use system notifications on mobile and in-app alerts on desktop.",
+  "notificationLeadTime": "Notify ahead",
+  "notificationLeadDescription": "Controls how early a reminder appears before the planned task time.",
+  "notificationPermissionFailed": "Notification permission was not granted. Reminders may not be delivered.",
+  "estimatedDuration": "Estimated time",
+  "minutesUnit": "min",
+  "reminderMinutes": "Estimated {minutes} min",
+  "urgentTask": "Urgent task",
+  "urgentTaskDescription": "Urgent tasks can use Android accessibility takeover and full-screen desktop alerts.",
+  "enableAccessibility": "Enable accessibility takeover",
+  "accessibilityEnabled": "Accessibility takeover enabled",
+  "urgentAccessibilityDescription": "Allows Every ToDo to open urgent reminders automatically. Only urgent tasks use this.",
+  "urgentTakeoverTitle": "Urgent task",
+  "reminderOpen": "View task",
+  "reminderLater": "Later",
+  "startNow": "Start now",
+  "@reminderMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  }
 }

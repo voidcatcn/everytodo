@@ -525,4 +525,65 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get languageVietnamese => 'Tiếng Việt';
+
+  @override
+  String get reminders => 'Nhắc việc';
+
+  @override
+  String get notificationsEnabled => 'Bật nhắc việc';
+
+  @override
+  String get notificationsDescription =>
+      'Dùng thông báo hệ thống trên di động và cảnh báo trong ứng dụng trên máy tính.';
+
+  @override
+  String get notificationLeadTime => 'Nhắc trước';
+
+  @override
+  String get notificationLeadDescription =>
+      'Điều chỉnh thời gian xuất hiện nhắc việc trước thời điểm đã lên lịch.';
+
+  @override
+  String get notificationPermissionFailed =>
+      'Quyền thông báo chưa được cấp. Nhắc việc có thể không đến.';
+
+  @override
+  String get estimatedDuration => 'Thời gian dự kiến';
+
+  @override
+  String get minutesUnit => 'phút';
+
+  @override
+  String reminderMinutes(int minutes) {
+    return 'Dự kiến $minutes phút';
+  }
+
+  @override
+  String get urgentTask => 'Công việc khẩn cấp';
+
+  @override
+  String get urgentTaskDescription =>
+      'Công việc khẩn cấp có thể dùng quyền trợ năng Android và cảnh báo toàn màn hình trên máy tính.';
+
+  @override
+  String get enableAccessibility => 'Bật tiếp quản bằng trợ năng';
+
+  @override
+  String get accessibilityEnabled => 'Đã bật tiếp quản bằng trợ năng';
+
+  @override
+  String get urgentAccessibilityDescription =>
+      'Cho phép Every ToDo tự mở nhắc việc khẩn cấp. Chỉ dùng cho công việc khẩn cấp.';
+
+  @override
+  String get urgentTakeoverTitle => 'Công việc khẩn cấp';
+
+  @override
+  String get reminderOpen => 'Xem công việc';
+
+  @override
+  String get reminderLater => 'Để sau';
+
+  @override
+  String get startNow => 'Bắt đầu ngay';
 }

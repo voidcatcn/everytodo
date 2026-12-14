@@ -508,6 +508,63 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get languageVietnamese => 'Tiếng Việt';
+
+  @override
+  String get reminders => '提醒';
+
+  @override
+  String get notificationsEnabled => '启用提醒';
+
+  @override
+  String get notificationsDescription => '移动端使用系统通知，桌面端使用应用内提醒。';
+
+  @override
+  String get notificationLeadTime => '提前通知';
+
+  @override
+  String get notificationLeadDescription => '控制提醒比计划任务时间提前多久出现。';
+
+  @override
+  String get notificationPermissionFailed => '通知权限未开启，任务提醒可能无法送达。';
+
+  @override
+  String get estimatedDuration => '预计耗时';
+
+  @override
+  String get minutesUnit => '分钟';
+
+  @override
+  String reminderMinutes(int minutes) {
+    return '预计 $minutes 分钟';
+  }
+
+  @override
+  String get urgentTask => '紧急任务';
+
+  @override
+  String get urgentTaskDescription => '紧急任务可使用 Android 无障碍霸屏和桌面全屏提醒。';
+
+  @override
+  String get enableAccessibility => '开启无障碍霸屏';
+
+  @override
+  String get accessibilityEnabled => '无障碍霸屏已开启';
+
+  @override
+  String get urgentAccessibilityDescription =>
+      '允许 Every ToDo 自动打开紧急提醒，仅用于紧急任务。';
+
+  @override
+  String get urgentTakeoverTitle => '紧急任务';
+
+  @override
+  String get reminderOpen => '查看任务';
+
+  @override
+  String get reminderLater => '稍后';
+
+  @override
+  String get startNow => '现在开始';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1013,4 +1070,61 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get languageVietnamese => 'Tiếng Việt';
+
+  @override
+  String get reminders => '提醒';
+
+  @override
+  String get notificationsEnabled => '啟用提醒';
+
+  @override
+  String get notificationsDescription => '行動裝置使用系統通知，桌面端使用應用程式內提醒。';
+
+  @override
+  String get notificationLeadTime => '提前通知';
+
+  @override
+  String get notificationLeadDescription => '控制提醒比預定任務時間提前多久出現。';
+
+  @override
+  String get notificationPermissionFailed => '通知權限未開啟，任務提醒可能無法送達。';
+
+  @override
+  String get estimatedDuration => '預計耗時';
+
+  @override
+  String get minutesUnit => '分鐘';
+
+  @override
+  String reminderMinutes(int minutes) {
+    return '預計 $minutes 分鐘';
+  }
+
+  @override
+  String get urgentTask => '緊急任務';
+
+  @override
+  String get urgentTaskDescription => '緊急任務可使用 Android 無障礙接管與桌面全螢幕提醒。';
+
+  @override
+  String get enableAccessibility => '開啟無障礙接管';
+
+  @override
+  String get accessibilityEnabled => '無障礙接管已開啟';
+
+  @override
+  String get urgentAccessibilityDescription =>
+      '允許 Every ToDo 自動開啟緊急提醒，僅用於緊急任務。';
+
+  @override
+  String get urgentTakeoverTitle => '緊急任務';
+
+  @override
+  String get reminderOpen => '查看任務';
+
+  @override
+  String get reminderLater => '稍後';
+
+  @override
+  String get startNow => '現在開始';
 }

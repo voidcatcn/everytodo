@@ -513,4 +513,62 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get languageVietnamese => 'Tiếng Việt';
+
+  @override
+  String get reminders => 'リマインダー';
+
+  @override
+  String get notificationsEnabled => 'リマインダーを有効にする';
+
+  @override
+  String get notificationsDescription => 'モバイルではシステム通知、デスクトップではアプリ内アラートを使います。';
+
+  @override
+  String get notificationLeadTime => '事前に通知';
+
+  @override
+  String get notificationLeadDescription => '予定時刻よりどれだけ早くリマインダーを表示するかを設定します。';
+
+  @override
+  String get notificationPermissionFailed => '通知の許可がありません。リマインダーが届かない場合があります。';
+
+  @override
+  String get estimatedDuration => '予想所要時間';
+
+  @override
+  String get minutesUnit => '分';
+
+  @override
+  String reminderMinutes(int minutes) {
+    return '予想 $minutes 分';
+  }
+
+  @override
+  String get urgentTask => '緊急タスク';
+
+  @override
+  String get urgentTaskDescription =>
+      '緊急タスクでは Android のアクセシビリティ接管とデスクトップの全画面アラートを使えます。';
+
+  @override
+  String get enableAccessibility => 'アクセシビリティ接管を有効にする';
+
+  @override
+  String get accessibilityEnabled => 'アクセシビリティ接管は有効です';
+
+  @override
+  String get urgentAccessibilityDescription =>
+      'Every ToDo が緊急リマインダーを自動で開くことを許可します。緊急タスクにのみ使われます。';
+
+  @override
+  String get urgentTakeoverTitle => '緊急タスク';
+
+  @override
+  String get reminderOpen => 'タスクを見る';
+
+  @override
+  String get reminderLater => 'あとで';
+
+  @override
+  String get startNow => '今すぐ始める';
 }

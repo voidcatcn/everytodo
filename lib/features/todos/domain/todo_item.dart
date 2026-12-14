@@ -19,6 +19,8 @@ class TodoItem {
     this.completedAt,
     this.recurrence,
     this.recurrenceSourceId,
+    this.estimatedMinutes = 30,
+    this.isUrgent = false,
   });
 
   final String id;
@@ -31,6 +33,8 @@ class TodoItem {
   final DateTime? completedAt;
   final TodoRecurrence? recurrence;
   final String? recurrenceSourceId;
+  final int estimatedMinutes;
+  final bool isUrgent;
 
   bool get isCompleted => completedAt != null;
   bool get repeats => recurrence != null;
@@ -50,6 +54,8 @@ class TodoItem {
     Object? completedAt = _unset,
     Object? recurrence = _unset,
     Object? recurrenceSourceId = _unset,
+    int? estimatedMinutes,
+    bool? isUrgent,
   }) {
     return TodoItem(
       id: id ?? this.id,
@@ -68,6 +74,8 @@ class TodoItem {
       recurrenceSourceId: identical(recurrenceSourceId, _unset)
           ? this.recurrenceSourceId
           : recurrenceSourceId as String?,
+      estimatedMinutes: estimatedMinutes ?? this.estimatedMinutes,
+      isUrgent: isUrgent ?? this.isUrgent,
     );
   }
 
@@ -82,6 +90,8 @@ class TodoItem {
     'completedAt': completedAt?.toIso8601String(),
     'recurrence': recurrence?.toJson(),
     'recurrenceSourceId': recurrenceSourceId,
+    'estimatedMinutes': estimatedMinutes,
+    'isUrgent': isUrgent,
   };
 
   factory TodoItem.fromJson(Map<String, dynamic> json) {
@@ -110,6 +120,10 @@ class TodoItem {
       recurrenceSourceId: json['recurrenceSourceId'] is String
           ? json['recurrenceSourceId'] as String
           : null,
+      estimatedMinutes: json['estimatedMinutes'] is int
+          ? json['estimatedMinutes'] as int
+          : 30,
+      isUrgent: json['isUrgent'] is bool ? json['isUrgent'] as bool : false,
     );
   }
 }

@@ -514,4 +514,63 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get languageVietnamese => 'Tiếng Việt';
+
+  @override
+  String get reminders => '알림';
+
+  @override
+  String get notificationsEnabled => '알림 사용';
+
+  @override
+  String get notificationsDescription => '모바일에서는 시스템 알림, 데스크톱에서는 앱 내 알림을 사용해요.';
+
+  @override
+  String get notificationLeadTime => '미리 알림';
+
+  @override
+  String get notificationLeadDescription => '예정된 시간보다 얼마나 먼저 알림을 보여 줄지 정해요.';
+
+  @override
+  String get notificationPermissionFailed =>
+      '알림 권한이 허용되지 않았어요. 알림이 도착하지 않을 수 있어요.';
+
+  @override
+  String get estimatedDuration => '예상 소요 시간';
+
+  @override
+  String get minutesUnit => '분';
+
+  @override
+  String reminderMinutes(int minutes) {
+    return '예상 $minutes분';
+  }
+
+  @override
+  String get urgentTask => '긴급 할 일';
+
+  @override
+  String get urgentTaskDescription =>
+      '긴급 할 일은 Android 접근성 전환과 데스크톱 전체 화면 알림을 사용할 수 있어요.';
+
+  @override
+  String get enableAccessibility => '접근성 전환 켜기';
+
+  @override
+  String get accessibilityEnabled => '접근성 전환 켜짐';
+
+  @override
+  String get urgentAccessibilityDescription =>
+      'Every ToDo가 긴급 알림을 자동으로 열도록 허용해요. 긴급 할 일에만 사용해요.';
+
+  @override
+  String get urgentTakeoverTitle => '긴급 할 일';
+
+  @override
+  String get reminderOpen => '할 일 보기';
+
+  @override
+  String get reminderLater => '나중에';
+
+  @override
+  String get startNow => '지금 시작';
 }

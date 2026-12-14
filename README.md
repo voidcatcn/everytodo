@@ -12,6 +12,7 @@ Every ToDo 是一个使用 Flutter 构建的跨平台待办应用。它以 Mater
 - 任务新增、编辑、删除、完成与撤销
 - 长按进入批量选择，底部操作框支持全选和批量删除
 - 分类、优先级、日期、备注
+- 预计耗时与紧急任务标记；耗时使用无级分钟滑块并支持数字输入
 - 每周指定星期、每月指定日期的重复任务，完成后自动生成下一次
 - 搜索与分类筛选
 - 顶部即时显示今日进度与连续完成天数
@@ -22,6 +23,7 @@ Every ToDo 是一个使用 Flutter 构建的跨平台待办应用。它以 Mater
 - 国际化支持：16 种主要语言、跟随系统与实时切换，语言偏好本地持久化
 - 支持阿拉伯语 RTL，并自动识别简体 / 繁体中文系统区域
 - 本地持久化，无需账号与网络；Todo 使用双副本、损坏恢复与写入失败重试
+- 移动端系统本地通知、桌面端左侧应用内提醒；紧急任务支持全屏接管
 - 响应式布局：手机底部导航、桌面侧边导航，任务列表始终占据首屏主体
 
 ## 设计
@@ -63,6 +65,10 @@ lib/
       data/                # SharedPreferences 设置仓储
       application/         # SettingsController
       presentation/        # 设置面板
+    notifications/
+      domain/              # 提醒模型与平台通知服务接口
+      data/                # Android / iOS 本地通知实现
+      application/         # 提醒调度、去重与应用内接管状态
   l10n/                    # ARB 文案资源与 Flutter 本地化生成代码
   shared/                  # 跨功能视觉组件、日期标签与反馈层
 ```
@@ -73,7 +79,7 @@ lib/
 presentation -> application -> domain <- data
 ```
 
-领域层不依赖 Flutter；数据层只实现领域仓储接口；页面通过 Provider 消费 Controller。未来接入云同步或手表端时，可替换仓储实现而不重写业务核心。
+领域层不依赖 Flutter；数据层只实现领域仓储接口；页面通过 Provider 消费 Controller。未来接入云同步或手表端时，可替换仓储实现而不重写业务核心。提醒权限与平台行为见 [docs/NOTIFICATIONS.md](docs/NOTIFICATIONS.md)。
 
 更完整的说明见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 
@@ -86,7 +92,7 @@ presentation -> application -> domain <- data
 | macOS | 已生成 | Flutter stable |
 | Linux | 已生成 | Flutter stable |
 | Windows | 已生成 | Flutter stable |
-| HarmonyOS | 已接入构建 | Stage 模型 `ohos/` 宿主；Actions 容器交叉编译 ARM64 HAP |
+| HarmonyOS | 已接入构建 | Stage 模型 `ohos/` 宿主；当前为应用内提醒，原生通知待适配 |
 | Web | 已支持 | 纯静态部署，Todo 本地保存在浏览器 localStorage，不依赖服务器 |
 | 手表系统 | 路线图 | 复用领域模型，单独设计小屏与低功耗交互 |
 
@@ -128,10 +134,10 @@ flutter build web --release --no-web-resources-cdn
 当前仓库已通过：
 
 - `flutter analyze`：0 个问题
-- `flutter test`：51 项测试全部通过
+- `flutter test`：66 项测试全部通过
 - `flutter build web --release --no-web-resources-cdn`：构建成功
 - `flutter build windows --release`：构建成功
-- OSV 扫描：123 个解析依赖，0 个已知漏洞
+- OSV 扫描：75 个 Pub 包与 65 个 npm 包，0 个已知漏洞
 
 ## CI 构建
 
@@ -154,9 +160,10 @@ GitHub Actions 工作流见 [`.github/workflows/ci.yml`](.github/workflows/ci.ym
 ## 路线图
 
 - HarmonyOS 真机生命周期、签名与商店分发联调
+- HarmonyOS 原生系统通知与后台提醒
 - 手表端小屏交互与专注计时
 - 可选的加密云同步
-- 导入 / 导出与平台提醒
+- 导入 / 导出与提醒重复规则
 - 接入系统动态取色与更多 MD3E 形状方案
 
 ## 安全

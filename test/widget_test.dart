@@ -1,4 +1,5 @@
 import 'package:every_todo/app/every_todo_app.dart';
+import 'package:every_todo/features/notifications/application/todo_notification_controller.dart';
 import 'package:every_todo/features/settings/application/settings_controller.dart';
 import 'package:every_todo/features/settings/domain/app_settings.dart';
 import 'package:every_todo/features/todos/application/todo_controller.dart';
@@ -78,6 +79,14 @@ void main() {
       find.widgetWithText(TextFormField, '要做什么？'),
       '完成 Every ToDo 原型',
     );
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
+    await tester.dragUntilVisible(
+      find.widgetWithText(FilledButton, '加入清单'),
+      find.byType(SingleChildScrollView).last,
+      const Offset(0, -260),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, '加入清单'));
     await tester.pumpAndSettle();
 
@@ -257,6 +266,10 @@ Future<Widget> _testApp({required List<TodoItem> todos}) async {
       const AppSettings(languagePreference: AppLanguagePreference.zh),
     ),
   );
+  final notificationController = buildTestNotificationController(
+    todoController,
+    settingsController,
+  );
   await todoController.initialize();
   await settingsController.initialize();
 
@@ -265,6 +278,9 @@ Future<Widget> _testApp({required List<TodoItem> todos}) async {
       ChangeNotifierProvider<TodoController>.value(value: todoController),
       ChangeNotifierProvider<SettingsController>.value(
         value: settingsController,
+      ),
+      ChangeNotifierProvider<TodoNotificationController>.value(
+        value: notificationController,
       ),
     ],
     child: const EveryTodoApp(),

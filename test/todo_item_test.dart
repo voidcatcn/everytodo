@@ -15,6 +15,8 @@ void main() {
       completedAt: DateTime(2026, 12, 7, 10),
       recurrence: TodoRecurrence.monthly(1),
       recurrenceSourceId: 'previous-occurrence',
+      estimatedMinutes: 45,
+      isUrgent: true,
     );
 
     final restored = TodoItem.fromJson(todo.toJson());
@@ -29,6 +31,8 @@ void main() {
     expect(restored.completedAt, todo.completedAt);
     expect(restored.recurrence, todo.recurrence);
     expect(restored.recurrenceSourceId, 'previous-occurrence');
+    expect(restored.estimatedMinutes, 45);
+    expect(restored.isUrgent, isTrue);
   });
 
   test('copyWith can clear a completed state', () {
@@ -40,5 +44,16 @@ void main() {
     );
 
     expect(todo.copyWith(completedAt: null).isCompleted, isFalse);
+  });
+
+  test('legacy todo data receives safe reminder defaults', () {
+    final restored = TodoItem.fromJson(<String, dynamic>{
+      'id': 'legacy',
+      'title': '旧任务',
+      'createdAt': '2026-12-07T10:00:00.000',
+    });
+
+    expect(restored.estimatedMinutes, 30);
+    expect(restored.isUrgent, isFalse);
   });
 }

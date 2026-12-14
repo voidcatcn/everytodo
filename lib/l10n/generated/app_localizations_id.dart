@@ -527,4 +527,65 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get languageVietnamese => 'Tiếng Việt';
+
+  @override
+  String get reminders => 'Pengingat';
+
+  @override
+  String get notificationsEnabled => 'Aktifkan pengingat';
+
+  @override
+  String get notificationsDescription =>
+      'Notifikasi sistem di ponsel dan peringatan dalam aplikasi di desktop.';
+
+  @override
+  String get notificationLeadTime => 'Ingatkan lebih awal';
+
+  @override
+  String get notificationLeadDescription =>
+      'Mengatur seberapa awal pengingat muncul sebelum waktu yang direncanakan.';
+
+  @override
+  String get notificationPermissionFailed =>
+      'Izin notifikasi tidak diberikan. Pengingat mungkin tidak terkirim.';
+
+  @override
+  String get estimatedDuration => 'Perkiraan waktu';
+
+  @override
+  String get minutesUnit => 'mnt';
+
+  @override
+  String reminderMinutes(int minutes) {
+    return 'Perkiraan $minutes mnt';
+  }
+
+  @override
+  String get urgentTask => 'Tugas mendesak';
+
+  @override
+  String get urgentTaskDescription =>
+      'Tugas mendesak dapat memakai pengambilalihan aksesibilitas Android dan peringatan layar penuh di desktop.';
+
+  @override
+  String get enableAccessibility => 'Aktifkan pengambilalihan aksesibilitas';
+
+  @override
+  String get accessibilityEnabled => 'Pengambilalihan aksesibilitas aktif';
+
+  @override
+  String get urgentAccessibilityDescription =>
+      'Mengizinkan Every ToDo membuka pengingat mendesak secara otomatis. Hanya untuk tugas mendesak.';
+
+  @override
+  String get urgentTakeoverTitle => 'Tugas mendesak';
+
+  @override
+  String get reminderOpen => 'Lihat tugas';
+
+  @override
+  String get reminderLater => 'Nanti';
+
+  @override
+  String get startNow => 'Mulai sekarang';
 }

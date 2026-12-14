@@ -1057,6 +1057,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tiếng Việt'**
   String get languageVietnamese;
+
+  /// No description provided for @reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get reminders;
+
+  /// No description provided for @notificationsEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable reminders'**
+  String get notificationsEnabled;
+
+  /// No description provided for @notificationsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Use system notifications on mobile and in-app alerts on desktop.'**
+  String get notificationsDescription;
+
+  /// No description provided for @notificationLeadTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify ahead'**
+  String get notificationLeadTime;
+
+  /// No description provided for @notificationLeadDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Controls how early a reminder appears before the planned task time.'**
+  String get notificationLeadDescription;
+
+  /// No description provided for @notificationPermissionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification permission was not granted. Reminders may not be delivered.'**
+  String get notificationPermissionFailed;
+
+  /// No description provided for @estimatedDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated time'**
+  String get estimatedDuration;
+
+  /// No description provided for @minutesUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get minutesUnit;
+
+  /// No description provided for @reminderMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated {minutes} min'**
+  String reminderMinutes(int minutes);
+
+  /// No description provided for @urgentTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent task'**
+  String get urgentTask;
+
+  /// No description provided for @urgentTaskDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent tasks can use Android accessibility takeover and full-screen desktop alerts.'**
+  String get urgentTaskDescription;
+
+  /// No description provided for @enableAccessibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable accessibility takeover'**
+  String get enableAccessibility;
+
+  /// No description provided for @accessibilityEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessibility takeover enabled'**
+  String get accessibilityEnabled;
+
+  /// No description provided for @urgentAccessibilityDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Allows Every ToDo to open urgent reminders automatically. Only urgent tasks use this.'**
+  String get urgentAccessibilityDescription;
+
+  /// No description provided for @urgentTakeoverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent task'**
+  String get urgentTakeoverTitle;
+
+  /// No description provided for @reminderOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'View task'**
+  String get reminderOpen;
+
+  /// No description provided for @reminderLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get reminderLater;
+
+  /// No description provided for @startNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Start now'**
+  String get startNow;
 }
 
 class _AppLocalizationsDelegate

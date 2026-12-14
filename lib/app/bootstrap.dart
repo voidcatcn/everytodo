@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../features/notifications/application/todo_notification_controller.dart';
 import '../features/settings/application/settings_controller.dart';
 import '../features/settings/data/shared_preferences_settings_repository.dart';
 import '../features/todos/application/todo_controller.dart';
@@ -18,6 +19,10 @@ Future<void> bootstrap() async {
   final todoController = TodoController(
     SharedPreferencesTodoRepository(preferences),
   );
+  final notificationController = TodoNotificationController(
+    todoController,
+    settingsController,
+  );
 
   await Future.wait<void>([
     settingsController.initialize(),
@@ -31,8 +36,13 @@ Future<void> bootstrap() async {
           value: settingsController,
         ),
         ChangeNotifierProvider<TodoController>.value(value: todoController),
+        ChangeNotifierProvider<TodoNotificationController>.value(
+          value: notificationController,
+        ),
       ],
       child: const EveryTodoApp(),
     ),
   );
+
+  await notificationController.initialize();
 }

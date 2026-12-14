@@ -525,4 +525,65 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get languageVietnamese => 'Tiếng Việt';
+
+  @override
+  String get reminders => 'Hatırlatıcılar';
+
+  @override
+  String get notificationsEnabled => 'Hatırlatıcıları aç';
+
+  @override
+  String get notificationsDescription =>
+      'Mobilde sistem bildirimleri, masaüstünde uygulama içi uyarılar kullanılır.';
+
+  @override
+  String get notificationLeadTime => 'Önceden bildir';
+
+  @override
+  String get notificationLeadDescription =>
+      'Hatırlatıcının planlanan saatten ne kadar önce görüneceğini belirler.';
+
+  @override
+  String get notificationPermissionFailed =>
+      'Bildirim izni verilmedi. Hatırlatıcılar ulaşmayabilir.';
+
+  @override
+  String get estimatedDuration => 'Tahmini süre';
+
+  @override
+  String get minutesUnit => 'dk';
+
+  @override
+  String reminderMinutes(int minutes) {
+    return 'Tahmini $minutes dk';
+  }
+
+  @override
+  String get urgentTask => 'Acil görev';
+
+  @override
+  String get urgentTaskDescription =>
+      'Acil görevler Android erişilebilirlik devralmasını ve masaüstünde tam ekran uyarıyı kullanabilir.';
+
+  @override
+  String get enableAccessibility => 'Erişilebilirlik devralmasını aç';
+
+  @override
+  String get accessibilityEnabled => 'Erişilebilirlik devralması açık';
+
+  @override
+  String get urgentAccessibilityDescription =>
+      'Every ToDo’nun acil hatırlatıcıları otomatik açmasına izin verir. Yalnızca acil görevlerde kullanılır.';
+
+  @override
+  String get urgentTakeoverTitle => 'Acil görev';
+
+  @override
+  String get reminderOpen => 'Görevi gör';
+
+  @override
+  String get reminderLater => 'Daha sonra';
+
+  @override
+  String get startNow => 'Şimdi başla';
 }

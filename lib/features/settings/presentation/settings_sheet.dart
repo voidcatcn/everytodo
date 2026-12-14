@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -5,6 +7,8 @@ import '../../../app/app_version.dart';
 import '../../../app/theme/app_motion.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/brand_mark.dart';
+import '../../../shared/widgets/minute_slider_field.dart';
+import '../../notifications/application/todo_notification_controller.dart';
 import '../application/settings_controller.dart';
 import '../domain/app_settings.dart';
 
@@ -130,6 +134,96 @@ class SettingsPage extends StatelessWidget {
                                     ),
                                   )
                                   .toList(growable: false),
+                            ),
+                            const SizedBox(height: 28),
+                            _SectionTitle(label: l10n.reminders),
+                            const SizedBox(height: 12),
+                            _SettingsCard(
+                              children: [
+                                SwitchListTile.adaptive(
+                                  value: settings.notificationsEnabled,
+                                  onChanged: (enabled) async {
+                                    if (!enabled) {
+                                      controller.setNotificationsEnabled(false);
+                                      return;
+                                    }
+                                    final granted = await context
+                                        .read<TodoNotificationController>()
+                                        .enableSystemNotifications();
+                                    if (!granted && context.mounted) {
+                                      ScaffoldMessenger.of(context)
+                                        ..hideCurrentSnackBar()
+                                        ..showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              l10n.notificationPermissionFailed,
+                                            ),
+                                          ),
+                                        );
+                                    }
+                                  },
+                                  secondary: _IconBubble(
+                                    icon: Icons.notifications_active_rounded,
+                                    background: scheme.primaryContainer,
+                                    foreground: scheme.onPrimaryContainer,
+                                  ),
+                                  title: Text(l10n.notificationsEnabled),
+                                  subtitle: Text(l10n.notificationsDescription),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 18,
+                                    vertical: 6,
+                                  ),
+                                ),
+                                if (settings.notificationsEnabled) ...[
+                                  const Divider(height: 1, indent: 72),
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      18,
+                                      14,
+                                      18,
+                                      8,
+                                    ),
+                                    child: MinuteSliderField(
+                                      label: l10n.notificationLeadTime,
+                                      value: settings.notificationLeadMinutes,
+                                      min: 0,
+                                      max: 240,
+                                      snapStep: 10,
+                                      snapThreshold: 3,
+                                      unitLabel: l10n.minutesUnit,
+                                      textFieldKey: const ValueKey<String>(
+                                        'notification-lead-input',
+                                      ),
+                                      sliderKey: const ValueKey<String>(
+                                        'notification-lead-slider',
+                                      ),
+                                      onChanged:
+                                          controller.setNotificationLeadMinutes,
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      18,
+                                      0,
+                                      18,
+                                      12,
+                                    ),
+                                    child: Text(
+                                      l10n.notificationLeadDescription,
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                            color: scheme.onSurfaceVariant,
+                                          ),
+                                    ),
+                                  ),
+                                  if (context
+                                      .watch<TodoNotificationController>()
+                                      .isAndroid) ...[
+                                    const Divider(height: 1, indent: 72),
+                                    const _UrgentTakeoverTile(),
+                                  ],
+                                ],
+                              ],
                             ),
                             const SizedBox(height: 28),
                             _SectionTitle(label: l10n.motionAndFeedback),
@@ -319,6 +413,82 @@ String _languageLabel(AppLocalizations l10n, AppLanguagePreference preference) {
     AppLanguagePreference.id => l10n.languageIndonesian,
     AppLanguagePreference.vi => l10n.languageVietnamese,
   };
+}
+
+class _UrgentTakeoverTile extends StatefulWidget {
+  const _UrgentTakeoverTile();
+
+  @override
+  State<_UrgentTakeoverTile> createState() => _UrgentTakeoverTileState();
+}
+
+class _UrgentTakeoverTileState extends State<_UrgentTakeoverTile>
+    with WidgetsBindingObserver {
+  bool _enabled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(_refresh());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+      leading: _IconBubble(
+        icon: _enabled
+            ? Icons.verified_user_rounded
+            : Icons.accessibility_new_rounded,
+        background: _enabled
+            ? scheme.tertiaryContainer
+            : scheme.secondaryContainer,
+        foreground: _enabled
+            ? scheme.onTertiaryContainer
+            : scheme.onSecondaryContainer,
+      ),
+      title: Text(
+        _enabled ? l10n.accessibilityEnabled : l10n.enableAccessibility,
+      ),
+      subtitle: Text(l10n.urgentAccessibilityDescription),
+      trailing: Icon(
+        _enabled ? Icons.check_circle_rounded : Icons.open_in_new_rounded,
+        color: _enabled ? scheme.primary : scheme.onSurfaceVariant,
+      ),
+      onTap: _enabled
+          ? null
+          : () async {
+              await context
+                  .read<TodoNotificationController>()
+                  .requestUrgentPermissions();
+              if (mounted) unawaited(_refresh());
+            },
+    );
+  }
+
+  Future<void> _refresh() async {
+    final enabled = await context
+        .read<TodoNotificationController>()
+        .isAccessibilityEnabled();
+    if (mounted && enabled != _enabled) {
+      setState(() => _enabled = enabled);
+    }
+  }
 }
 
 class _SectionTitle extends StatelessWidget {

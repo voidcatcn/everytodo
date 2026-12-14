@@ -5,6 +5,7 @@
 Every ToDo is a local-first task application.
 
 - No account, authentication, analytics, telemetry, or application network API.
+- Reminders are local-only; there is no remote push service or notification backend.
 - Todo and settings data are stored through `shared_preferences`.
 - Android release manifest does not request `INTERNET`.
 - macOS release build runs with App Sandbox enabled.
@@ -12,9 +13,10 @@ Every ToDo is a local-first task application.
 
 ## Dependency scan
 
-Checked on 2026-12-11:
+Checked on 2026-12-14:
 
-- 123 resolved Pub and npm packages scanned against the OSV database
+- 75 resolved Pub packages scanned against the OSV query API
+- 65 npm packages audited with `npm audit --omit=dev`
 - 0 known vulnerabilities reported
 - `npm audit` reports 0 vulnerabilities for runtime and development dependencies
 - `provider` updated to `6.1.6`
@@ -38,6 +40,10 @@ For a full advisory scan, submit the resolved Pub package versions to the OSV AP
 - Completing, reopening, undoing, and re-completing recurring tasks cannot accumulate duplicate next occurrences.
 - Invalid settings value types fall back to safe defaults.
 - Android cloud/device backup is disabled for local task data.
+- Android notification scheduling uses the local `flutter_local_notifications` plugin only.
+- Android urgent notification payloads contain local todo IDs, never personal data sent to a server.
+- The accessibility service is restricted to notification-state events, cannot retrieve window content, and only acts on an Every ToDo marker or ticker.
+- Desktop reminders never register a system notification and remain inside the app process.
 - Web CSP restricts scripts, styles, images, frames, forms, and connections.
 - Web CanvasKit resources are bundled locally with `--no-web-resources-cdn`.
 
@@ -53,6 +59,10 @@ flutter build web --release --no-web-resources-cdn
 - Do not store passwords, access tokens, recovery phrases, or other secrets as tasks.
 - Web CJK fallback fonts may be fetched from `fonts.gstatic.com`; this host is explicitly allowlisted in the CSP. Bundle a local CJK font for strict offline/no-third-party deployments.
 - Android debug/profile manifests include `INTERNET` for Flutter tooling. The release manifest does not.
+- Android notification titles and notes may be visible on the lock screen unless the OS configuration hides notification content.
+- Android exact scheduling, full-screen intents, and accessibility services are sensitive OS permissions and may be restricted by device vendors or app-store policy.
+- Desktop and Web reminders require the app/tab to be running; no background service is installed.
+- HarmonyOS currently uses in-app reminders only; native background notification delivery is not yet implemented.
 - HarmonyOS HAP artifacts are unsigned; real-device and signed-distribution security review remains required.
 - A desktop or mobile device with compromised OS-level access can read application data.
 - Multiple Web tabs are not transactionally merged; use one editing tab at a time.

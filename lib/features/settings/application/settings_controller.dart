@@ -49,6 +49,17 @@ class SettingsController extends ChangeNotifier {
     _update(_settings.copyWith(hapticsEnabled: enabled));
   }
 
+  void setNotificationsEnabled(bool enabled) {
+    if (_settings.notificationsEnabled == enabled) return;
+    _update(_settings.copyWith(notificationsEnabled: enabled));
+  }
+
+  void setNotificationLeadMinutes(int minutes) {
+    final normalized = minutes < 0 ? 0 : minutes;
+    if (_settings.notificationLeadMinutes == normalized) return;
+    _update(_settings.copyWith(notificationLeadMinutes: normalized));
+  }
+
   void _update(AppSettings next) {
     _settings = next;
     notifyListeners();

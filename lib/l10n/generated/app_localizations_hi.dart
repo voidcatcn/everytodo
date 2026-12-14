@@ -525,4 +525,65 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get languageVietnamese => 'Tiếng Việt';
+
+  @override
+  String get reminders => 'रिमाइंडर';
+
+  @override
+  String get notificationsEnabled => 'रिमाइंडर चालू करें';
+
+  @override
+  String get notificationsDescription =>
+      'मोबाइल पर सिस्टम सूचनाएँ और डेस्कटॉप पर ऐप के अंदर अलर्ट।';
+
+  @override
+  String get notificationLeadTime => 'पहले याद दिलाएँ';
+
+  @override
+  String get notificationLeadDescription =>
+      'तय समय से कितना पहले रिमाइंडर दिखे, यह नियंत्रित करता है।';
+
+  @override
+  String get notificationPermissionFailed =>
+      'सूचना की अनुमति नहीं मिली। रिमाइंडर न पहुँचें.';
+
+  @override
+  String get estimatedDuration => 'अनुमानित समय';
+
+  @override
+  String get minutesUnit => 'मिनट';
+
+  @override
+  String reminderMinutes(int minutes) {
+    return 'अनुमानित $minutes मिनट';
+  }
+
+  @override
+  String get urgentTask => 'ज़रूरी काम';
+
+  @override
+  String get urgentTaskDescription =>
+      'ज़रूरी काम Android एक्सेसिबिलिटी टेकओवर और डेस्कटॉप पर फ़ुल-स्क्रीन अलर्ट का उपयोग कर सकते हैं।';
+
+  @override
+  String get enableAccessibility => 'एक्सेसिबिलिटी टेकओवर चालू करें';
+
+  @override
+  String get accessibilityEnabled => 'एक्सेसिबिलिटी टेकओवर चालू है';
+
+  @override
+  String get urgentAccessibilityDescription =>
+      'Every ToDo को ज़रूरी रिमाइंडर अपने आप खोलने देता है। केवल ज़रूरी कामों के लिए।';
+
+  @override
+  String get urgentTakeoverTitle => 'ज़रूरी काम';
+
+  @override
+  String get reminderOpen => 'काम देखें';
+
+  @override
+  String get reminderLater => 'बाद में';
+
+  @override
+  String get startNow => 'अभी शुरू करें';
 }

@@ -169,16 +169,27 @@ void main() {
           category: TodoCategory.work,
           priority: TodoPriority.high,
           dueDate: null,
+          estimatedMinutes: 45,
+          isUrgent: true,
         ),
       );
       expect(controller.todos.single.title, '写一个测试');
+      expect(controller.todos.single.estimatedMinutes, 45);
+      expect(controller.todos.single.isUrgent, isTrue);
 
       controller.updateTodo(
         'generated',
-        const TodoDraft(title: '写完测试', dueDate: null),
+        const TodoDraft(
+          title: '写完测试',
+          dueDate: null,
+          estimatedMinutes: 60,
+          isUrgent: false,
+        ),
       );
       expect(controller.todos.single.title, '写完测试');
       expect(controller.todos.single.priority, TodoPriority.normal);
+      expect(controller.todos.single.estimatedMinutes, 60);
+      expect(controller.todos.single.isUrgent, isFalse);
     });
   });
 }

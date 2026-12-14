@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="urgent_accessibility_description">Allow Every ToDo to open urgent task reminders automatically. Used only for tasks marked urgent.</string>
+</resources>

@@ -1,5 +1,10 @@
+import 'package:every_todo/features/notifications/application/todo_notification_controller.dart';
+import 'package:every_todo/features/notifications/domain/todo_notification_service.dart';
+import 'package:every_todo/features/notifications/domain/todo_reminder.dart';
+import 'package:every_todo/features/settings/application/settings_controller.dart';
 import 'package:every_todo/features/settings/domain/app_settings.dart';
 import 'package:every_todo/features/settings/domain/settings_repository.dart';
+import 'package:every_todo/features/todos/application/todo_controller.dart';
 import 'package:every_todo/features/todos/domain/todo_item.dart';
 import 'package:every_todo/features/todos/domain/todo_repository.dart';
 
@@ -41,4 +46,122 @@ class FakeSettingsRepository implements SettingsRepository {
     stored = settings;
     writes.add(settings);
   }
+}
+
+class FakeTodoNotificationService implements TodoNotificationService {
+  FakeTodoNotificationService({
+    this.systemNotifications = false,
+    this.android = false,
+    this.notificationPermissionGranted = true,
+    this.accessibilityEnabled = false,
+  });
+
+  final bool systemNotifications;
+  final bool android;
+  bool notificationPermissionGranted;
+  bool accessibilityEnabled;
+  bool urgentLaunchRequested = false;
+  String? notificationLaunchTodoId;
+  int permissionRequests = 0;
+  int urgentPermissionRequests = 0;
+  int cancelAllCalls = 0;
+  final List<TodoReminder> scheduled = <TodoReminder>[];
+  final List<TodoReminder> shownNow = <TodoReminder>[];
+  final List<String> cancelledIds = <String>[];
+
+  TodoNotificationTapHandler? _tapHandler;
+  UrgentLaunchHandler? _urgentLaunchHandler;
+
+  @override
+  bool get supportsSystemNotifications => systemNotifications;
+
+  @override
+  bool get supportsUrgentPermissions => android;
+
+  @override
+  bool get isAndroid => android;
+
+  @override
+  void setNotificationTapHandler(TodoNotificationTapHandler? handler) {
+    _tapHandler = handler;
+  }
+
+  @override
+  void setUrgentLaunchHandler(UrgentLaunchHandler? handler) {
+    _urgentLaunchHandler = handler;
+  }
+
+  @override
+  Future<void> initialize() async {}
+
+  @override
+  Future<bool> requestNotificationPermissions() async {
+    permissionRequests++;
+    return notificationPermissionGranted;
+  }
+
+  @override
+  Future<void> requestUrgentPermissions() async {
+    urgentPermissionRequests++;
+  }
+
+  @override
+  Future<bool> isAccessibilityEnabled() async => accessibilityEnabled;
+
+  @override
+  Future<bool> consumeUrgentLaunchRequest() async {
+    final requested = urgentLaunchRequested;
+    urgentLaunchRequested = false;
+    return requested;
+  }
+
+  @override
+  Future<String?> consumeNotificationLaunchTodoId() async {
+    final todoId = notificationLaunchTodoId;
+    notificationLaunchTodoId = null;
+    return todoId;
+  }
+
+  @override
+  Future<void> cancelAll() async {
+    cancelAllCalls++;
+    scheduled.clear();
+  }
+
+  @override
+  Future<void> schedule(TodoReminder reminder) async {
+    scheduled.add(reminder);
+  }
+
+  @override
+  Future<void> showNow(TodoReminder reminder) async {
+    shownNow.add(reminder);
+  }
+
+  @override
+  Future<void> cancel(TodoItem todo) async {
+    cancelledIds.add(todo.id);
+  }
+
+  void simulateNotificationTap(String todoId) {
+    _tapHandler?.call(todoId);
+  }
+
+  void simulateUrgentLaunch() {
+    _urgentLaunchHandler?.call();
+  }
+}
+
+TodoNotificationController buildTestNotificationController(
+  TodoController todoController,
+  SettingsController settingsController, {
+  FakeTodoNotificationService? notificationService,
+  DateTime Function()? now,
+}) {
+  return TodoNotificationController(
+    todoController,
+    settingsController,
+    notificationService: notificationService ?? FakeTodoNotificationService(),
+    now: now,
+  );
 }
