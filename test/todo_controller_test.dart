@@ -169,28 +169,84 @@ void main() {
           category: TodoCategory.work,
           priority: TodoPriority.high,
           dueDate: null,
+          dueMinutes: 9 * 60 + 30,
           estimatedMinutes: 45,
-          isUrgent: true,
         ),
       );
       expect(controller.todos.single.title, '写一个测试');
       expect(controller.todos.single.estimatedMinutes, 45);
       expect(controller.todos.single.isUrgent, isTrue);
+      expect(controller.todos.single.dueMinutes, isNull);
 
       controller.updateTodo(
         'generated',
         const TodoDraft(
           title: '写完测试',
           dueDate: null,
+          dueMinutes: 10 * 60,
           estimatedMinutes: 60,
-          isUrgent: false,
+          priority: TodoPriority.normal,
         ),
       );
       expect(controller.todos.single.title, '写完测试');
       expect(controller.todos.single.priority, TodoPriority.normal);
       expect(controller.todos.single.estimatedMinutes, 60);
       expect(controller.todos.single.isUrgent, isFalse);
+      expect(controller.todos.single.dueMinutes, isNull);
     });
+
+    test('persists a specific due time with high-priority urgency', () async {
+      final controller = TodoController(
+        FakeTodoRepository(),
+        now: () => now,
+        idGenerator: () => 'scheduled',
+      );
+      await controller.initialize();
+
+      controller.addTodo(
+        TodoDraft(
+          title: '定时发布',
+          priority: TodoPriority.high,
+          dueDate: DateTime(2026, 12, 8),
+          dueMinutes: 14 * 60 + 30,
+        ),
+      );
+
+      final todo = controller.todos.single;
+      expect(todo.dueDate, DateTime(2026, 12, 8));
+      expect(todo.dueMinutes, 14 * 60 + 30);
+      expect(todo.dueAt, DateTime(2026, 12, 8, 14, 30));
+      expect(todo.isUrgent, isTrue);
+    });
+
+    test(
+      'sorts same-priority tasks by specific time with all-day last',
+      () async {
+        final controller = TodoController(
+          FakeTodoRepository(<TodoItem>[
+            _todo(
+              'afternoon',
+              dueDate: DateTime(2026, 12, 7),
+              dueMinutes: 15 * 60,
+            ),
+            _todo('all-day', dueDate: DateTime(2026, 12, 7)),
+            _todo(
+              'morning',
+              dueDate: DateTime(2026, 12, 7),
+              dueMinutes: 9 * 60,
+            ),
+          ]),
+          now: () => now,
+        );
+        await controller.initialize();
+
+        final todays = controller
+            .visibleTodos(view: TodoView.today)
+            .map((todo) => todo.id)
+            .toList();
+        expect(todays, <String>['morning', 'afternoon', 'all-day']);
+      },
+    );
   });
 }
 
@@ -200,6 +256,7 @@ TodoItem _todo(
   String note = '',
   TodoCategory category = TodoCategory.inbox,
   DateTime? dueDate,
+  int? dueMinutes,
   DateTime? completedAt,
 }) {
   return TodoItem(
@@ -208,6 +265,7 @@ TodoItem _todo(
     note: note,
     category: category,
     dueDate: dueDate,
+    dueMinutes: dueMinutes,
     createdAt: DateTime(2026, 12, 1),
     completedAt: completedAt,
   );

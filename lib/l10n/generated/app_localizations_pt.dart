@@ -550,6 +550,12 @@ class AppLocalizationsPt extends AppLocalizations {
       'A permissão de notificações não foi concedida. Talvez os lembretes não sejam entregues.';
 
   @override
+  String get dueTime => 'Hora';
+
+  @override
+  String get clearDueTime => 'Remover hora';
+
+  @override
   String get estimatedDuration => 'Tempo estimado';
 
   @override
@@ -565,7 +571,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get urgentTaskDescription =>
-      'Tarefas urgentes podem usar a tomada de controle por acessibilidade do Android e alertas em tela cheia no computador.';
+      'Tarefas de alta prioridade usam lembretes urgentes, incluindo a tomada de controle por acessibilidade do Android e alertas em tela cheia no desktop.';
 
   @override
   String get enableAccessibility =>

@@ -187,6 +187,14 @@ void main() {
     );
     expect(find.text('每周'), findsOneWidget);
     expect(find.text('每月'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('due-time-button')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('高优先级'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('高优先级任务会使用紧急提醒'), findsOneWidget);
 
     await tester.dragUntilVisible(
       find.text('每周'),

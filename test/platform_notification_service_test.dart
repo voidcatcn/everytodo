@@ -36,7 +36,8 @@ void main() {
         title: '鸿蒙提醒',
         dueDate: DateTime(2027, 1, 1),
         createdAt: DateTime(2026, 12, 1),
-        isUrgent: true,
+        priority: TodoPriority.high,
+        dueMinutes: 9 * 60 + 30,
       );
       final reminder = reminderForTodo(todo, leadMinutes: 10)!;
       await service.schedule(reminder);

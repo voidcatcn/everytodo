@@ -1094,6 +1094,18 @@ abstract class AppLocalizations {
   /// **'Notification permission was not granted. Reminders may not be delivered.'**
   String get notificationPermissionFailed;
 
+  /// No description provided for @dueTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get dueTime;
+
+  /// No description provided for @clearDueTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear time'**
+  String get clearDueTime;
+
   /// No description provided for @estimatedDuration.
   ///
   /// In en, this message translates to:
@@ -1121,7 +1133,7 @@ abstract class AppLocalizations {
   /// No description provided for @urgentTaskDescription.
   ///
   /// In en, this message translates to:
-  /// **'Urgent tasks can use Android accessibility takeover and full-screen desktop alerts.'**
+  /// **'High-priority tasks use urgent reminders, including Android accessibility takeover and full-screen desktop alerts.'**
   String get urgentTaskDescription;
 
   /// No description provided for @enableAccessibility.

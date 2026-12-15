@@ -59,11 +59,11 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
   late TodoCategory _category;
   late TodoPriority _priority;
   late DateTime? _dueDate;
+  late int? _dueMinutes;
   late _RepeatChoice _repeatChoice;
   late int _weekday;
   late int _monthDay;
   late int _estimatedMinutes;
-  late bool _isUrgent;
 
   bool get _isEditing => widget.task != null;
 
@@ -76,12 +76,12 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
     _category = task?.category ?? TodoCategory.inbox;
     _priority = task?.priority ?? TodoPriority.normal;
     _dueDate = task?.dueDate ?? widget.initialDueDate;
+    _dueMinutes = task?.dueMinutes;
     final recurrence = task?.recurrence;
     final seedDate = _dueDate ?? DateTime.now();
     _weekday = recurrence?.weekday ?? seedDate.weekday;
     _monthDay = recurrence?.monthDay ?? seedDate.day;
     _estimatedMinutes = task?.estimatedMinutes ?? 30;
-    _isUrgent = task?.isUrgent ?? false;
     _repeatChoice = switch (recurrence?.type) {
       TodoRecurrenceType.weekly => _RepeatChoice.weekly,
       TodoRecurrenceType.monthly => _RepeatChoice.monthly,
@@ -250,6 +250,15 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                                 })
                                 .toList(growable: false),
                           ),
+                          if (_priority == TodoPriority.high) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              l10n.urgentTaskDescription,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                           const SizedBox(height: 22),
                           MinuteSliderField(
                             label: l10n.estimatedDuration,
@@ -268,17 +277,6 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                             onChanged: (value) {
                               setState(() => _estimatedMinutes = value);
                             },
-                          ),
-                          const SizedBox(height: 12),
-                          SwitchListTile.adaptive(
-                            value: _isUrgent,
-                            onChanged: (value) {
-                              setState(() => _isUrgent = value);
-                            },
-                            contentPadding: EdgeInsets.zero,
-                            secondary: const Icon(Icons.priority_high_rounded),
-                            title: Text(l10n.urgentTask),
-                            subtitle: Text(l10n.urgentTaskDescription),
                           ),
                           const SizedBox(height: 22),
                           _buildScheduleSection(today, tomorrow),
@@ -349,7 +347,10 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                 label: Text(l10n.noDueDate),
                 selected: _dueDate == null,
                 onSelected: (_) {
-                  setState(() => _dueDate = null);
+                  setState(() {
+                    _dueDate = null;
+                    _dueMinutes = null;
+                  });
                 },
               ),
               ChoiceChip(
@@ -397,11 +398,13 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
                   Expanded(
                     child: Text(
                       l10n.nextOccurrence(
-                        friendlyDateLabel(
-                          l10n,
-                          _dueDate ?? today,
-                          localeName: localeName,
-                          relativeTo: today,
+                        _dueDateTimeLabel(
+                          friendlyDateLabel(
+                            l10n,
+                            _dueDate ?? today,
+                            localeName: localeName,
+                            relativeTo: today,
+                          ),
                         ),
                       ),
                       style: theme.textTheme.bodyMedium?.copyWith(
@@ -468,6 +471,30 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
             ),
           ],
         ],
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            OutlinedButton.icon(
+              key: const ValueKey<String>('due-time-button'),
+              onPressed: () => _pickDueTime(today),
+              icon: const Icon(Icons.schedule_rounded),
+              label: Text(
+                _dueMinutes == null
+                    ? l10n.dueTime
+                    : _formatDueTime(context, _dueMinutes!),
+              ),
+            ),
+            if (_dueMinutes != null)
+              IconButton.outlined(
+                tooltip: l10n.clearDueTime,
+                onPressed: () => setState(() => _dueMinutes = null),
+                icon: const Icon(Icons.close_rounded),
+              ),
+          ],
+        ),
         if (recurrence != null) ...[
           const SizedBox(height: 8),
           Text(
@@ -521,6 +548,35 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
     }
   }
 
+  Future<void> _pickDueTime(DateTime today) async {
+    final initialMinutes = _dueMinutes;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: initialMinutes == null
+          ? const TimeOfDay(hour: 9, minute: 0)
+          : TimeOfDay(hour: initialMinutes ~/ 60, minute: initialMinutes % 60),
+      helpText: context.l10n.dueTime,
+      cancelText: context.l10n.actionCancel,
+      confirmText: context.l10n.actionConfirm,
+    );
+    if (picked == null) return;
+    setState(() {
+      _dueDate ??= today;
+      _dueMinutes = picked.hour * 60 + picked.minute;
+    });
+  }
+
+  String _formatDueTime(BuildContext context, int minutes) {
+    return TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60).format(context);
+  }
+
+  String _dueDateTimeLabel(String date) {
+    final minutes = _dueMinutes;
+    return minutes == null
+        ? date
+        : '$date · ${_formatDueTime(context, minutes)}';
+  }
+
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final recurrence = switch (_repeatChoice) {
@@ -538,9 +594,9 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
           category: _category,
           priority: _priority,
           dueDate: dueDate,
+          dueMinutes: dueDate == null ? null : _dueMinutes,
           recurrence: recurrence,
           estimatedMinutes: _estimatedMinutes,
-          isUrgent: _isUrgent,
         ),
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:every_todo/features/settings/application/settings_controller.dart';
 import 'package:every_todo/features/settings/domain/app_settings.dart';
+import 'package:every_todo/features/notifications/domain/todo_reminder.dart';
 import 'package:every_todo/features/todos/application/todo_controller.dart';
 import 'package:every_todo/features/todos/domain/todo_item.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,7 +39,10 @@ void main() {
     'system reminders schedule ahead and notification taps open them',
     (tester) async {
       final now = DateTime(2026, 12, 14, 7);
-      final todo = _todo(dueDate: DateTime(2026, 12, 14));
+      final todo = _todo(
+        dueDate: DateTime(2026, 12, 14),
+        dueMinutes: 9 * 60 + 30,
+      );
       final service = FakeTodoNotificationService(
         systemNotifications: true,
         android: true,
@@ -63,6 +67,10 @@ void main() {
 
       expect(service.permissionRequests, 1);
       expect(service.scheduled.single.todo.id, todo.id);
+      expect(
+        service.scheduled.single.reminderAt,
+        DateTime(2026, 12, 14, 9, 20),
+      );
       expect(controller.currentAlert, isNull);
 
       service.simulateNotificationTap(todo.id);
@@ -218,15 +226,34 @@ void main() {
     expect(service.scheduled, isEmpty);
     expect(controller.currentAlert, isNull);
   });
+
+  test('high priority is urgent and specific time controls the reminder', () {
+    final todo = _todo(
+      dueDate: DateTime(2026, 12, 14),
+      dueMinutes: 14 * 60 + 30,
+      isUrgent: true,
+    );
+
+    final reminder = reminderForTodo(todo, leadMinutes: 25)!;
+
+    expect(todo.isUrgent, isTrue);
+    expect(reminder.isUrgent, isTrue);
+    expect(reminder.reminderAt, DateTime(2026, 12, 14, 14, 5));
+  });
 }
 
-TodoItem _todo({required DateTime dueDate, bool isUrgent = false}) {
+TodoItem _todo({
+  required DateTime dueDate,
+  bool isUrgent = false,
+  int? dueMinutes,
+}) {
   return TodoItem(
     id: 'notification-task',
     title: '提交方案',
     dueDate: dueDate,
+    dueMinutes: dueMinutes,
     createdAt: DateTime(2026, 12, 1),
     estimatedMinutes: 45,
-    isUrgent: isUrgent,
+    priority: isUrgent ? TodoPriority.high : TodoPriority.normal,
   );
 }

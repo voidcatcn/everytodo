@@ -8,9 +8,9 @@ class TodoDraft {
     this.category = TodoCategory.inbox,
     this.priority = TodoPriority.normal,
     this.dueDate,
+    this.dueMinutes,
     this.recurrence,
     this.estimatedMinutes = 30,
-    this.isUrgent = false,
   });
 
   final String title;
@@ -18,7 +18,7 @@ class TodoDraft {
   final TodoCategory category;
   final TodoPriority priority;
   final DateTime? dueDate;
+  final int? dueMinutes;
   final TodoRecurrence? recurrence;
   final int estimatedMinutes;
-  final bool isUrgent;
 }

@@ -22,7 +22,7 @@ Every ToDo combines a task-first, low-distraction workflow with positive feedbac
 
 - Used throughout a busy personal day for quick capture, planning, editing, completion, and review.
 - Operates across phones, desktop computers, Web, Android, iOS, and HarmonyOS.
-- Tasks are categorized, prioritized, dated, annotated, estimated in minutes, and optionally repeating.
+- Tasks are categorized, prioritized, dated, optionally given a specific local time, annotated, estimated in minutes, and optionally repeating.
 - Users search, filter, select multiple tasks, and review today, upcoming, all, and completed views.
 - Reminders use system local notifications on mobile and HarmonyOS, and in-app alerts on desktop.
 - Settings include theme, language, motion intensity, notification timing, haptics, and urgency permissions.
@@ -34,6 +34,7 @@ Every ToDo combines a task-first, low-distraction workflow with positive feedbac
 - Todo and settings data are stored locally. Web uses browser-local storage.
 - Task data must survive normal edits, recurring-task transitions, failed writes, and app restarts without silent loss or duplication.
 - Android urgent reminders may request notification, exact-alarm, full-screen-intent, and accessibility permissions; the accessibility path is limited to emergency takeover behavior.
+- High priority is the single urgent state; there is no separate urgent flag in the current task model.
 - HarmonyOS uses native local notifications and scheduled reminder Agent behavior.
 - Current product terminology includes tasks, estimated duration, urgency, reminders, categories, priorities, recurring tasks, and completion streaks.
 - Notification click deep-link behavior on HarmonyOS and watch-platform support remain open platform work, not confirmed current capabilities.

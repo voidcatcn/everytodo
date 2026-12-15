@@ -550,6 +550,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se concedió permiso para notificaciones. Es posible que los recordatorios no lleguen.';
 
   @override
+  String get dueTime => 'Hora';
+
+  @override
+  String get clearDueTime => 'Borrar hora';
+
+  @override
   String get estimatedDuration => 'Tiempo estimado';
 
   @override
@@ -565,7 +571,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get urgentTaskDescription =>
-      'Las tareas urgentes pueden usar la toma de control por accesibilidad de Android y avisos a pantalla completa en escritorio.';
+      'Las tareas de alta prioridad usan recordatorios urgentes, incluida la toma de control por accesibilidad de Android y los avisos a pantalla completa en escritorio.';
 
   @override
   String get enableAccessibility => 'Activar toma de control por accesibilidad';

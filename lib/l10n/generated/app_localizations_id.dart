@@ -550,6 +550,12 @@ class AppLocalizationsId extends AppLocalizations {
       'Izin notifikasi tidak diberikan. Pengingat mungkin tidak terkirim.';
 
   @override
+  String get dueTime => 'Waktu';
+
+  @override
+  String get clearDueTime => 'Hapus waktu';
+
+  @override
   String get estimatedDuration => 'Perkiraan waktu';
 
   @override
@@ -565,7 +571,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get urgentTaskDescription =>
-      'Tugas mendesak dapat memakai pengambilalihan aksesibilitas Android dan peringatan layar penuh di desktop.';
+      'Tugas prioritas tinggi memakai pengingat mendesak, termasuk pengambilalihan aksesibilitas Android dan peringatan layar penuh di desktop.';
 
   @override
   String get enableAccessibility => 'Aktifkan pengambilalihan aksesibilitas';

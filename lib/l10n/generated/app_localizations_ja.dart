@@ -533,6 +533,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notificationPermissionFailed => '通知の許可がありません。リマインダーが届かない場合があります。';
 
   @override
+  String get dueTime => '時刻';
+
+  @override
+  String get clearDueTime => '時刻をクリア';
+
+  @override
   String get estimatedDuration => '予想所要時間';
 
   @override
@@ -548,7 +554,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get urgentTaskDescription =>
-      '緊急タスクでは Android のアクセシビリティ接管とデスクトップの全画面アラートを使えます。';
+      '優先度「高」のタスクは緊急リマインダーを使用し、Android のアクセシビリティによる自動起動とデスクトップの全画面通知を利用できます。';
 
   @override
   String get enableAccessibility => 'アクセシビリティ接管を有効にする';

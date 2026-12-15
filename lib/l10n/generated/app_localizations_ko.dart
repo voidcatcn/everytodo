@@ -535,6 +535,12 @@ class AppLocalizationsKo extends AppLocalizations {
       '알림 권한이 허용되지 않았어요. 알림이 도착하지 않을 수 있어요.';
 
   @override
+  String get dueTime => '시간';
+
+  @override
+  String get clearDueTime => '시간 지우기';
+
+  @override
   String get estimatedDuration => '예상 소요 시간';
 
   @override
@@ -550,7 +556,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get urgentTaskDescription =>
-      '긴급 할 일은 Android 접근성 전환과 데스크톱 전체 화면 알림을 사용할 수 있어요.';
+      '높은 우선순위 작업은 긴급 알림을 사용하며 Android 접근성 인수와 데스크톱 전체 화면 알림을 지원합니다.';
 
   @override
   String get enableAccessibility => '접근성 전환 켜기';

@@ -12,7 +12,7 @@ Every ToDo 是一个使用 Flutter 构建的跨平台待办应用。它以 Mater
 - 任务新增、编辑、删除、完成与撤销
 - 长按进入批量选择，底部操作框支持全选和批量删除
 - 分类、优先级、日期、备注
-- 预计耗时与紧急任务标记；耗时使用无级分钟滑块并支持数字输入
+- 预计耗时、具体时间与高优先级紧急提醒；耗时使用无级分钟滑块并支持数字输入
 - 每周指定星期、每月指定日期的重复任务，完成后自动生成下一次
 - 搜索与分类筛选
 - 顶部即时显示今日进度与连续完成天数
@@ -134,7 +134,7 @@ flutter build web --release --no-web-resources-cdn
 当前仓库已通过：
 
 - `flutter analyze`：0 个问题
-- `flutter test`：68 项测试全部通过
+- `flutter test`：73 项测试全部通过
 - `flutter build web --release --no-web-resources-cdn`：构建成功
 - `flutter build windows --release`：构建成功
 - OSV 扫描：74 个托管 Pub 包与 65 个 npm 包，0 个已知漏洞

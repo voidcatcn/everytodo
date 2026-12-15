@@ -159,9 +159,9 @@ class TodoController extends ChangeNotifier {
       category: draft.category,
       priority: draft.priority,
       dueDate: draft.dueDate?.dateOnly,
+      dueMinutes: draft.dueDate == null ? null : draft.dueMinutes,
       recurrence: draft.recurrence,
       estimatedMinutes: draft.estimatedMinutes,
-      isUrgent: draft.isUrgent,
       createdAt: now,
     );
     _todos = <TodoItem>[todo, ..._todos];
@@ -178,10 +178,10 @@ class TodoController extends ChangeNotifier {
         category: draft.category,
         priority: draft.priority,
         dueDate: draft.dueDate?.dateOnly,
+        dueMinutes: draft.dueDate == null ? null : draft.dueMinutes,
         recurrence: draft.recurrence,
         recurrenceSourceId: null,
         estimatedMinutes: draft.estimatedMinutes,
-        isUrgent: draft.isUrgent,
       ),
     );
   }
@@ -221,10 +221,10 @@ class TodoController extends ChangeNotifier {
         category: current.category,
         priority: current.priority,
         dueDate: recurrence.nextOccurrence(recurrenceBase),
+        dueMinutes: current.dueMinutes,
         recurrence: recurrence,
         recurrenceSourceId: current.id,
         estimatedMinutes: current.estimatedMinutes,
-        isUrgent: current.isUrgent,
         createdAt: now,
       );
     }
@@ -367,6 +367,10 @@ class TodoController extends ChangeNotifier {
     if (aDue != null && bDue != null) {
       final dateComparison = aDue.compareTo(bDue);
       if (dateComparison != 0) return dateComparison;
+      final timeComparison = (a.dueMinutes ?? 24 * 60).compareTo(
+        b.dueMinutes ?? 24 * 60,
+      );
+      if (timeComparison != 0) return timeComparison;
     } else if (aDue != null) {
       return -1;
     } else if (bDue != null) {

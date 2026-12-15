@@ -548,6 +548,12 @@ class AppLocalizationsHi extends AppLocalizations {
       'सूचना की अनुमति नहीं मिली। रिमाइंडर न पहुँचें.';
 
   @override
+  String get dueTime => 'समय';
+
+  @override
+  String get clearDueTime => 'समय हटाएँ';
+
+  @override
   String get estimatedDuration => 'अनुमानित समय';
 
   @override
@@ -563,7 +569,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get urgentTaskDescription =>
-      'ज़रूरी काम Android एक्सेसिबिलिटी टेकओवर और डेस्कटॉप पर फ़ुल-स्क्रीन अलर्ट का उपयोग कर सकते हैं।';
+      'उच्च प्राथमिकता वाले कार्य तत्काल अनुस्मारक का उपयोग करते हैं, जिनमें Android सुलभता टेकओवर और डेस्कटॉप पर पूर्ण-स्क्रीन अलर्ट शामिल हैं।';
 
   @override
   String get enableAccessibility => 'एक्सेसिबिलिटी टेकओवर चालू करें';

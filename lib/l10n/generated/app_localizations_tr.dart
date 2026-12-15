@@ -548,6 +548,12 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bildirim izni verilmedi. Hatırlatıcılar ulaşmayabilir.';
 
   @override
+  String get dueTime => 'Saat';
+
+  @override
+  String get clearDueTime => 'Saati kaldır';
+
+  @override
   String get estimatedDuration => 'Tahmini süre';
 
   @override
@@ -563,7 +569,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get urgentTaskDescription =>
-      'Acil görevler Android erişilebilirlik devralmasını ve masaüstünde tam ekran uyarıyı kullanabilir.';
+      'Yüksek öncelikli görevler; Android erişilebilirlik devralması ve masaüstünde tam ekran uyarılar dahil olmak üzere acil hatırlatıcılar kullanır.';
 
   @override
   String get enableAccessibility => 'Erişilebilirlik devralmasını aç';

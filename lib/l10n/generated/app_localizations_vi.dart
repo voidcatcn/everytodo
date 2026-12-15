@@ -548,6 +548,12 @@ class AppLocalizationsVi extends AppLocalizations {
       'Quyền thông báo chưa được cấp. Nhắc việc có thể không đến.';
 
   @override
+  String get dueTime => 'Giờ';
+
+  @override
+  String get clearDueTime => 'Xóa giờ';
+
+  @override
   String get estimatedDuration => 'Thời gian dự kiến';
 
   @override
@@ -563,7 +569,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get urgentTaskDescription =>
-      'Công việc khẩn cấp có thể dùng quyền trợ năng Android và cảnh báo toàn màn hình trên máy tính.';
+      'Công việc có ưu tiên cao dùng nhắc việc khẩn cấp, gồm tiếp quản bằng trợ năng Android và cảnh báo toàn màn hình trên máy tính.';
 
   @override
   String get enableAccessibility => 'Bật tiếp quản bằng trợ năng';

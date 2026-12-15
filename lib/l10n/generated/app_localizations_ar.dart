@@ -547,6 +547,12 @@ class AppLocalizationsAr extends AppLocalizations {
       'لم يتم منح إذن الإشعارات. قد لا تصل التذكيرات.';
 
   @override
+  String get dueTime => 'الوقت';
+
+  @override
+  String get clearDueTime => 'مسح الوقت';
+
+  @override
   String get estimatedDuration => 'الوقت المتوقع';
 
   @override
@@ -562,7 +568,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get urgentTaskDescription =>
-      'يمكن للمهام العاجلة استخدام التحكم عبر إمكانية الوصول في Android وتنبيه بملء الشاشة على سطح المكتب.';
+      'تستخدم المهام ذات الأولوية العالية تذكيرات عاجلة، بما في ذلك التحكم عبر إمكانية الوصول في Android والتنبيه بملء الشاشة على سطح المكتب.';
 
   @override
   String get enableAccessibility => 'تفعيل التحكم عبر إمكانية الوصول';

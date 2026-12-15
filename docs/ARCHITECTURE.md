@@ -54,7 +54,8 @@ Every ToDo 的核心目标不是把全部逻辑塞进页面，而是把“任务
 
 `lib/features/notifications`
 
-- 任务只有日期精度，因此提醒时间固定为任务日期当天本地 `09:00` 再减去提前分钟数
+- 任务可设置具体本地时间；未设置时间时沿用当天 `09:00`，再减去提前分钟数
+- 高优先级就是紧急任务，不再维护独立的紧急标记字段；旧 `isUrgent` 数据在加载时迁移为高优先级
 - Android / iOS 使用 `flutter_local_notifications` 安排系统本地通知，并回传点击 payload
 - HarmonyOS 通过本地原生插件安排系统本地通知与一次性 reminder Agent
 - 桌面端检测到提醒后只通过 `HomeShell` 显示应用内通知，不注册系统通知

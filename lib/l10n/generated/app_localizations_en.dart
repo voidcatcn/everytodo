@@ -549,6 +549,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Notification permission was not granted. Reminders may not be delivered.';
 
   @override
+  String get dueTime => 'Time';
+
+  @override
+  String get clearDueTime => 'Clear time';
+
+  @override
   String get estimatedDuration => 'Estimated time';
 
   @override
@@ -564,7 +570,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get urgentTaskDescription =>
-      'Urgent tasks can use Android accessibility takeover and full-screen desktop alerts.';
+      'High-priority tasks use urgent reminders, including Android accessibility takeover and full-screen desktop alerts.';
 
   @override
   String get enableAccessibility => 'Enable accessibility takeover';

@@ -1,4 +1,3 @@
-import '../../../core/utils/date_time_x.dart';
 import 'todo_recurrence.dart';
 
 enum TodoCategory { inbox, personal, work, health, study }
@@ -16,11 +15,11 @@ class TodoItem {
     this.category = TodoCategory.inbox,
     this.priority = TodoPriority.normal,
     this.dueDate,
+    this.dueMinutes,
     this.completedAt,
     this.recurrence,
     this.recurrenceSourceId,
     this.estimatedMinutes = 30,
-    this.isUrgent = false,
   });
 
   final String id;
@@ -29,19 +28,39 @@ class TodoItem {
   final TodoCategory category;
   final TodoPriority priority;
   final DateTime? dueDate;
+  final int? dueMinutes;
   final DateTime createdAt;
   final DateTime? completedAt;
   final TodoRecurrence? recurrence;
   final String? recurrenceSourceId;
   final int estimatedMinutes;
-  final bool isUrgent;
 
   bool get isCompleted => completedAt != null;
   bool get repeats => recurrence != null;
+  bool get isUrgent => priority == TodoPriority.high;
+
+  DateTime? get dueAt {
+    final date = dueDate;
+    final minutes = dueMinutes;
+    if (date == null || minutes == null) return null;
+    return DateTime(
+      date.year,
+      date.month,
+      date.day,
+      minutes ~/ 60,
+      minutes % 60,
+    );
+  }
+
+  DateTime? get dueDeadline {
+    final date = dueDate;
+    if (date == null) return null;
+    return dueAt ?? DateTime(date.year, date.month, date.day, 23, 59, 59, 999);
+  }
 
   bool isOverdue(DateTime now) {
-    final due = dueDate;
-    return !isCompleted && due != null && due.dateOnly.isBefore(now.dateOnly);
+    final deadline = dueDeadline;
+    return !isCompleted && deadline != null && deadline.isBefore(now);
   }
 
   TodoItem copyWith({
@@ -51,11 +70,11 @@ class TodoItem {
     TodoCategory? category,
     TodoPriority? priority,
     Object? dueDate = _unset,
+    Object? dueMinutes = _unset,
     Object? completedAt = _unset,
     Object? recurrence = _unset,
     Object? recurrenceSourceId = _unset,
     int? estimatedMinutes,
-    bool? isUrgent,
   }) {
     return TodoItem(
       id: id ?? this.id,
@@ -64,6 +83,9 @@ class TodoItem {
       category: category ?? this.category,
       priority: priority ?? this.priority,
       dueDate: identical(dueDate, _unset) ? this.dueDate : dueDate as DateTime?,
+      dueMinutes: identical(dueMinutes, _unset)
+          ? this.dueMinutes
+          : dueMinutes as int?,
       createdAt: createdAt,
       completedAt: identical(completedAt, _unset)
           ? this.completedAt
@@ -75,7 +97,6 @@ class TodoItem {
           ? this.recurrenceSourceId
           : recurrenceSourceId as String?,
       estimatedMinutes: estimatedMinutes ?? this.estimatedMinutes,
-      isUrgent: isUrgent ?? this.isUrgent,
     );
   }
 
@@ -86,17 +107,18 @@ class TodoItem {
     'category': category.name,
     'priority': priority.name,
     'dueDate': dueDate?.toIso8601String(),
+    'dueMinutes': dueMinutes,
     'createdAt': createdAt.toIso8601String(),
     'completedAt': completedAt?.toIso8601String(),
     'recurrence': recurrence?.toJson(),
     'recurrenceSourceId': recurrenceSourceId,
     'estimatedMinutes': estimatedMinutes,
-    'isUrgent': isUrgent,
   };
 
   factory TodoItem.fromJson(Map<String, dynamic> json) {
     final categoryName = json['category'] as String?;
     final priorityName = json['priority'] as String?;
+    final legacyUrgent = json['isUrgent'] == true;
     final recurrenceJson = json['recurrence'];
 
     return TodoItem(
@@ -107,11 +129,14 @@ class TodoItem {
         (value) => value.name == categoryName,
         orElse: () => TodoCategory.inbox,
       ),
-      priority: TodoPriority.values.firstWhere(
-        (value) => value.name == priorityName,
-        orElse: () => TodoPriority.normal,
-      ),
+      priority: legacyUrgent
+          ? TodoPriority.high
+          : TodoPriority.values.firstWhere(
+              (value) => value.name == priorityName,
+              orElse: () => TodoPriority.normal,
+            ),
       dueDate: _tryParseDate(json['dueDate']),
+      dueMinutes: _tryParseDueMinutes(json['dueMinutes']),
       createdAt: _tryParseDate(json['createdAt']) ?? DateTime.now(),
       completedAt: _tryParseDate(json['completedAt']),
       recurrence: recurrenceJson is Map<String, dynamic>
@@ -123,9 +148,13 @@ class TodoItem {
       estimatedMinutes: json['estimatedMinutes'] is int
           ? json['estimatedMinutes'] as int
           : 30,
-      isUrgent: json['isUrgent'] is bool ? json['isUrgent'] as bool : false,
     );
   }
+}
+
+int? _tryParseDueMinutes(Object? value) {
+  if (value is! int || value < 0 || value >= 24 * 60) return null;
+  return value;
 }
 
 DateTime? _tryParseDate(Object? value) {

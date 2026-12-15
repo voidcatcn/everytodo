@@ -27,7 +27,7 @@ void main() {
           title: '立即处理线上故障',
           dueDate: DateTime(2026, 12, 14),
           createdAt: DateTime(2026, 12, 1),
-          isUrgent: true,
+          priority: TodoPriority.high,
         ),
       ]),
     );

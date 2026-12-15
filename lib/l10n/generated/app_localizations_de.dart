@@ -552,6 +552,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Benachrichtigungsberechtigung wurde nicht erteilt. Erinnerungen kommen möglicherweise nicht an.';
 
   @override
+  String get dueTime => 'Uhrzeit';
+
+  @override
+  String get clearDueTime => 'Uhrzeit entfernen';
+
+  @override
   String get estimatedDuration => 'Geschätzte Dauer';
 
   @override
@@ -567,7 +573,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get urgentTaskDescription =>
-      'Dringende Aufgaben können die Android-Bedienungshilfe und einen bildschirmfüllenden Desktop-Hinweis verwenden.';
+      'Aufgaben mit hoher Priorität verwenden dringende Erinnerungen, einschließlich Android-Bedienungshilfe und bildschirmfüllender Desktop-Hinweise.';
 
   @override
   String get enableAccessibility => 'Bedienungshilfe aktivieren';

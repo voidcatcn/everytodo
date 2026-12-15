@@ -528,6 +528,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notificationPermissionFailed => '通知权限未开启，任务提醒可能无法送达。';
 
   @override
+  String get dueTime => '具体时间';
+
+  @override
+  String get clearDueTime => '清除时间';
+
+  @override
   String get estimatedDuration => '预计耗时';
 
   @override
@@ -542,7 +548,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get urgentTask => '紧急任务';
 
   @override
-  String get urgentTaskDescription => '紧急任务可使用 Android 无障碍霸屏和桌面全屏提醒。';
+  String get urgentTaskDescription =>
+      '高优先级任务会使用紧急提醒，并可使用 Android 无障碍霸屏和桌面全屏提醒。';
 
   @override
   String get enableAccessibility => '开启无障碍霸屏';
@@ -1090,6 +1097,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get notificationPermissionFailed => '通知權限未開啟，任務提醒可能無法送達。';
 
   @override
+  String get dueTime => '具體時間';
+
+  @override
+  String get clearDueTime => '清除時間';
+
+  @override
   String get estimatedDuration => '預計耗時';
 
   @override
@@ -1104,7 +1117,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get urgentTask => '緊急任務';
 
   @override
-  String get urgentTaskDescription => '緊急任務可使用 Android 無障礙接管與桌面全螢幕提醒。';
+  String get urgentTaskDescription =>
+      '高優先順序任務會使用緊急提醒，並可使用 Android 無障礙接管與桌面全螢幕提醒。';
 
   @override
   String get enableAccessibility => '開啟無障礙接管';

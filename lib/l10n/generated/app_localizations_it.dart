@@ -549,6 +549,12 @@ class AppLocalizationsIt extends AppLocalizations {
       'Il permesso per le notifiche non è stato concesso. I promemoria potrebbero non arrivare.';
 
   @override
+  String get dueTime => 'Ora';
+
+  @override
+  String get clearDueTime => 'Rimuovi ora';
+
+  @override
   String get estimatedDuration => 'Tempo stimato';
 
   @override
@@ -564,7 +570,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get urgentTaskDescription =>
-      'Le attività urgenti possono usare il controllo tramite accessibilità Android e un avviso a schermo intero sul computer.';
+      'Le attività ad alta priorità usano promemoria urgenti, inclusa la presa in carico tramite accessibilità Android e gli avvisi a schermo intero su desktop.';
 
   @override
   String get enableAccessibility => 'Attiva il controllo tramite accessibilità';

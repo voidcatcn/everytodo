@@ -551,6 +551,12 @@ class AppLocalizationsRu extends AppLocalizations {
       'Разрешение на уведомления не предоставлено. Напоминания могут не прийти.';
 
   @override
+  String get dueTime => 'Время';
+
+  @override
+  String get clearDueTime => 'Убрать время';
+
+  @override
   String get estimatedDuration => 'Ожидаемое время';
 
   @override
@@ -566,7 +572,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get urgentTaskDescription =>
-      'Для срочных задач можно включить перехват через специальные возможности Android и полноэкранное напоминание на компьютере.';
+      'Задачи с высоким приоритетом используют срочные напоминания, включая перехват через специальные возможности Android и полноэкранные уведомления на компьютере.';
 
   @override
   String get enableAccessibility => 'Включить перехват через спец. возможности';

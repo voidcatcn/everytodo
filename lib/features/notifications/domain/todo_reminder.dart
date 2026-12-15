@@ -1,7 +1,7 @@
 import '../../todos/domain/todo_item.dart';
 
-/// Task dates currently have day precision. Reminders use 09:00 local time on
-/// that date, then subtract the user's lead time.
+/// Reminders use the task's specific local time when set. Date-only tasks keep
+/// the existing 09:00 convention, then subtract the user's lead time.
 const int todoReminderHour = 9;
 
 class TodoReminder {
@@ -18,11 +18,13 @@ TodoReminder? reminderForTodo(TodoItem todo, {required int leadMinutes}) {
   final dueDate = todo.dueDate;
   if (dueDate == null) return null;
 
+  final dueMinutes = todo.dueMinutes;
   final dueAt = DateTime(
     dueDate.year,
     dueDate.month,
     dueDate.day,
-    todoReminderHour,
+    dueMinutes == null ? todoReminderHour : dueMinutes ~/ 60,
+    dueMinutes == null ? 0 : dueMinutes % 60,
   );
   return TodoReminder(
     todo: todo,

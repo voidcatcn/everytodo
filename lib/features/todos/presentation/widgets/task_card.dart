@@ -130,19 +130,9 @@ class _TaskCardState extends State<TaskCard> {
                                     : Icons.schedule_rounded,
                                 label: overdue
                                     ? l10n.overdueDate(
-                                        friendlyDateLabel(
-                                          l10n,
-                                          dueDate,
-                                          localeName: l10n.localeName,
-                                          relativeTo: widget.now,
-                                        ),
+                                        _dueDateLabel(context, l10n, dueDate),
                                       )
-                                    : friendlyDateLabel(
-                                        l10n,
-                                        dueDate,
-                                        localeName: l10n.localeName,
-                                        relativeTo: widget.now,
-                                      ),
+                                    : _dueDateLabel(context, l10n, dueDate),
                                 background: overdue
                                     ? scheme.errorContainer
                                     : scheme.surfaceContainerHighest,
@@ -185,6 +175,26 @@ class _TaskCardState extends State<TaskCard> {
         ),
       ),
     );
+  }
+
+  String _dueDateLabel(
+    BuildContext context,
+    AppLocalizations l10n,
+    DateTime dueDate,
+  ) {
+    final date = friendlyDateLabel(
+      l10n,
+      dueDate,
+      localeName: l10n.localeName,
+      relativeTo: widget.now,
+    );
+    final minutes = widget.todo.dueMinutes;
+    if (minutes == null) return date;
+    final time = TimeOfDay(
+      hour: minutes ~/ 60,
+      minute: minutes % 60,
+    ).format(context);
+    return '$date · $time';
   }
 }
 

@@ -17,9 +17,10 @@ void main() {
           title: 'Weekly review',
           createdAt: DateTime(2026, 12, 1),
           dueDate: DateTime(2026, 12, 9),
+          dueMinutes: 9 * 60 + 15,
           recurrence: TodoRecurrence.weekly(DateTime.wednesday),
+          priority: TodoPriority.high,
           estimatedMinutes: 45,
-          isUrgent: true,
         ),
       ]);
       final controller = TodoController(
@@ -45,6 +46,7 @@ void main() {
       );
       expect(next.estimatedMinutes, 45);
       expect(next.isUrgent, isTrue);
+      expect(next.dueMinutes, 9 * 60 + 15);
 
       controller.undoCompletion(
         'weekly',

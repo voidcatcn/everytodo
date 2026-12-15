@@ -550,6 +550,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'L’autorisation de notification n’a pas été accordée. Les rappels risquent de ne pas arriver.';
 
   @override
+  String get dueTime => 'Heure';
+
+  @override
+  String get clearDueTime => 'Effacer l’heure';
+
+  @override
   String get estimatedDuration => 'Durée estimée';
 
   @override
@@ -565,7 +571,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get urgentTaskDescription =>
-      'Les tâches urgentes peuvent utiliser la prise de contrôle par accessibilité Android et une alerte plein écran sur ordinateur.';
+      'Les tâches de haute priorité utilisent des rappels urgents, notamment la prise de contrôle par accessibilité Android et les alertes plein écran sur ordinateur.';
 
   @override
   String get enableAccessibility =>
