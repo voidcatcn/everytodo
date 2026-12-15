@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:desktop_multi_window/desktop_multi_window.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -13,6 +16,13 @@ const WindowMethodChannel _overlayEventChannel = WindowMethodChannel(
   mode: ChannelMode.unidirectional,
 );
 
+const MethodChannel _nativeOverlayChannel = MethodChannel(
+  'every_todo/desktop_overlay_native',
+);
+
+// Structural transparency for non-Windows desktop hosts, not a UI color role.
+const Color _transparentWindowColor = Color.fromARGB(0, 0, 0, 0);
+
 Future<void> runDesktopReminderOverlay(
   WindowController controller,
   DesktopReminderOverlayPayload payload,
@@ -20,17 +30,26 @@ Future<void> runDesktopReminderOverlay(
   runApp(DesktopReminderOverlayApp(payload: payload));
   WidgetsBinding.instance.addPostFrameCallback((_) async {
     await _safeWindowCall(windowManager.ensureInitialized);
-    await _safeWindowCall(windowManager.waitUntilReadyToShow);
     await _safeWindowCall(windowManager.setAsFrameless);
+    if (defaultTargetPlatform != TargetPlatform.windows) {
+      await _safeWindowCall(
+        () => windowManager.setBackgroundColor(_transparentWindowColor),
+      );
+    }
     await _safeWindowCall(
       () => windowManager.setSize(
-        payload.urgent ? const Size(960, 640) : const Size(420, 204),
+        payload.urgent ? const Size(960, 640) : const Size(420, 148),
       ),
     );
     await _safeWindowCall(() => windowManager.setAlwaysOnTop(true));
-    await _safeWindowCall(() => windowManager.setSkipTaskbar(true));
     await _safeWindowCall(() => windowManager.setResizable(false));
     await _safeWindowCall(() => windowManager.setMovable(false));
+    await _safeWindowCall(
+      () => _nativeOverlayChannel.invokeMethod<void>(
+        'shapeCard',
+        <String, Object?>{'urgent': payload.urgent, 'radius': 28},
+      ),
+    );
     if (payload.urgent) {
       await _safeWindowCall(() => windowManager.setFullScreen(true));
       await _safeWindowCall(windowManager.show);
@@ -123,83 +142,71 @@ class _ToastReminderOverlayState extends State<_ToastReminderOverlay> {
       duration: motion.standard,
       curve: motion.enterCurve,
       child: Material(
-        color: scheme.surfaceContainerLow,
-        child: SizedBox.expand(
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Material(
-              color: scheme.surfaceContainerHigh,
-              elevation: 5,
-              shadowColor: scheme.shadow,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(28),
-                side: BorderSide(color: scheme.outlineVariant),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(18, 16, 14, 12),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
+        color: scheme.surfaceContainerHigh,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(28),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 14, 14, 12),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _OverlayIconBubble(
+                    icon: Icons.notifications_active_rounded,
+                    background: scheme.primaryContainer,
+                    foreground: scheme.onPrimaryContainer,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _OverlayIconBubble(
-                          icon: Icons.notifications_active_rounded,
-                          background: scheme.primaryContainer,
-                          foreground: scheme.onPrimaryContainer,
+                        Text(
+                          payload.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium,
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                payload.title,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.titleMedium,
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                payload.detail,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
+                        const SizedBox(height: 3),
+                        Text(
+                          payload.detail,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        TextButton(
-                          style: TextButton.styleFrom(
-                            minimumSize: const Size(0, 44),
-                          ),
-                          onPressed: () => _send('dismiss'),
-                          child: Text(payload.laterLabel),
-                        ),
-                        const SizedBox(width: 6),
-                        FilledButton.tonal(
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size(0, 44),
-                          ),
-                          onPressed: () => _send('open'),
-                          child: Text(payload.primaryLabel),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ),
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
+                    onPressed: () => _send('dismiss'),
+                    child: Text(payload.laterLabel),
+                  ),
+                  const SizedBox(width: 6),
+                  FilledButton.tonal(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                    ),
+                    onPressed: () => _send('open'),
+                    child: Text(payload.primaryLabel),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

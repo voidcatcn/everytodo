@@ -19,10 +19,14 @@ void main() {
     final macos = File('macos/Runner/MainFlutterWindow.swift')
         .readAsStringSync();
     final linux = File('linux/runner/my_application.cc').readAsStringSync();
+    final cmake = File('windows/runner/CMakeLists.txt').readAsStringSync();
+    final overlayPlugin = File('windows/runner/desktop_overlay_plugin.cpp')
+        .readAsStringSync();
     final pubspec = File('pubspec.yaml').readAsStringSync();
 
     expect(windows, contains('DesktopMultiWindowSetWindowCreatedCallback'));
     expect(windows, contains('RegisterPlugins'));
+    expect(windows, contains('RegisterEveryTodoDesktopOverlayPlugin'));
     expect(
       macos,
       contains('FlutterMultiWindowPlugin.setOnWindowCreatedCallback'),
@@ -33,6 +37,10 @@ void main() {
       contains('desktop_multi_window_plugin_set_window_created_callback'),
     );
     expect(linux, contains('fl_register_plugins'));
+    expect(cmake, contains('desktop_overlay_plugin.cpp'));
+    expect(overlayPlugin, contains('CreateRoundRectRgn'));
+    expect(overlayPlugin, contains('SetWindowRgn'));
+    expect(overlayPlugin, contains('WS_EX_TOOLWINDOW'));
     expect(pubspec, contains('desktop_multi_window: ^0.3.1'));
     expect(pubspec, contains('window_manager: ^0.5.2'));
   });

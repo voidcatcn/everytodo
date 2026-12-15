@@ -60,6 +60,7 @@ Every ToDo 的核心目标不是把全部逻辑塞进页面，而是把“任务
 - HarmonyOS 通过本地原生插件安排系统本地通知与一次性 reminder Agent
 - 桌面端通过独立置顶 Flutter 窗口在屏幕左上角显示提醒，不注册系统通知；平台不支持独立窗口时才回退到 `HomeShell` 应用内提醒
 - 普通桌面提醒不抢焦点，紧急任务会切换到覆盖整个屏幕的置顶窗口
+- 普通提醒窗口只覆盖消息卡片本身；Windows 使用原生圆角窗口区域塑造透明背景，卡片外没有额外碰撞区
 - 同一任务、同一计划日期在进程内只展示一次；完成或删除任务会使待展示提醒失效
 - Android 紧急通知使用全屏 Intent；无障碍服务识别本应用标记后启动 Activity，并通过 MethodChannel 交回 Flutter
 - 所有平台行为由 `TodoNotificationService` 隔离，Controller 不依赖插件类型
