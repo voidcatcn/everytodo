@@ -24,7 +24,7 @@ Every ToDo combines a task-first, low-distraction workflow with positive feedbac
 - Operates across phones, desktop computers, Web, Android, iOS, and HarmonyOS.
 - Tasks are categorized, prioritized, dated, optionally given a specific local time, annotated, estimated in minutes, and optionally repeating.
 - Users search, filter, select multiple tasks, and review today, upcoming, all, and completed views.
-- Reminders use system local notifications on mobile and HarmonyOS, and in-app alerts on desktop.
+- Reminders use system local notifications on mobile and HarmonyOS, and screen-level desktop overlays without system notifications on Windows, macOS, and Linux.
 - Settings include theme, language, motion intensity, notification timing, haptics, and urgency permissions.
 
 ## Capabilities and Constraints

@@ -1,6 +1,8 @@
 import 'package:every_todo/features/notifications/application/todo_notification_controller.dart';
+import 'package:every_todo/features/notifications/data/desktop_overlay_coordinator_contract.dart';
 import 'package:every_todo/features/notifications/domain/todo_notification_service.dart';
 import 'package:every_todo/features/notifications/domain/todo_reminder.dart';
+import 'package:every_todo/features/notifications/presentation/desktop_reminder_overlay_payload.dart';
 import 'package:every_todo/features/settings/application/settings_controller.dart';
 import 'package:every_todo/features/settings/domain/app_settings.dart';
 import 'package:every_todo/features/settings/domain/settings_repository.dart';
@@ -164,4 +166,39 @@ TodoNotificationController buildTestNotificationController(
     notificationService: notificationService ?? FakeTodoNotificationService(),
     now: now,
   );
+}
+
+class FakeDesktopReminderOverlayCoordinator
+    implements DesktopReminderOverlayCoordinator {
+  FakeDesktopReminderOverlayCoordinator({this.isSupported = false});
+
+  DesktopReminderOverlayActionHandler? _handler;
+  final List<DesktopReminderOverlayPayload> shown =
+      <DesktopReminderOverlayPayload>[];
+  int hideCalls = 0;
+
+  @override
+  final bool isSupported;
+
+  @override
+  void setActionHandler(DesktopReminderOverlayActionHandler? handler) {
+    _handler = handler;
+  }
+
+  @override
+  Future<void> initialize() async {}
+
+  @override
+  Future<void> show(DesktopReminderOverlayPayload payload) async {
+    shown.add(payload);
+  }
+
+  @override
+  Future<void> hide() async {
+    hideCalls++;
+  }
+
+  void simulateAction(String todoId, {required bool openTask}) {
+    _handler?.call(todoId, openTask);
+  }
 }

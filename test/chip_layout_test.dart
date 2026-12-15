@@ -1,5 +1,6 @@
 import 'package:every_todo/app/every_todo_app.dart';
 import 'package:every_todo/features/notifications/application/todo_notification_controller.dart';
+import 'package:every_todo/features/notifications/data/desktop_overlay_coordinator_contract.dart';
 import 'package:every_todo/features/settings/application/settings_controller.dart';
 import 'package:every_todo/features/settings/domain/app_settings.dart';
 import 'package:every_todo/features/todos/application/todo_controller.dart';
@@ -27,6 +28,7 @@ void main() {
     await todos.initialize();
     await settings.initialize();
     final notifications = buildTestNotificationController(todos, settings);
+    final desktopOverlay = FakeDesktopReminderOverlayCoordinator();
 
     await tester.pumpWidget(
       MultiProvider(
@@ -35,6 +37,9 @@ void main() {
           ChangeNotifierProvider<SettingsController>.value(value: settings),
           ChangeNotifierProvider<TodoNotificationController>.value(
             value: notifications,
+          ),
+          Provider<DesktopReminderOverlayCoordinator>.value(
+            value: desktopOverlay,
           ),
         ],
         child: const EveryTodoApp(),

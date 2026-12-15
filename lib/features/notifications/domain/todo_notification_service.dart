@@ -5,7 +5,7 @@ typedef TodoNotificationTapHandler = void Function(String todoId);
 typedef UrgentLaunchHandler = void Function();
 
 /// Platform boundary for reminders. Mobile systems use native notifications;
-/// desktop systems deliberately stay inside the app.
+/// desktop systems use screen-level app overlays without system notifications.
 abstract interface class TodoNotificationService {
   bool get supportsSystemNotifications;
   bool get supportsUrgentPermissions;

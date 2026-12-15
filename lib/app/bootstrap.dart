@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../features/notifications/application/todo_notification_controller.dart';
+import '../features/notifications/data/desktop_overlay_coordinator.dart';
 import '../features/settings/application/settings_controller.dart';
 import '../features/settings/data/shared_preferences_settings_repository.dart';
 import '../features/todos/application/todo_controller.dart';
@@ -23,6 +24,8 @@ Future<void> bootstrap() async {
     todoController,
     settingsController,
   );
+  final desktopOverlayCoordinator = createDesktopReminderOverlayCoordinator();
+  await desktopOverlayCoordinator.initialize();
 
   await Future.wait<void>([
     settingsController.initialize(),
@@ -38,6 +41,9 @@ Future<void> bootstrap() async {
         ChangeNotifierProvider<TodoController>.value(value: todoController),
         ChangeNotifierProvider<TodoNotificationController>.value(
           value: notificationController,
+        ),
+        Provider<DesktopReminderOverlayCoordinator>.value(
+          value: desktopOverlayCoordinator,
         ),
       ],
       child: const EveryTodoApp(),

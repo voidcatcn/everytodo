@@ -58,7 +58,8 @@ Every ToDo 的核心目标不是把全部逻辑塞进页面，而是把“任务
 - 高优先级就是紧急任务，不再维护独立的紧急标记字段；旧 `isUrgent` 数据在加载时迁移为高优先级
 - Android / iOS 使用 `flutter_local_notifications` 安排系统本地通知，并回传点击 payload
 - HarmonyOS 通过本地原生插件安排系统本地通知与一次性 reminder Agent
-- 桌面端检测到提醒后只通过 `HomeShell` 显示应用内通知，不注册系统通知
+- 桌面端通过独立置顶 Flutter 窗口在屏幕左上角显示提醒，不注册系统通知；平台不支持独立窗口时才回退到 `HomeShell` 应用内提醒
+- 普通桌面提醒不抢焦点，紧急任务会切换到覆盖整个屏幕的置顶窗口
 - 同一任务、同一计划日期在进程内只展示一次；完成或删除任务会使待展示提醒失效
 - Android 紧急通知使用全屏 Intent；无障碍服务识别本应用标记后启动 Activity，并通过 MethodChannel 交回 Flutter
 - 所有平台行为由 `TodoNotificationService` 隔离，Controller 不依赖插件类型

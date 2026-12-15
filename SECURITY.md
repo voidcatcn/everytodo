@@ -15,7 +15,7 @@ Every ToDo is a local-first task application.
 
 Checked on 2026-12-14:
 
-- 74 hosted Pub packages scanned against the OSV query API; 2 local path plugins reviewed from source
+- 82 hosted Pub packages scanned against the OSV query API; 2 local path plugins reviewed from source
 - 65 npm packages audited with `npm audit --omit=dev`
 - 0 known vulnerabilities reported
 - `npm audit` reports 0 vulnerabilities for runtime and development dependencies
@@ -43,7 +43,7 @@ For a full advisory scan, submit the resolved Pub package versions to the OSV AP
 - Android notification scheduling uses the local `flutter_local_notifications` plugin only.
 - Android urgent notification payloads contain local todo IDs, never personal data sent to a server.
 - The accessibility service is restricted to notification-state events, cannot retrieve window content, and only acts on an Every ToDo marker or ticker.
-- Desktop reminders never register a system notification and remain inside the app process.
+- Desktop reminders never register a system notification; they use a separate in-process topmost overlay window.
 - The HarmonyOS local notification bridge uses only `notificationManager` and `reminderAgentManager`; it has no network path.
 - Web CSP restricts scripts, styles, images, frames, forms, and connections.
 - Web CanvasKit resources are bundled locally with `--no-web-resources-cdn`.

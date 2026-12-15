@@ -8,6 +8,8 @@ import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_background.dart';
 import '../../../shared/widgets/brand_mark.dart';
 import '../../notifications/application/todo_notification_controller.dart';
+import '../../notifications/data/desktop_overlay_coordinator_contract.dart';
+import '../../notifications/presentation/desktop_reminder_overlay_payload.dart';
 import '../../settings/presentation/settings_sheet.dart';
 import '../application/todo_controller.dart';
 import '../application/todo_view.dart';
@@ -43,6 +45,8 @@ class _HomeShellState extends State<HomeShell>
   bool? _quickMotion;
   Object? _reportedStorageError;
   String? _urgentAlertId;
+  String? _desktopOverlayAlertId;
+  DesktopReminderOverlayCoordinator? _desktopOverlayCoordinator;
 
   TodoView get _view => _destination.todoView ?? TodoView.today;
 
@@ -64,10 +68,17 @@ class _HomeShellState extends State<HomeShell>
       _tabController = controller;
       _quickMotion = motion.quick;
     }
+    final overlay = context.read<DesktopReminderOverlayCoordinator>();
+    if (!identical(_desktopOverlayCoordinator, overlay)) {
+      _desktopOverlayCoordinator?.setActionHandler(null);
+      _desktopOverlayCoordinator = overlay;
+      overlay.setActionHandler(_handleDesktopOverlayAction);
+    }
   }
 
   @override
   void dispose() {
+    _desktopOverlayCoordinator?.setActionHandler(null);
     _tabController?.removeListener(_handleTabChange);
     _tabController?.dispose();
     super.dispose();
@@ -87,7 +98,10 @@ class _HomeShellState extends State<HomeShell>
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final motion = AppMotion.of(context);
+    final l10n = context.l10n;
     final storageError = context.select<TodoController, Object?>(
       (controller) => controller.lastError,
     );
@@ -96,8 +110,21 @@ class _HomeShellState extends State<HomeShell>
     );
     final notificationController = context.watch<TodoNotificationController>();
     final alert = notificationController.currentAlert;
+    final desktopOverlay = context.read<DesktopReminderOverlayCoordinator>();
+    final useDesktopOverlay = desktopOverlay.isSupported;
     _scheduleStorageError(storageError, hasPendingWrite: hasPendingWrite);
-    _scheduleUrgentAlert(notificationController, alert);
+    _syncDesktopReminderOverlay(
+      desktopOverlay,
+      alert,
+      theme: theme,
+      motion: motion,
+      l10n: l10n,
+    );
+    if (useDesktopOverlay) {
+      _urgentAlertId = null;
+    } else {
+      _scheduleUrgentAlert(notificationController, alert);
+    }
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -140,7 +167,7 @@ class _HomeShellState extends State<HomeShell>
                   ),
                 ),
               ),
-              if (alert != null && !alert.isUrgent)
+              if (alert != null && !alert.isUrgent && !useDesktopOverlay)
                 Positioned(
                   left: 12,
                   top: 12,
@@ -208,6 +235,68 @@ class _HomeShellState extends State<HomeShell>
         controller.dismissCurrent();
       }
     });
+  }
+
+  void _syncDesktopReminderOverlay(
+    DesktopReminderOverlayCoordinator coordinator,
+    TodoReminderAlert? alert, {
+    required ThemeData theme,
+    required AppMotion motion,
+    required AppLocalizations l10n,
+  }) {
+    if (!coordinator.isSupported) {
+      _desktopOverlayAlertId = null;
+      return;
+    }
+    if (alert == null) {
+      if (_desktopOverlayAlertId == null) return;
+      _desktopOverlayAlertId = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(coordinator.hide());
+      });
+      return;
+    }
+    if (_desktopOverlayAlertId == alert.todo.id) return;
+    _desktopOverlayAlertId = alert.todo.id;
+    final payload = DesktopReminderOverlayPayload(
+      todoId: alert.todo.id,
+      heading: l10n.urgentTakeoverTitle,
+      title: alert.todo.title,
+      note: alert.todo.note,
+      detail: l10n.reminderMinutes(alert.todo.estimatedMinutes),
+      primaryLabel: alert.isUrgent ? l10n.startNow : l10n.reminderOpen,
+      laterLabel: l10n.reminderLater,
+      urgent: alert.isUrgent,
+      dark: theme.brightness == Brightness.dark,
+      quickAnimations: motion.quick,
+      isRtl: Directionality.of(context) == TextDirection.rtl,
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final current = context.read<TodoNotificationController>().currentAlert;
+      if (current?.todo.id == alert.todo.id) {
+        unawaited(coordinator.show(payload));
+      }
+    });
+  }
+
+  void _handleDesktopOverlayAction(String todoId, bool openTask) {
+    if (!mounted) return;
+    final notificationController = context.read<TodoNotificationController>();
+    if (notificationController.currentAlert?.todo.id == todoId) {
+      notificationController.dismissCurrent();
+    }
+    if (!openTask) return;
+    TodoItem? matched;
+    for (final todo in context.read<TodoController>().todos) {
+      if (todo.id == todoId) {
+        matched = todo;
+        break;
+      }
+    }
+    if (matched != null) {
+      unawaited(_openTaskEditor(task: matched));
+    }
   }
 
   void _selectDestination(int index) {

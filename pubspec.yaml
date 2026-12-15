@@ -12,6 +12,7 @@ dependencies:
   flutter_local_notifications: ^19.5.0
   flutter_localizations:
     sdk: flutter
+  desktop_multi_window: ^0.3.1
   everytodo_notifications_ohos:
     path: packages/everytodo_notifications_ohos
   intl: ^0.20.3
@@ -21,6 +22,7 @@ dependencies:
   shared_preferences_ohos:
     path: packages/shared_preferences_ohos
   timezone: ^0.10.1
+  window_manager: ^0.5.2
 
 dev_dependencies:
   flutter_test:
