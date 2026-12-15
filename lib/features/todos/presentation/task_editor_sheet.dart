@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_motion.dart';
@@ -104,200 +106,194 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final tomorrow = today.add(const Duration(days: 1));
+    final sheetHeight = math.min(
+      MediaQuery.sizeOf(context).height * 0.92,
+      860.0,
+    );
 
     return AnimatedPadding(
       duration: motion.standard,
       curve: motion.enterCurve,
       padding: EdgeInsets.only(bottom: viewInsets.bottom),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.92,
-        ),
+      child: SizedBox(
+        height: sheetHeight,
         child: Form(
           key: _formKey,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(22, 2, 22, 28),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 620),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 46,
-                          height: 46,
-                          decoration: BoxDecoration(
-                            color: scheme.primaryContainer,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Icon(
-                            _isEditing
-                                ? Icons.edit_rounded
-                                : Icons.add_task_rounded,
-                            color: scheme.onPrimaryContainer,
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(22, 2, 22, 20),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 620),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
                             children: [
-                              Text(
-                                _isEditing
-                                    ? l10n.editTaskHeading
-                                    : l10n.addTaskHeading,
-                                style: theme.textTheme.headlineSmall?.copyWith(
-                                  fontWeight: FontWeight.w800,
+                              Container(
+                                width: 46,
+                                height: 46,
+                                decoration: BoxDecoration(
+                                  color: scheme.primaryContainer,
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: Icon(
+                                  _isEditing
+                                      ? Icons.edit_rounded
+                                      : Icons.add_task_rounded,
+                                  color: scheme.onPrimaryContainer,
                                 ),
                               ),
-                              Text(
-                                _isEditing
-                                    ? l10n.editTaskSubtitle
-                                    : l10n.addTaskSubtitle,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: scheme.onSurfaceVariant,
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      _isEditing
+                                          ? l10n.editTaskHeading
+                                          : l10n.addTaskHeading,
+                                      style: theme.textTheme.headlineSmall
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                    ),
+                                    Text(
+                                      _isEditing
+                                          ? l10n.editTaskSubtitle
+                                          : l10n.addTaskSubtitle,
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                            color: scheme.onSurfaceVariant,
+                                          ),
+                                    ),
+                                  ],
                                 ),
+                              ),
+                              IconButton(
+                                tooltip: l10n.actionClose,
+                                onPressed: () => Navigator.of(context).pop(),
+                                icon: const Icon(Icons.close_rounded),
                               ),
                             ],
                           ),
-                        ),
-                        IconButton(
-                          tooltip: l10n.actionClose,
-                          onPressed: () => Navigator.of(context).pop(),
-                          icon: const Icon(Icons.close_rounded),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-                    TextFormField(
-                      controller: _titleController,
-                      autofocus: !_isEditing,
-                      textInputAction: TextInputAction.next,
-                      maxLength: 120,
-                      decoration: InputDecoration(
-                        labelText: l10n.taskTitleLabel,
-                        hintText: l10n.taskTitleHint,
-                        counterText: '',
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return l10n.taskTitleValidation;
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      controller: _noteController,
-                      minLines: 2,
-                      maxLines: 4,
-                      maxLength: 500,
-                      decoration: InputDecoration(
-                        labelText: l10n.taskNoteLabel,
-                        hintText: l10n.taskNoteHint,
-                        counterText: '',
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    _FieldLabel(label: l10n.taskCategoryField),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: TodoCategory.values
-                          .map((category) {
-                            return ChoiceChip(
-                              label: Text(category.localizedLabel(l10n)),
-                              avatar: Icon(category.icon, size: 18),
-                              showCheckmark: false,
-                              selected: _category == category,
-                              onSelected: (_) {
-                                setState(() => _category = category);
-                              },
-                            );
-                          })
-                          .toList(growable: false),
-                    ),
-                    const SizedBox(height: 22),
-                    _FieldLabel(label: l10n.taskPriorityField),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: TodoPriority.values
-                          .map((priority) {
-                            return ChoiceChip(
-                              avatar: Icon(priority.icon, size: 18),
-                              label: Text(priority.localizedLabel(l10n)),
-                              showCheckmark: false,
-                              selected: _priority == priority,
-                              onSelected: (_) {
-                                setState(() => _priority = priority);
-                              },
-                            );
-                          })
-                          .toList(growable: false),
-                    ),
-                    const SizedBox(height: 22),
-                    MinuteSliderField(
-                      label: l10n.estimatedDuration,
-                      value: _estimatedMinutes,
-                      min: 1,
-                      max: 480,
-                      snapStep: 10,
-                      snapThreshold: 3,
-                      unitLabel: l10n.minutesUnit,
-                      textFieldKey: const ValueKey<String>(
-                        'estimated-minutes-input',
-                      ),
-                      sliderKey: const ValueKey<String>(
-                        'estimated-minutes-slider',
-                      ),
-                      onChanged: (value) {
-                        setState(() => _estimatedMinutes = value);
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    SwitchListTile.adaptive(
-                      value: _isUrgent,
-                      onChanged: (value) {
-                        setState(() => _isUrgent = value);
-                      },
-                      contentPadding: EdgeInsets.zero,
-                      secondary: const Icon(Icons.priority_high_rounded),
-                      title: Text(l10n.urgentTask),
-                      subtitle: Text(l10n.urgentTaskDescription),
-                    ),
-                    const SizedBox(height: 22),
-                    _buildScheduleSection(today, tomorrow),
-                    const SizedBox(height: 30),
-                    Row(
-                      children: [
-                        if (_isEditing) ...[
-                          IconButton.filledTonal(
-                            tooltip: l10n.deleteTaskTooltip,
-                            onPressed: _confirmDelete,
-                            icon: const Icon(Icons.delete_outline_rounded),
+                          const SizedBox(height: 24),
+                          TextFormField(
+                            controller: _titleController,
+                            autofocus: !_isEditing,
+                            textInputAction: TextInputAction.next,
+                            maxLength: 120,
+                            decoration: InputDecoration(
+                              labelText: l10n.taskTitleLabel,
+                              hintText: l10n.taskTitleHint,
+                              counterText: '',
+                            ),
+                            validator: (value) {
+                              if (value == null || value.trim().isEmpty) {
+                                return l10n.taskTitleValidation;
+                              }
+                              return null;
+                            },
                           ),
-                          const SizedBox(width: 12),
-                        ],
-                        Expanded(
-                          child: FilledButton.icon(
-                            onPressed: _submit,
-                            icon: const Icon(Icons.check_rounded),
-                            label: Text(
-                              _isEditing ? l10n.saveChanges : l10n.addToTodo,
+                          const SizedBox(height: 14),
+                          TextFormField(
+                            controller: _noteController,
+                            minLines: 2,
+                            maxLines: 4,
+                            maxLength: 500,
+                            decoration: InputDecoration(
+                              labelText: l10n.taskNoteLabel,
+                              hintText: l10n.taskNoteHint,
+                              counterText: '',
                             ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 22),
+                          _FieldLabel(label: l10n.taskCategoryField),
+                          const SizedBox(height: 10),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: TodoCategory.values
+                                .map((category) {
+                                  return ChoiceChip(
+                                    label: Text(category.localizedLabel(l10n)),
+                                    avatar: Icon(category.icon, size: 18),
+                                    showCheckmark: false,
+                                    selected: _category == category,
+                                    onSelected: (_) {
+                                      setState(() => _category = category);
+                                    },
+                                  );
+                                })
+                                .toList(growable: false),
+                          ),
+                          const SizedBox(height: 22),
+                          _FieldLabel(label: l10n.taskPriorityField),
+                          const SizedBox(height: 10),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: TodoPriority.values
+                                .map((priority) {
+                                  return ChoiceChip(
+                                    avatar: Icon(priority.icon, size: 18),
+                                    label: Text(priority.localizedLabel(l10n)),
+                                    showCheckmark: false,
+                                    selected: _priority == priority,
+                                    onSelected: (_) {
+                                      setState(() => _priority = priority);
+                                    },
+                                  );
+                                })
+                                .toList(growable: false),
+                          ),
+                          const SizedBox(height: 22),
+                          MinuteSliderField(
+                            label: l10n.estimatedDuration,
+                            value: _estimatedMinutes,
+                            min: 1,
+                            max: 480,
+                            snapStep: 10,
+                            snapThreshold: 3,
+                            unitLabel: l10n.minutesUnit,
+                            textFieldKey: const ValueKey<String>(
+                              'estimated-minutes-input',
+                            ),
+                            sliderKey: const ValueKey<String>(
+                              'estimated-minutes-slider',
+                            ),
+                            onChanged: (value) {
+                              setState(() => _estimatedMinutes = value);
+                            },
+                          ),
+                          const SizedBox(height: 12),
+                          SwitchListTile.adaptive(
+                            value: _isUrgent,
+                            onChanged: (value) {
+                              setState(() => _isUrgent = value);
+                            },
+                            contentPadding: EdgeInsets.zero,
+                            secondary: const Icon(Icons.priority_high_rounded),
+                            title: Text(l10n.urgentTask),
+                            subtitle: Text(l10n.urgentTaskDescription),
+                          ),
+                          const SizedBox(height: 22),
+                          _buildScheduleSection(today, tomorrow),
+                        ],
+                      ),
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
+              _TaskEditorFooter(
+                isEditing: _isEditing,
+                onDelete: _confirmDelete,
+                onSubmit: _submit,
+              ),
+            ],
           ),
         ),
       ),
@@ -574,6 +570,56 @@ class _TaskEditorSheetState extends State<TaskEditorSheet> {
     if (confirmed == true && mounted) {
       Navigator.of(context).pop(const DeleteTaskResult());
     }
+  }
+}
+
+class _TaskEditorFooter extends StatelessWidget {
+  const _TaskEditorFooter({
+    required this.isEditing,
+    required this.onDelete,
+    required this.onSubmit,
+  });
+
+  final bool isEditing;
+  final VoidCallback onDelete;
+  final VoidCallback onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
+    return Material(
+      color: scheme.surfaceContainer,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 12, 22, 12),
+          child: Row(
+            children: [
+              if (isEditing) ...[
+                IconButton.filledTonal(
+                  tooltip: l10n.deleteTaskTooltip,
+                  onPressed: onDelete,
+                  icon: const Icon(Icons.delete_outline_rounded),
+                ),
+                const SizedBox(width: 12),
+              ],
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: onSubmit,
+                  icon: const Icon(Icons.check_rounded),
+                  label: Text(isEditing ? l10n.saveChanges : l10n.addToTodo),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

@@ -49,19 +49,22 @@ class SettingsPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SizedBox(
-                      height: 64,
-                      child: Row(
-                        children: [
-                          if (!wide) ...[
-                            const BrandMark(size: 32),
-                            const SizedBox(width: 8),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 64),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Row(
+                          children: [
+                            if (!wide) ...[
+                              const BrandMark(size: 32),
+                              const SizedBox(width: 8),
+                            ],
+                            Text(
+                              l10n.settingsTitle,
+                              style: theme.textTheme.titleLarge,
+                            ),
                           ],
-                          Text(
-                            l10n.settingsTitle,
-                            style: theme.textTheme.titleLarge,
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                     Align(
@@ -80,60 +83,99 @@ class SettingsPage extends StatelessWidget {
                             const SizedBox(height: 28),
                             _SectionTitle(label: l10n.appearance),
                             const SizedBox(height: 12),
-                            SegmentedButton<AppThemePreference>(
-                              segments: <ButtonSegment<AppThemePreference>>[
-                                ButtonSegment<AppThemePreference>(
-                                  value: AppThemePreference.system,
-                                  icon: const Icon(
-                                    Icons.brightness_auto_rounded,
+                            _SettingsCard(
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.all(16),
+                                  child: LayoutBuilder(
+                                    builder: (context, constraints) {
+                                      final showIcons =
+                                          constraints.maxWidth >= 430;
+                                      return SegmentedButton<
+                                        AppThemePreference
+                                      >(
+                                        showSelectedIcon: false,
+                                        segments:
+                                            <ButtonSegment<AppThemePreference>>[
+                                              ButtonSegment<AppThemePreference>(
+                                                value:
+                                                    AppThemePreference.system,
+                                                icon: showIcons
+                                                    ? const Icon(
+                                                        Icons
+                                                            .brightness_auto_rounded,
+                                                      )
+                                                    : null,
+                                                label: Text(l10n.themeSystem),
+                                              ),
+                                              ButtonSegment<AppThemePreference>(
+                                                value: AppThemePreference.light,
+                                                icon: showIcons
+                                                    ? const Icon(
+                                                        Icons
+                                                            .light_mode_rounded,
+                                                      )
+                                                    : null,
+                                                label: Text(l10n.themeLight),
+                                              ),
+                                              ButtonSegment<AppThemePreference>(
+                                                value: AppThemePreference.dark,
+                                                icon: showIcons
+                                                    ? const Icon(
+                                                        Icons.dark_mode_rounded,
+                                                      )
+                                                    : null,
+                                                label: Text(l10n.themeDark),
+                                              ),
+                                            ],
+                                        selected: <AppThemePreference>{
+                                          settings.themePreference,
+                                        },
+                                        onSelectionChanged: (selection) {
+                                          controller.setThemePreference(
+                                            selection.first,
+                                          );
+                                        },
+                                      );
+                                    },
                                   ),
-                                  label: Text(l10n.themeSystem),
-                                ),
-                                ButtonSegment<AppThemePreference>(
-                                  value: AppThemePreference.light,
-                                  icon: const Icon(Icons.light_mode_rounded),
-                                  label: Text(l10n.themeLight),
-                                ),
-                                ButtonSegment<AppThemePreference>(
-                                  value: AppThemePreference.dark,
-                                  icon: const Icon(Icons.dark_mode_rounded),
-                                  label: Text(l10n.themeDark),
                                 ),
                               ],
-                              selected: <AppThemePreference>{
-                                settings.themePreference,
-                              },
-                              onSelectionChanged: (selection) {
-                                controller.setThemePreference(selection.first);
-                              },
                             ),
                             const SizedBox(height: 28),
                             _SectionTitle(label: l10n.language),
                             const SizedBox(height: 12),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: AppLanguagePreference.values
-                                  .map(
-                                    (preference) => ChoiceChip(
-                                      key: ValueKey<String>(
-                                        'language-${preference.name}',
-                                      ),
-                                      selected:
-                                          settings.languagePreference ==
-                                          preference,
-                                      showCheckmark: true,
-                                      label: Text(
-                                        _languageLabel(l10n, preference),
-                                      ),
-                                      onSelected: (_) {
-                                        controller.setLanguagePreference(
-                                          preference,
-                                        );
-                                      },
-                                    ),
-                                  )
-                                  .toList(growable: false),
+                            _SettingsCard(
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.all(16),
+                                  child: Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: AppLanguagePreference.values
+                                        .map(
+                                          (preference) => ChoiceChip(
+                                            key: ValueKey<String>(
+                                              'language-${preference.name}',
+                                            ),
+                                            selected:
+                                                settings.languagePreference ==
+                                                preference,
+                                            showCheckmark: true,
+                                            label: Text(
+                                              _languageLabel(l10n, preference),
+                                            ),
+                                            onSelected: (_) {
+                                              controller.setLanguagePreference(
+                                                preference,
+                                              );
+                                            },
+                                          ),
+                                        )
+                                        .toList(growable: false),
+                                  ),
+                                ),
+                              ],
                             ),
                             const SizedBox(height: 28),
                             _SectionTitle(label: l10n.reminders),

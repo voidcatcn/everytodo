@@ -472,102 +472,104 @@ class _TodoTopBar extends StatelessWidget {
     final l10n = context.l10n;
     final title = filtered ? l10n.filteredResults : view.localizedTitle(l10n);
 
-    return SizedBox(
-      height: 74,
-      child: Row(
-        children: [
-          if (!wide) ...[const BrandMark(size: 32), const SizedBox(width: 8)],
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleLarge,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 74),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          children: [
+            if (!wide) ...[const BrandMark(size: 32), const SizedBox(width: 8)],
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleLarge,
+                        ),
                       ),
+                      const SizedBox(width: 6),
+                      _CountBadge(count: count),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    _statusText(l10n),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
                     ),
-                    const SizedBox(width: 6),
-                    _CountBadge(count: count),
+                  ),
+                  if (view == TodoView.today && progress.total > 0) ...[
+                    const SizedBox(height: 4),
+                    LinearProgressIndicator(
+                      value: progress.value,
+                      minHeight: 4,
+                      color: scheme.primary,
+                      backgroundColor: scheme.secondaryContainer,
+                    ),
                   ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  _statusText(l10n),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-                if (view == TodoView.today && progress.total > 0) ...[
-                  const SizedBox(height: 4),
-                  LinearProgressIndicator(
-                    value: progress.value,
-                    minHeight: 4,
-                    color: scheme.primary,
-                    backgroundColor: scheme.secondaryContainer,
-                  ),
                 ],
+              ),
+            ),
+            IconButton.filled(
+              key: const ValueKey<String>('add-task-button'),
+              tooltip: l10n.newTask,
+              onPressed: onAdd,
+              icon: const Icon(Icons.add_rounded),
+            ),
+            IconButton(
+              tooltip: searchVisible ? l10n.collapseSearch : l10n.searchTasks,
+              isSelected: searchVisible,
+              onPressed: onToggleSearch,
+              icon: const Icon(Icons.search_rounded),
+              selectedIcon: const Icon(Icons.search_off_rounded),
+            ),
+            Badge(
+              isLabelVisible: filterActive,
+              child: IconButton(
+                tooltip: filtersVisible
+                    ? l10n.collapseFilters
+                    : l10n.filterTasks,
+                isSelected: filtersVisible,
+                onPressed: onToggleFilters,
+                icon: const Icon(Icons.filter_list_rounded),
+                selectedIcon: const Icon(Icons.filter_list_off_rounded),
+              ),
+            ),
+            PopupMenuButton<_TodoPageMenuAction>(
+              key: const ValueKey<String>('todo-menu-button'),
+              tooltip: l10n.moreActions,
+              icon: const Icon(Icons.more_vert_rounded),
+              onSelected: (action) {
+                switch (action) {
+                  case _TodoPageMenuAction.select:
+                    onStartSelection();
+                }
+              },
+              itemBuilder: (context) => <PopupMenuEntry<_TodoPageMenuAction>>[
+                PopupMenuItem<_TodoPageMenuAction>(
+                  value: _TodoPageMenuAction.select,
+                  enabled: count > 0,
+                  child: Row(
+                    children: [
+                      const Icon(Icons.checklist_rounded),
+                      const SizedBox(width: 12),
+                      Text(l10n.batchSelect),
+                    ],
+                  ),
+                ),
               ],
             ),
-          ),
-          IconButton.filled(
-            key: const ValueKey<String>('add-task-button'),
-            tooltip: l10n.newTask,
-            onPressed: onAdd,
-            icon: const Icon(Icons.add_rounded),
-            visualDensity: VisualDensity.compact,
-          ),
-          IconButton(
-            tooltip: searchVisible ? l10n.collapseSearch : l10n.searchTasks,
-            isSelected: searchVisible,
-            onPressed: onToggleSearch,
-            icon: const Icon(Icons.search_rounded),
-            selectedIcon: const Icon(Icons.search_off_rounded),
-            visualDensity: VisualDensity.compact,
-          ),
-          Badge(
-            isLabelVisible: filterActive,
-            child: IconButton(
-              tooltip: filtersVisible ? l10n.collapseFilters : l10n.filterTasks,
-              isSelected: filtersVisible,
-              onPressed: onToggleFilters,
-              icon: const Icon(Icons.filter_list_rounded),
-              selectedIcon: const Icon(Icons.filter_list_off_rounded),
-              visualDensity: VisualDensity.compact,
-            ),
-          ),
-          PopupMenuButton<_TodoPageMenuAction>(
-            key: const ValueKey<String>('todo-menu-button'),
-            tooltip: l10n.moreActions,
-            icon: const Icon(Icons.more_vert_rounded),
-            onSelected: (action) {
-              switch (action) {
-                case _TodoPageMenuAction.select:
-                  onStartSelection();
-              }
-            },
-            itemBuilder: (context) => <PopupMenuEntry<_TodoPageMenuAction>>[
-              PopupMenuItem<_TodoPageMenuAction>(
-                value: _TodoPageMenuAction.select,
-                enabled: count > 0,
-                child: Row(
-                  children: [
-                    const Icon(Icons.checklist_rounded),
-                    const SizedBox(width: 12),
-                    Text(l10n.batchSelect),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -600,23 +602,26 @@ class _SelectionTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    return SizedBox(
-      height: 64,
-      child: Row(
-        children: [
-          IconButton(
-            tooltip: l10n.exitSelection,
-            onPressed: onCancel,
-            icon: const Icon(Icons.close_rounded),
-          ),
-          const SizedBox(width: 4),
-          Expanded(
-            child: Text(
-              l10n.selectedCount(selectedCount),
-              style: theme.textTheme.titleMedium,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 64),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          children: [
+            IconButton(
+              tooltip: l10n.exitSelection,
+              onPressed: onCancel,
+              icon: const Icon(Icons.close_rounded),
             ),
-          ),
-        ],
+            const SizedBox(width: 4),
+            Expanded(
+              child: Text(
+                l10n.selectedCount(selectedCount),
+                style: theme.textTheme.titleMedium,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -654,6 +659,7 @@ class _SelectionActionBar extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
+              flex: 4,
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: ChoiceChip(
@@ -666,16 +672,23 @@ class _SelectionActionBar extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Tooltip(
-              message: l10n.deleteSelectedTasks,
-              child: FilledButton.icon(
-                onPressed: selectedCount == 0 ? null : onDelete,
-                style: FilledButton.styleFrom(
-                  backgroundColor: scheme.errorContainer,
-                  foregroundColor: scheme.onErrorContainer,
+            Expanded(
+              flex: 5,
+              child: Tooltip(
+                message: l10n.deleteSelectedTasks,
+                child: FilledButton.icon(
+                  onPressed: selectedCount == 0 ? null : onDelete,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: scheme.errorContainer,
+                    foregroundColor: scheme.onErrorContainer,
+                  ),
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  label: Text(
+                    l10n.deleteSelectedCount(selectedCount),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                icon: const Icon(Icons.delete_outline_rounded),
-                label: Text(l10n.deleteSelectedCount(selectedCount)),
               ),
             ),
           ],
@@ -862,12 +875,12 @@ class _EmptyState extends StatelessWidget {
         side: BorderSide(color: scheme.outlineVariant),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(24),
         child: LayoutBuilder(
           builder: (context, constraints) {
             final icon = Container(
-              width: 48,
-              height: 48,
+              width: 56,
+              height: 56,
               decoration: ShapeDecoration(
                 color: scheme.primaryContainer,
                 shape: const StadiumBorder(),
@@ -880,12 +893,15 @@ class _EmptyState extends StatelessWidget {
             final copy = Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: theme.textTheme.titleMedium),
-                const SizedBox(height: 4),
-                Text(
-                  description,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
+                Text(title, style: theme.textTheme.titleLarge),
+                const SizedBox(height: 6),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: Text(
+                    description,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
               ],

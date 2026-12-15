@@ -188,10 +188,22 @@ void main() {
     expect(find.text('每周'), findsOneWidget);
     expect(find.text('每月'), findsOneWidget);
 
+    await tester.dragUntilVisible(
+      find.text('每周'),
+      find.byType(SingleChildScrollView).last,
+      const Offset(0, -220),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('每周'));
     await tester.pumpAndSettle();
     expect(find.text('每周几'), findsOneWidget);
 
+    await tester.dragUntilVisible(
+      find.text('每月'),
+      find.byType(SingleChildScrollView).last,
+      const Offset(0, -160),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('每月'));
     await tester.pumpAndSettle();
     expect(find.text('每月几日'), findsOneWidget);
@@ -231,32 +243,35 @@ void main() {
     expect(selectAllChip.avatar, isNull);
     expect(selectAllChip.showCheckmark, isTrue);
   });
-  testWidgets('320px layout keeps tasks and settings overflow-free', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(320, 700);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final today = DateTime.now();
+  testWidgets(
+    '320px layout at 130% text keeps tasks and settings overflow-free',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 700);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final today = DateTime.now();
 
-    await tester.pumpWidget(
-      await _testApp(
-        todos: <TodoItem>[
-          _todo(id: 'a', title: 'Compact task A', dueDate: today),
-          _todo(id: 'b', title: 'Compact task B', dueDate: today),
-        ],
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
+      await tester.pumpWidget(
+        await _testApp(
+          todos: <TodoItem>[
+            _todo(id: 'a', title: 'Compact task A', dueDate: today),
+            _todo(id: 'b', title: 'Compact task B', dueDate: today),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('设置'));
-    await tester.pumpAndSettle();
-    expect(find.text('快速模式'), findsOneWidget);
-    expect(find.byType(BackButton), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+      await tester.tap(find.text('设置'));
+      await tester.pumpAndSettle();
+      expect(find.text('快速模式'), findsOneWidget);
+      expect(find.byType(BackButton), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 Future<Widget> _testApp({required List<TodoItem> todos}) async {

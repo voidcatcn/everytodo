@@ -43,6 +43,7 @@ class _TaskCardState extends State<TaskCard> {
     final palette = categoryPalette(todo.category, scheme);
     final motion = AppMotion.of(context);
     final l10n = context.l10n;
+    final showEditButton = MediaQuery.sizeOf(context).width >= 600;
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(28),
     );
@@ -88,6 +89,8 @@ class _TaskCardState extends State<TaskCard> {
                       children: [
                         Text(
                           todo.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleMedium?.copyWith(
                             decoration: completed
                                 ? TextDecoration.lineThrough
@@ -166,7 +169,7 @@ class _TaskCardState extends State<TaskCard> {
                       ],
                     ),
                   ),
-                  if (!widget.selectionMode) ...[
+                  if (!widget.selectionMode && showEditButton) ...[
                     const SizedBox(width: 4),
                     IconButton(
                       tooltip: l10n.editTask,
@@ -196,7 +199,7 @@ class _SelectionIndicator extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
     return SizedBox.square(
-      dimension: 44,
+      dimension: 48,
       child: Center(
         child: Transform.scale(
           scale: 1.08,
@@ -226,7 +229,7 @@ class _CompletionButton extends StatelessWidget {
     return Tooltip(
       message: completed ? l10n.markIncomplete : l10n.completeTask,
       child: SizedBox.square(
-        dimension: 44,
+        dimension: 48,
         child: Center(
           child: Transform.scale(
             scale: 1.08,

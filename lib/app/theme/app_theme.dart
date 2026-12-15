@@ -157,7 +157,7 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationThemeData(
         filled: true,
-        fillColor: scheme.surfaceContainerLow,
+        fillColor: scheme.surfaceContainerLowest,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 18,
           vertical: 14,
@@ -177,7 +177,7 @@ abstract final class AppTheme {
         hintStyle: TextStyle(color: scheme.onSurfaceVariant),
       ),
       searchBarTheme: SearchBarThemeData(
-        backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainerLow),
+        backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainerLowest),
         surfaceTintColor: WidgetStatePropertyAll(scheme.surfaceTint),
         elevation: const WidgetStatePropertyAll(0),
         padding: const WidgetStatePropertyAll(
@@ -189,6 +189,8 @@ abstract final class AppTheme {
       chipTheme: base.chipTheme.copyWith(
         shape: const StadiumBorder(),
         side: BorderSide(color: scheme.outlineVariant),
+        backgroundColor: scheme.surfaceContainerLowest,
+        selectedColor: scheme.secondaryContainer,
         labelStyle: textTheme.labelLarge,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),

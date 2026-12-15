@@ -7,8 +7,20 @@ class AppBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: Theme.of(context).colorScheme.surface,
+    final scheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[
+            scheme.surfaceContainerLow,
+            scheme.surface,
+            scheme.surface,
+          ],
+          stops: const <double>[0, 0.42, 1],
+        ),
+      ),
       child: child,
     );
   }
