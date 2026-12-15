@@ -46,13 +46,13 @@ export default class EveryTodoNotificationsOhosPlugin
         this.requestPermissions(result);
         break;
       case 'show':
-        this.show(call.arguments as Record<string, Object>, result);
+        this.show(call, result);
         break;
       case 'zonedSchedule':
-        this.zonedSchedule(call.arguments as Record<string, Object>, result);
+        this.zonedSchedule(call, result);
         break;
       case 'cancel':
-        this.cancel(call.arguments as number, result);
+        this.cancel(call.args as number, result);
         break;
       case 'cancelAll':
         this.cancelAll(result);
@@ -64,24 +64,25 @@ export default class EveryTodoNotificationsOhosPlugin
   }
 
   private requestPermissions(result: MethodResult): void {
-    notificationManager.requestEnableNotification((error, data) => {
+    notificationManager.requestEnableNotification((error) => {
       if (error) {
         result.error('PERMISSION_ERROR', 'Unable to enable notifications', error.toString());
       } else {
-        result.success(data === 0);
+        result.success(true);
       }
     });
   }
 
-  private show(args: Record<string, Object>, result: MethodResult): void {
+  private show(call: MethodCall, result: MethodResult): void {
+    const notificationId = call.argument('id') as number;
     const request: notificationManager.NotificationRequest = {
-      id: args['id'] as number,
+      id: notificationId,
       content: {
         notificationContentType:
           notificationManager.ContentType.NOTIFICATION_CONTENT_BASIC_TEXT,
         normal: {
-          title: args['title'] as string,
-          text: args['body'] as string,
+          title: call.argument('title') as string,
+          text: call.argument('body') as string,
         },
       },
     };
@@ -94,23 +95,22 @@ export default class EveryTodoNotificationsOhosPlugin
     });
   }
 
-  private zonedSchedule(
-    args: Record<string, Object>,
-    result: MethodResult,
-  ): void {
-    const scheduledDate = args['scheduledDate'] as number;
+  private zonedSchedule(call: MethodCall, result: MethodResult): void {
+    const notificationId = call.argument('id') as number;
+    const scheduledDate = call.argument('scheduledDate') as number;
+    const body = call.argument('body') as string;
     const delaySeconds = Math.max(
       1,
       Math.floor((scheduledDate - Date.now()) / 1000),
     );
-    const reminder: reminderAgentManager.TimerReminderRequest = {
+    const reminder: reminderAgentManager.ReminderRequestTimer = {
       reminderType: reminderAgentManager.ReminderType.REMINDER_TYPE_TIMER,
       triggerTimeInSeconds: delaySeconds,
-      title: args['title'] as string,
-      body: args['body'] as string,
-      expiredContent: args['body'] as string,
+      title: call.argument('title') as string,
+      content: body,
+      expiredContent: body,
+      notificationId: notificationId,
     };
-    const notificationId = args['id'] as number;
     reminderAgentManager.publishReminder(reminder, (error, reminderId) => {
       if (error) {
         result.error('SCHEDULE_ERROR', 'Unable to schedule reminder', error.toString());
@@ -121,29 +121,53 @@ export default class EveryTodoNotificationsOhosPlugin
     });
   }
 
-  private cancel(id: number, result: MethodResult): void {
-    notificationManager.cancel(id);
-    const reminderId = this.reminderIds.get(id);
+  private async cancel(id: number, result: MethodResult): Promise<void> {
+    try {
+      await notificationManager.cancel(id);
+    } catch (_) {
+      // The visible notification may already be gone; still clean up its reminder.
+    }
+
+    let reminderId = this.reminderIds.get(id);
+    if (reminderId === undefined) {
+      try {
+        const reminders = await reminderAgentManager.getAllValidReminders();
+        for (const reminder of reminders) {
+          if (reminder.reminderReq.notificationId === id) {
+            reminderId = reminder.reminderId;
+            this.reminderIds.set(id, reminderId);
+            break;
+          }
+        }
+      } catch (error) {
+        result.error('CANCEL_ERROR', 'Unable to look up reminder', String(error));
+        return;
+      }
+    }
+
     if (reminderId === undefined) {
       result.success(null);
       return;
     }
-    reminderAgentManager.cancelReminder(reminderId, () => {
-      this.reminderIds.delete(id);
-      result.success(null);
+
+    reminderAgentManager.cancelReminder(reminderId, (error) => {
+      if (error) {
+        result.error('CANCEL_ERROR', 'Unable to cancel reminder', error.toString());
+      } else {
+        this.reminderIds.delete(id);
+        result.success(null);
+      }
     });
   }
 
-  private cancelAll(result: MethodResult): void {
-    notificationManager.cancelAll();
-    reminderAgentManager.getValidReminders((error, reminders) => {
-      if (!error) {
-        reminders.forEach((reminder) => {
-          reminderAgentManager.cancelReminder(reminder.reminderId, () => {});
-        });
-      }
+  private async cancelAll(result: MethodResult): Promise<void> {
+    try {
+      await notificationManager.cancelAll();
+      await reminderAgentManager.cancelAllReminders();
       this.reminderIds.clear();
       result.success(null);
-    });
+    } catch (error) {
+      result.error('CANCEL_ALL_ERROR', 'Unable to cancel all reminders', String(error));
+    }
   }
 }

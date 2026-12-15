@@ -8,7 +8,7 @@
     ],
     "requestPermissions": [
       {
-        "name": "ohos.permission.NOTIFICATION_CONTROLLER"
+        "name": "ohos.permission.PUBLISH_AGENT_REMINDER"
       }
     ]
   }

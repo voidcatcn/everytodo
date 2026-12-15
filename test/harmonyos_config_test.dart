@@ -35,9 +35,11 @@ void main() {
     expect(notificationPlugin, contains('pluginClass:'));
     expect(
       notificationModule,
-      contains('ohos.permission.NOTIFICATION_CONTROLLER'),
+      contains('ohos.permission.PUBLISH_AGENT_REMINDER'),
     );
-    expect(module, contains('ohos.permission.NOTIFICATION_CONTROLLER'));
+    expect(notificationModule, isNot(contains('NOTIFICATION_CONTROLLER')));
+    expect(module, contains('ohos.permission.PUBLISH_AGENT_REMINDER'));
+    expect(module, isNot(contains('NOTIFICATION_CONTROLLER')));
     expect(ci, contains('HarmonyOS HAP cross-compile'));
     expect(ci, contains('flutter build hap --release --no-codesign'));
     expect(ci, contains('--target-platform=ohos-arm64'));
