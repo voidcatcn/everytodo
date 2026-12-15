@@ -250,13 +250,15 @@ jobs:
         run: flutter pub get
       - name: Build macOS
         run: flutter build macos --release
+      - name: Package macOS app
+        run: ditto -c -k --sequesterRsrc --keepParent build/macos/Build/Products/Release/every_todo.app build/every_todo-macos.zip
       - name: Build unsigned iOS
         run: flutter build ios --release --no-codesign
       - name: Upload macOS artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # Node 24 pinned main
         with:
           name: every-todo-macos-release
-          path: build/macos/Build/Products/Release
+          path: build/every_todo-macos.zip
           if-no-files-found: error
           retention-days: 14
       - name: Upload unsigned iOS artifact
