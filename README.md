@@ -134,7 +134,7 @@ flutter build web --release --no-web-resources-cdn
 当前仓库已通过：
 
 - `flutter analyze`：0 个问题
-- `flutter test`：67 项测试全部通过
+- `flutter test`：68 项测试全部通过
 - `flutter build web --release --no-web-resources-cdn`：构建成功
 - `flutter build windows --release`：构建成功
 - OSV 扫描：74 个托管 Pub 包与 65 个 npm 包，0 个已知漏洞
