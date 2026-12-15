@@ -58,5 +58,56 @@ void main() {
     expect(value, 999);
     expect(textField.controller?.text, '999');
     expect(slider.value, 240);
+    expect(
+      find.byKey(const ValueKey<String>('minute-tick-10')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('minute-label-0')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('minute-label-60')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('minute-label-240')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey<String>('minute-label-10')), findsNothing);
+  });
+
+  testWidgets('estimated duration scale marks every ten minutes through 480', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MinuteSliderField(
+            label: 'Estimated time',
+            value: 30,
+            min: 1,
+            max: 480,
+            snapStep: 10,
+            unitLabel: 'min',
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      find.byKey(const ValueKey<String>('minute-tick-10')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('minute-tick-480')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey<String>('minute-tick-471')), findsNothing);
+    expect(
+      find.byKey(const ValueKey<String>('minute-label-480')),
+      findsOneWidget,
+    );
   });
 }
