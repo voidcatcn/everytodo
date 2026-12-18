@@ -36,3 +36,9 @@ Every ToDo 的手表适配以“下一步任务优先”和“大触控目标”
 - 组件测试覆盖 `240×240` 与 `192×192` 小屏无溢出。
 - 测试检查顶部操作至少 `56dp`、主要按钮至少 `64dp`。
 - 测试覆盖全屏视图菜单、设置语言选择、任务编辑器、日期/时间选择器与批量删除入口。
+
+## CI 构建
+
+- GitHub Actions 的 `Wear OS watch` 作业运行手表布局测试与平台清单测试。
+- 作业构建 Release APK，并使用 Android SDK 的 `aapt2 dump xmltree` 校验 APK 内包含可选手表硬件声明与 `com.google.android.wearable.standalone`。
+- 验证通过后上传独立 Artifact `every-todo-wear-os-release`，并作为 `CI passed` 总门禁的一部分。
