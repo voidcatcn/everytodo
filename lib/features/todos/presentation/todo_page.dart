@@ -5,8 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_motion.dart';
+import '../../../shared/layout/app_layout.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/brand_mark.dart';
+import '../../../shared/widgets/watch_choice_button.dart';
+import '../../../shared/widgets/watch_choice_sheet.dart';
+import '../../../shared/widgets/watch_confirmation_sheet.dart';
 import '../../settings/application/settings_controller.dart';
 import '../application/todo_controller.dart';
 import '../application/todo_view.dart';
@@ -15,6 +19,10 @@ import 'todo_visuals.dart';
 import 'widgets/task_card.dart';
 
 enum _TodoPageMenuAction { select }
+
+const int _watchSearchAction = -1;
+const int _watchFilterAction = -2;
+const int _watchSelectAction = -3;
 
 class TodoPage extends StatefulWidget {
   const TodoPage({
@@ -27,10 +35,20 @@ class TodoPage extends StatefulWidget {
     required this.onCategoryChanged,
     required this.onAdd,
     required this.onEdit,
+    this.watch = false,
+    this.onOpenNavigation,
+    this.watchDestinations = const <WatchChoiceItem<int>>[],
+    this.currentDestinationIndex = 0,
+    this.onSelectDestination,
   });
 
   final TodoView view;
   final bool wide;
+  final bool watch;
+  final VoidCallback? onOpenNavigation;
+  final List<WatchChoiceItem<int>> watchDestinations;
+  final int currentDestinationIndex;
+  final ValueChanged<int>? onSelectDestination;
   final String searchQuery;
   final ValueChanged<String> onSearchChanged;
   final TodoCategory? category;
@@ -94,10 +112,16 @@ class _TodoPageState extends State<TodoPage> {
     final allVisibleSelected =
         tasks.isNotEmpty &&
         tasks.every((todo) => _selectedIds.contains(todo.id));
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final layout = AppLayoutMetrics.of(context);
+    final watch = widget.watch;
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final horizontalPadding = constraints.maxWidth > 1100
+        final horizontalPadding = watch
+            ? layout.horizontalPadding
+            : constraints.maxWidth > 1100
             ? (constraints.maxWidth - 980) / 2
             : widget.wide
             ? 24.0
@@ -111,7 +135,7 @@ class _TodoPageState extends State<TodoPage> {
             SliverPadding(
               padding: EdgeInsets.fromLTRB(
                 horizontalPadding,
-                8,
+                watch ? 4 : 8,
                 horizontalPadding,
                 0,
               ),
@@ -123,11 +147,15 @@ class _TodoPageState extends State<TodoPage> {
                       _SelectionTopBar(
                         selectedCount: _selectedIds.length,
                         onCancel: _exitSelection,
+                        watch: watch,
+                        allSelected: allVisibleSelected,
+                        onSelectAll: () => _selectAll(tasks),
                       )
                     else
                       _TodoTopBar(
                         view: widget.view,
                         wide: widget.wide,
+                        watch: watch,
                         count: tasks.length,
                         progress: controller.todayProgress,
                         streak: controller.currentStreak,
@@ -138,6 +166,7 @@ class _TodoPageState extends State<TodoPage> {
                         onAdd: widget.onAdd,
                         onToggleSearch: _toggleSearch,
                         onToggleFilters: _toggleFilters,
+                        onOpenNavigation: () => _openWatchMenu(tasks.length),
                         onStartSelection: () {
                           setState(() {
                             _selectionMode = true;
@@ -157,14 +186,29 @@ class _TodoPageState extends State<TodoPage> {
                               child: SearchBar(
                                 controller: _searchController,
                                 focusNode: _searchFocusNode,
-                                hintText: context.l10n.searchTasksOrNotes,
-                                leading: const Icon(Icons.search_rounded),
+                                hintText: l10n.searchTasksOrNotes,
+                                leading: Icon(
+                                  Icons.search_rounded,
+                                  size: watch ? 28 : 24,
+                                ),
+                                constraints: watch
+                                    ? const BoxConstraints(
+                                        minHeight: 64,
+                                        maxHeight: 64,
+                                      )
+                                    : null,
                                 trailing: <Widget>[
                                   if (widget.searchQuery.isNotEmpty)
                                     IconButton(
-                                      tooltip: context.l10n.clearSearch,
+                                      tooltip: l10n.clearSearch,
                                       onPressed: _clearSearch,
                                       icon: const Icon(Icons.close_rounded),
+                                      constraints: watch
+                                          ? const BoxConstraints.tightFor(
+                                              width: 56,
+                                              height: 56,
+                                            )
+                                          : null,
                                     ),
                                 ],
                                 onChanged: (value) {
@@ -186,6 +230,7 @@ class _TodoPageState extends State<TodoPage> {
                               child: _CategoryFilters(
                                 selected: widget.category,
                                 onChanged: widget.onCategoryChanged,
+                                watch: watch,
                               ),
                             )
                           : const SizedBox.shrink(),
@@ -198,6 +243,7 @@ class _TodoPageState extends State<TodoPage> {
                           child: _ActiveCategoryChip(
                             category: widget.category!,
                             onClear: () => widget.onCategoryChanged(null),
+                            watch: watch,
                           ),
                         ),
                       ),
@@ -220,6 +266,7 @@ class _TodoPageState extends State<TodoPage> {
                     filtered: filtered,
                     onAdd: widget.onAdd,
                     onClearFilters: _clearFilters,
+                    watch: watch,
                   ),
                 ),
               )
@@ -229,18 +276,23 @@ class _TodoPageState extends State<TodoPage> {
                   horizontalPadding,
                   2,
                   horizontalPadding,
-                  _selectionMode ? 112 : 28,
+                  watch
+                      ? (_selectionMode ? 92 : 16)
+                      : (_selectionMode ? 112 : 28),
                 ),
                 sliver: SliverList.builder(
                   itemCount: tasks.length * 2 - 1,
                   itemBuilder: (context, index) {
-                    if (index.isOdd) return const SizedBox(height: 8);
+                    if (index.isOdd) {
+                      return SizedBox(height: watch ? layout.cardSpacing : 8);
+                    }
                     final todo = tasks[index ~/ 2];
                     return TaskCard(
                       key: ValueKey<String>(todo.id),
                       todo: todo,
                       selectionMode: _selectionMode,
                       selected: _selectedIds.contains(todo.id),
+                      watch: watch,
                       onSelect: () => _toggleSelection(todo.id),
                       onToggle: () => _toggleTodo(todo),
                       onEdit: () => widget.onEdit(todo),
@@ -254,26 +306,48 @@ class _TodoPageState extends State<TodoPage> {
         return Stack(
           children: [
             scrollView,
-            Positioned(
-              left: horizontalPadding,
-              right: horizontalPadding,
-              bottom: 12,
-              child: ClipRect(
-                child: AnimatedSize(
-                  duration: motion.standard,
-                  curve: motion.enterCurve,
-                  alignment: Alignment.bottomCenter,
-                  child: _selectionMode
-                      ? _SelectionActionBar(
-                          selectedCount: _selectedIds.length,
-                          allSelected: allVisibleSelected,
-                          onSelectAll: () => _selectAll(tasks),
-                          onDelete: _deleteSelected,
-                        )
-                      : const SizedBox.shrink(),
+            if (!watch)
+              Positioned(
+                left: horizontalPadding,
+                right: horizontalPadding,
+                bottom: 12,
+                child: ClipRect(
+                  child: AnimatedSize(
+                    duration: motion.standard,
+                    curve: motion.enterCurve,
+                    alignment: Alignment.bottomCenter,
+                    child: _selectionMode
+                        ? _SelectionActionBar(
+                            selectedCount: _selectedIds.length,
+                            allSelected: allVisibleSelected,
+                            onSelectAll: () => _selectAll(tasks),
+                            onDelete: _deleteSelected,
+                          )
+                        : const SizedBox.shrink(),
+                  ),
                 ),
               ),
-            ),
+            if (watch && _selectionMode)
+              Positioned(
+                right: horizontalPadding,
+                bottom: horizontalPadding,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 64),
+                  child: FloatingActionButton.extended(
+                    key: const ValueKey<String>('watch-delete-fab'),
+                    heroTag: 'delete-${widget.view.name}',
+                    onPressed: _selectedIds.isEmpty ? null : _deleteSelected,
+                    backgroundColor: scheme.errorContainer,
+                    foregroundColor: scheme.onErrorContainer,
+                    icon: const Icon(Icons.delete_outline_rounded, size: 26),
+                    label: Text(
+                      l10n.deleteSelectedCount(_selectedIds.length),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ),
           ],
         );
       },
@@ -346,29 +420,84 @@ class _TodoPageState extends State<TodoPage> {
     });
   }
 
+  Future<void> _openWatchMenu(int taskCount) async {
+    final l10n = context.l10n;
+    final items = <WatchChoiceItem<int>>[
+      ...widget.watchDestinations,
+      WatchChoiceItem<int>(
+        value: _watchSearchAction,
+        label: l10n.searchTasks,
+        icon: Icons.search_rounded,
+      ),
+      WatchChoiceItem<int>(
+        value: _watchFilterAction,
+        label: l10n.filterTasks,
+        icon: Icons.filter_list_rounded,
+      ),
+      if (taskCount > 0)
+        WatchChoiceItem<int>(
+          value: _watchSelectAction,
+          label: l10n.batchSelect,
+          icon: Icons.checklist_rounded,
+        ),
+    ];
+    final selected = await showWatchChoiceSheet<int>(
+      context,
+      title: l10n.navigation,
+      items: items,
+      selected: widget.currentDestinationIndex,
+    );
+    if (!mounted || selected == null) return;
+    if (selected >= 0) {
+      widget.onSelectDestination?.call(selected);
+      return;
+    }
+    switch (selected) {
+      case _watchSearchAction:
+        _toggleSearch();
+      case _watchFilterAction:
+        _toggleFilters();
+      case _watchSelectAction:
+        setState(() {
+          _selectionMode = true;
+          _selectedIds.clear();
+          _searchVisible = false;
+          _filtersVisible = false;
+        });
+    }
+  }
+
   Future<void> _deleteSelected() async {
     final ids = Set<String>.of(_selectedIds);
     if (ids.isEmpty) return;
     final l10n = context.l10n;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        scrollable: true,
-        icon: const Icon(Icons.delete_outline_rounded),
-        title: Text(l10n.deleteTasksTitle(ids.length)),
-        content: Text(l10n.deleteIrreversible),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.actionCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.actionDelete),
-          ),
-        ],
-      ),
-    );
+    final confirmed = widget.watch
+        ? await showWatchConfirmationSheet(
+            context,
+            title: l10n.deleteTasksTitle(ids.length),
+            message: l10n.deleteIrreversible,
+            confirmLabel: l10n.actionDelete,
+            cancelLabel: l10n.actionCancel,
+          )
+        : await showDialog<bool>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              scrollable: true,
+              icon: const Icon(Icons.delete_outline_rounded),
+              title: Text(l10n.deleteTasksTitle(ids.length)),
+              content: Text(l10n.deleteIrreversible),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  child: Text(l10n.actionCancel),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
+                  child: Text(l10n.actionDelete),
+                ),
+              ],
+            ),
+          );
     if (confirmed != true || !mounted) return;
     context.read<TodoController>().deleteTodos(ids);
     _exitSelection();
@@ -438,6 +567,7 @@ class _TodoTopBar extends StatelessWidget {
   const _TodoTopBar({
     required this.view,
     required this.wide,
+    required this.watch,
     required this.count,
     required this.progress,
     required this.streak,
@@ -448,11 +578,14 @@ class _TodoTopBar extends StatelessWidget {
     required this.onAdd,
     required this.onToggleSearch,
     required this.onToggleFilters,
+    required this.onOpenNavigation,
     required this.onStartSelection,
   });
 
   final TodoView view;
   final bool wide;
+  final bool watch;
+  final VoidCallback? onOpenNavigation;
   final int count;
   final TodayProgress progress;
   final int streak;
@@ -471,6 +604,10 @@ class _TodoTopBar extends StatelessWidget {
     final scheme = theme.colorScheme;
     final l10n = context.l10n;
     final title = filtered ? l10n.filteredResults : view.localizedTitle(l10n);
+
+    if (watch) {
+      return _buildWatchBar(context, title);
+    }
 
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 74),
@@ -574,6 +711,66 @@ class _TodoTopBar extends StatelessWidget {
     );
   }
 
+  Widget _buildWatchBar(BuildContext context, String title) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final l10n = context.l10n;
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 60),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Row(
+          children: [
+            WatchIconButton(
+              key: const ValueKey<String>('watch-navigation-button'),
+              icon: Icons.apps_rounded,
+              tooltip: l10n.navigation,
+              tonal: true,
+              onPressed: onOpenNavigation,
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 3),
+                  if (view == TodoView.today && progress.total > 0)
+                    LinearProgressIndicator(
+                      value: progress.value,
+                      minHeight: 4,
+                      color: scheme.primary,
+                      backgroundColor: scheme.secondaryContainer,
+                    )
+                  else
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: _CountBadge(count: count),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            WatchIconButton(
+              key: const ValueKey<String>('add-task-button'),
+              icon: Icons.add_rounded,
+              tooltip: l10n.newTask,
+              filled: true,
+              onPressed: onAdd,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   String _statusText(AppLocalizations l10n) {
     if (filtered) return l10n.resultCount(count);
     return switch (view) {
@@ -593,15 +790,60 @@ class _TodoTopBar extends StatelessWidget {
 }
 
 class _SelectionTopBar extends StatelessWidget {
-  const _SelectionTopBar({required this.selectedCount, required this.onCancel});
+  const _SelectionTopBar({
+    required this.selectedCount,
+    required this.onCancel,
+    this.watch = false,
+    this.allSelected = false,
+    this.onSelectAll,
+  });
 
   final int selectedCount;
   final VoidCallback onCancel;
+  final bool watch;
+  final bool allSelected;
+  final VoidCallback? onSelectAll;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
+    if (watch) {
+      return ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 60),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Row(
+            children: [
+              WatchIconButton(
+                icon: Icons.close_rounded,
+                tooltip: l10n.exitSelection,
+                onPressed: onCancel,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  l10n.selectedCount(selectedCount),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall,
+                ),
+              ),
+              const SizedBox(width: 6),
+              WatchIconButton(
+                key: const ValueKey<String>('select-all-button'),
+                icon: Icons.select_all_rounded,
+                selectedIcon: Icons.checklist_rounded,
+                selected: allSelected,
+                tonal: true,
+                tooltip: l10n.selectAll,
+                onPressed: onSelectAll,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 64),
       child: Padding(
@@ -724,16 +966,21 @@ class _CountBadge extends StatelessWidget {
 }
 
 class _CategoryFilters extends StatelessWidget {
-  const _CategoryFilters({required this.selected, required this.onChanged});
+  const _CategoryFilters({
+    required this.selected,
+    required this.onChanged,
+    this.watch = false,
+  });
 
   final TodoCategory? selected;
   final ValueChanged<TodoCategory?> onChanged;
+  final bool watch;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return SizedBox(
-      height: 40,
+      height: watch ? 64 : 40,
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
@@ -742,6 +989,7 @@ class _CategoryFilters extends StatelessWidget {
             icon: Icons.apps_rounded,
             selected: selected == null,
             onSelected: () => onChanged(null),
+            watch: watch,
             chipKey: const ValueKey<String>('category-filter-all'),
           ),
           const SizedBox(width: 8),
@@ -753,6 +1001,7 @@ class _CategoryFilters extends StatelessWidget {
                 icon: category.icon,
                 selected: selected == category,
                 onSelected: () => onChanged(category),
+                watch: watch,
                 chipKey: ValueKey<String>('category-filter-${category.name}'),
               ),
             ),
@@ -770,6 +1019,7 @@ class _CategoryChip extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     this.chipKey,
+    this.watch = false,
   });
 
   final String label;
@@ -777,6 +1027,7 @@ class _CategoryChip extends StatelessWidget {
   final bool selected;
   final VoidCallback onSelected;
   final Key? chipKey;
+  final bool watch;
 
   @override
   Widget build(BuildContext context) {
@@ -810,16 +1061,28 @@ class _CategoryChip extends StatelessWidget {
         color: selected ? scheme.secondaryContainer : scheme.outlineVariant,
       ),
       shape: const StadiumBorder(),
-      visualDensity: VisualDensity.compact,
+      labelPadding: watch
+          ? const EdgeInsets.symmetric(horizontal: 6, vertical: 10)
+          : null,
+      padding: watch
+          ? const EdgeInsets.symmetric(horizontal: 8, vertical: 4)
+          : null,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      visualDensity: watch ? VisualDensity.standard : VisualDensity.compact,
     );
   }
 }
 
 class _ActiveCategoryChip extends StatelessWidget {
-  const _ActiveCategoryChip({required this.category, required this.onClear});
+  const _ActiveCategoryChip({
+    required this.category,
+    required this.onClear,
+    this.watch = false,
+  });
 
   final TodoCategory category;
   final VoidCallback onClear;
+  final bool watch;
 
   @override
   Widget build(BuildContext context) {
@@ -829,6 +1092,14 @@ class _ActiveCategoryChip extends StatelessWidget {
       label: Text(category.localizedLabel(l10n)),
       onDeleted: onClear,
       deleteButtonTooltipMessage: l10n.clearCategoryFilter,
+      deleteIcon: watch ? const Icon(Icons.close_rounded, size: 22) : null,
+      labelPadding: watch
+          ? const EdgeInsets.symmetric(horizontal: 6, vertical: 8)
+          : null,
+      padding: watch
+          ? const EdgeInsets.symmetric(horizontal: 8, vertical: 6)
+          : null,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
     );
   }
 }
@@ -839,12 +1110,14 @@ class _EmptyState extends StatelessWidget {
     required this.filtered,
     required this.onAdd,
     required this.onClearFilters,
+    this.watch = false,
   });
 
   final TodoView view;
   final bool filtered;
   final VoidCallback onAdd;
   final VoidCallback onClearFilters;
+  final bool watch;
 
   @override
   Widget build(BuildContext context) {
@@ -875,12 +1148,12 @@ class _EmptyState extends StatelessWidget {
         side: BorderSide(color: scheme.outlineVariant),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(watch ? 14 : 24),
         child: LayoutBuilder(
           builder: (context, constraints) {
             final icon = Container(
-              width: 56,
-              height: 56,
+              width: watch ? 44 : 56,
+              height: watch ? 44 : 56,
               decoration: ShapeDecoration(
                 color: scheme.primaryContainer,
                 shape: const StadiumBorder(),
@@ -893,15 +1166,22 @@ class _EmptyState extends StatelessWidget {
             final copy = Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: theme.textTheme.titleLarge),
+                Text(
+                  title,
+                  style: watch
+                      ? theme.textTheme.titleMedium
+                      : theme.textTheme.titleLarge,
+                ),
                 const SizedBox(height: 6),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 560),
                   child: Text(
                     description,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
+                    style:
+                        (watch
+                                ? theme.textTheme.bodySmall
+                                : theme.textTheme.bodyMedium)
+                            ?.copyWith(color: scheme.onSurfaceVariant),
                   ),
                 ),
               ],
@@ -909,14 +1189,42 @@ class _EmptyState extends StatelessWidget {
             final action = filtered
                 ? OutlinedButton.icon(
                     onPressed: onClearFilters,
+                    style: watch
+                        ? OutlinedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(64),
+                          )
+                        : null,
                     icon: const Icon(Icons.filter_alt_off_rounded),
                     label: Text(l10n.clearFilters),
                   )
                 : FilledButton.tonalIcon(
                     onPressed: onAdd,
+                    style: watch
+                        ? FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(64),
+                          )
+                        : null,
                     icon: const Icon(Icons.add_rounded),
                     label: Text(l10n.addTask),
                   );
+
+            if (watch) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      icon,
+                      const SizedBox(width: 12),
+                      Expanded(child: copy),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  action,
+                ],
+              );
+            }
 
             if (constraints.maxWidth < 430) {
               return Column(

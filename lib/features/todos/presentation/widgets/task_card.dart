@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_motion.dart';
+import '../../../../shared/layout/app_layout.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/localization/date_labels.dart';
 import '../../domain/todo_item.dart';
@@ -16,6 +17,7 @@ class TaskCard extends StatefulWidget {
     this.selectionMode = false,
     this.selected = false,
     this.now,
+    this.watch = false,
   });
 
   final TodoItem todo;
@@ -25,6 +27,7 @@ class TaskCard extends StatefulWidget {
   final bool selectionMode;
   final bool selected;
   final DateTime? now;
+  final bool watch;
 
   @override
   State<TaskCard> createState() => _TaskCardState();
@@ -43,9 +46,11 @@ class _TaskCardState extends State<TaskCard> {
     final palette = categoryPalette(todo.category, scheme);
     final motion = AppMotion.of(context);
     final l10n = context.l10n;
-    final showEditButton = MediaQuery.sizeOf(context).width >= 600;
+    final layout = AppLayoutMetrics.of(context);
+    final watch = widget.watch;
+    final showEditButton = !watch && MediaQuery.sizeOf(context).width >= 600;
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(28),
+      borderRadius: BorderRadius.circular(layout.cardRadius),
     );
 
     return RepaintBoundary(
@@ -68,7 +73,9 @@ class _TaskCardState extends State<TaskCard> {
             onTap: widget.selectionMode ? widget.onSelect : widget.onEdit,
             onLongPress: widget.onSelect,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+              padding: watch
+                  ? const EdgeInsets.fromLTRB(8, 8, 8, 10)
+                  : const EdgeInsets.fromLTRB(12, 12, 10, 12),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -76,20 +83,23 @@ class _TaskCardState extends State<TaskCard> {
                     _SelectionIndicator(
                       selected: widget.selected,
                       onChanged: widget.onSelect,
+                      watch: watch,
                     )
                   else
                     _CompletionButton(
+                      key: ValueKey<String>('complete-task-${widget.todo.id}'),
                       completed: completed,
                       onPressed: widget.onToggle,
+                      watch: watch,
                     ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: watch ? 6 : 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           todo.title,
-                          maxLines: 2,
+                          maxLines: watch ? 3 : 2,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleMedium?.copyWith(
                             decoration: completed
@@ -105,7 +115,7 @@ class _TaskCardState extends State<TaskCard> {
                           const SizedBox(height: 4),
                           Text(
                             todo.note,
-                            maxLines: 1,
+                            maxLines: watch ? 2 : 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: scheme.onSurfaceVariant,
@@ -114,34 +124,27 @@ class _TaskCardState extends State<TaskCard> {
                         ],
                         const SizedBox(height: 9),
                         Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
+                          spacing: watch ? 4 : 6,
+                          runSpacing: watch ? 4 : 6,
                           children: [
                             _MetaPill(
+                              watch: watch,
                               icon: todo.category.icon,
                               label: todo.category.localizedLabel(l10n),
                               background: palette.background,
                               foreground: palette.foreground,
                             ),
                             if (todo.dueDate case final dueDate?)
-                              _MetaPill(
-                                icon: overdue
-                                    ? Icons.notifications_active_rounded
-                                    : Icons.schedule_rounded,
-                                label: overdue
-                                    ? l10n.overdueDate(
-                                        _dueDateLabel(context, l10n, dueDate),
-                                      )
-                                    : _dueDateLabel(context, l10n, dueDate),
-                                background: overdue
-                                    ? scheme.errorContainer
-                                    : scheme.surfaceContainerHighest,
-                                foreground: overdue
-                                    ? scheme.onErrorContainer
-                                    : scheme.onSurfaceVariant,
+                              ..._buildDueMetaPills(
+                                context,
+                                l10n,
+                                dueDate,
+                                overdue,
+                                scheme,
                               ),
                             if (todo.recurrence case final recurrence?)
                               _MetaPill(
+                                watch: watch,
                                 icon: Icons.repeat_rounded,
                                 label: recurrence.localizedLabel(l10n),
                                 background: scheme.surfaceContainerHighest,
@@ -149,6 +152,7 @@ class _TaskCardState extends State<TaskCard> {
                               ),
                             if (todo.priority == TodoPriority.high)
                               _MetaPill(
+                                watch: watch,
                                 icon: Icons.bolt_rounded,
                                 label: l10n.priorityBadge,
                                 background: scheme.tertiaryContainer,
@@ -177,10 +181,12 @@ class _TaskCardState extends State<TaskCard> {
     );
   }
 
-  String _dueDateLabel(
+  List<Widget> _buildDueMetaPills(
     BuildContext context,
     AppLocalizations l10n,
     DateTime dueDate,
+    bool overdue,
+    ColorScheme scheme,
   ) {
     final date = friendlyDateLabel(
       l10n,
@@ -189,30 +195,75 @@ class _TaskCardState extends State<TaskCard> {
       relativeTo: widget.now,
     );
     final minutes = widget.todo.dueMinutes;
-    if (minutes == null) return date;
-    final time = TimeOfDay(
-      hour: minutes ~/ 60,
-      minute: minutes % 60,
-    ).format(context);
-    return '$date · $time';
+    final dateBackground = overdue
+        ? scheme.errorContainer
+        : scheme.surfaceContainerHighest;
+    final dateForeground = overdue
+        ? scheme.onErrorContainer
+        : scheme.onSurfaceVariant;
+
+    if (widget.watch && minutes != null) {
+      final time = TimeOfDay(
+        hour: minutes ~/ 60,
+        minute: minutes % 60,
+      ).format(context);
+      return <Widget>[
+        _MetaPill(
+          watch: true,
+          icon: overdue
+              ? Icons.notifications_active_rounded
+              : Icons.calendar_today_rounded,
+          label: overdue ? l10n.overdueDate(date) : date,
+          background: dateBackground,
+          foreground: dateForeground,
+        ),
+        _MetaPill(
+          watch: true,
+          icon: Icons.schedule_rounded,
+          label: time,
+          background: scheme.surfaceContainerHighest,
+          foreground: scheme.onSurfaceVariant,
+        ),
+      ];
+    }
+
+    final label = minutes == null
+        ? date
+        : '$date · ${TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60).format(context)}';
+    return <Widget>[
+      _MetaPill(
+        watch: widget.watch,
+        icon: overdue
+            ? Icons.notifications_active_rounded
+            : Icons.schedule_rounded,
+        label: overdue ? l10n.overdueDate(label) : label,
+        background: dateBackground,
+        foreground: dateForeground,
+      ),
+    ];
   }
 }
 
 class _SelectionIndicator extends StatelessWidget {
-  const _SelectionIndicator({required this.selected, required this.onChanged});
+  const _SelectionIndicator({
+    required this.selected,
+    required this.onChanged,
+    this.watch = false,
+  });
 
   final bool selected;
   final VoidCallback? onChanged;
+  final bool watch;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
     return SizedBox.square(
-      dimension: 48,
+      dimension: watch ? 64 : 48,
       child: Center(
         child: Transform.scale(
-          scale: 1.08,
+          scale: watch ? 1.26 : 1.08,
           child: Checkbox(
             value: selected,
             onChanged: onChanged == null ? null : (_) => onChanged!(),
@@ -227,10 +278,16 @@ class _SelectionIndicator extends StatelessWidget {
 }
 
 class _CompletionButton extends StatelessWidget {
-  const _CompletionButton({required this.completed, required this.onPressed});
+  const _CompletionButton({
+    super.key,
+    required this.completed,
+    required this.onPressed,
+    this.watch = false,
+  });
 
   final bool completed;
   final VoidCallback onPressed;
+  final bool watch;
 
   @override
   Widget build(BuildContext context) {
@@ -239,10 +296,10 @@ class _CompletionButton extends StatelessWidget {
     return Tooltip(
       message: completed ? l10n.markIncomplete : l10n.completeTask,
       child: SizedBox.square(
-        dimension: 48,
+        dimension: watch ? 64 : 48,
         child: Center(
           child: Transform.scale(
-            scale: 1.08,
+            scale: watch ? 1.26 : 1.08,
             child: Checkbox(
               value: completed,
               onChanged: (_) => onPressed(),
@@ -261,12 +318,14 @@ class _CompletionButton extends StatelessWidget {
 
 class _MetaPill extends StatelessWidget {
   const _MetaPill({
+    this.watch = false,
     required this.icon,
     required this.label,
     required this.background,
     required this.foreground,
   });
 
+  final bool watch;
   final IconData icon;
   final String label;
   final Color background;
@@ -274,24 +333,35 @@ class _MetaPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: background,
-        shape: const StadiumBorder(),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 13, color: foreground),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.labelSmall
-                  ?.copyWith(color: foreground),
-            ),
-          ],
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: watch ? 128 : 320),
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: background,
+          shape: const StadiumBorder(),
+        ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: watch ? 7 : 9,
+            vertical: watch ? 4 : 4,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: watch ? 14 : 13, color: foreground),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  softWrap: false,
+                  style: Theme.of(context).textTheme.labelSmall
+                      ?.copyWith(color: foreground),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

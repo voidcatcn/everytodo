@@ -5,17 +5,27 @@ import 'package:provider/provider.dart';
 
 import '../../../app/app_version.dart';
 import '../../../app/theme/app_motion.dart';
+import '../../../shared/layout/app_layout.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/brand_mark.dart';
 import '../../../shared/widgets/minute_slider_field.dart';
+import '../../../shared/widgets/watch_choice_button.dart';
+import '../../../shared/widgets/watch_choice_sheet.dart';
 import '../../notifications/application/todo_notification_controller.dart';
 import '../application/settings_controller.dart';
 import '../domain/app_settings.dart';
 
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key, required this.wide});
+  const SettingsPage({
+    super.key,
+    required this.wide,
+    this.watch = false,
+    this.onOpenNavigation,
+  });
 
   final bool wide;
+  final bool watch;
+  final VoidCallback? onOpenNavigation;
 
   @override
   Widget build(BuildContext context) {
@@ -25,10 +35,27 @@ class SettingsPage extends StatelessWidget {
     final scheme = theme.colorScheme;
     final motion = AppMotion.of(context);
     final l10n = context.l10n;
+    final layout = AppLayoutMetrics.of(context);
+    final sectionGap = watch ? layout.sectionGap : 28.0;
+    final dividerIndent = watch ? 0.0 : 72.0;
+    final tilePadding = watch
+        ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8)
+        : const EdgeInsets.symmetric(horizontal: 18, vertical: 6);
+    final platformPadding = watch
+        ? const EdgeInsets.symmetric(horizontal: 12, vertical: 6)
+        : const EdgeInsets.symmetric(horizontal: 18, vertical: 4);
+    final sliderPadding = watch
+        ? const EdgeInsets.fromLTRB(10, 12, 10, 8)
+        : const EdgeInsets.fromLTRB(18, 14, 18, 8);
+    final descriptionPadding = watch
+        ? const EdgeInsets.fromLTRB(10, 0, 10, 10)
+        : const EdgeInsets.fromLTRB(18, 0, 18, 12);
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final horizontalPadding = constraints.maxWidth > 1100
+        final horizontalPadding = watch
+            ? layout.horizontalPadding
+            : constraints.maxWidth > 1100
             ? (constraints.maxWidth - 980) / 2
             : wide
             ? 24.0
@@ -41,32 +68,62 @@ class SettingsPage extends StatelessWidget {
             SliverPadding(
               padding: EdgeInsets.fromLTRB(
                 horizontalPadding,
-                8,
+                watch ? 4 : 8,
                 horizontalPadding,
-                40,
+                watch ? 20 : 40,
               ),
               sliver: SliverToBoxAdapter(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 64),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Row(
-                          children: [
-                            if (!wide) ...[
-                              const BrandMark(size: 32),
+                    if (watch)
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 60),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 2),
+                          child: Row(
+                            children: [
+                              WatchIconButton(
+                                key: const ValueKey<String>(
+                                  'settings-navigation-button',
+                                ),
+                                icon: Icons.apps_rounded,
+                                tooltip: l10n.navigation,
+                                tonal: true,
+                                onPressed: onOpenNavigation,
+                              ),
                               const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  l10n.settingsTitle,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleLarge,
+                                ),
+                              ),
                             ],
-                            Text(
-                              l10n.settingsTitle,
-                              style: theme.textTheme.titleLarge,
-                            ),
-                          ],
+                          ),
+                        ),
+                      )
+                    else
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 64),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Row(
+                            children: [
+                              if (!wide) ...[
+                                const BrandMark(size: 32),
+                                const SizedBox(width: 8),
+                              ],
+                              Text(
+                                l10n.settingsTitle,
+                                style: theme.textTheme.titleLarge,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
                     Align(
                       alignment: Alignment.topLeft,
                       child: ConstrainedBox(
@@ -74,113 +131,209 @@ class SettingsPage extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text(
-                              l10n.settingsIntro,
-                              style: theme.textTheme.bodyLarge?.copyWith(
-                                color: scheme.onSurfaceVariant,
+                            if (!watch) ...[
+                              Text(
+                                l10n.settingsIntro,
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 28),
+                              SizedBox(height: sectionGap),
+                            ],
                             _SectionTitle(label: l10n.appearance),
                             const SizedBox(height: 12),
                             _SettingsCard(
+                              watch: watch,
                               children: [
-                                Padding(
-                                  padding: const EdgeInsets.all(16),
-                                  child: LayoutBuilder(
-                                    builder: (context, constraints) {
-                                      final showIcons =
-                                          constraints.maxWidth >= 430;
-                                      return SegmentedButton<
-                                        AppThemePreference
-                                      >(
-                                        showSelectedIcon: false,
-                                        segments:
-                                            <ButtonSegment<AppThemePreference>>[
-                                              ButtonSegment<AppThemePreference>(
-                                                value:
-                                                    AppThemePreference.system,
-                                                icon: showIcons
-                                                    ? const Icon(
-                                                        Icons
-                                                            .brightness_auto_rounded,
-                                                      )
-                                                    : null,
-                                                label: Text(l10n.themeSystem),
+                                if (watch)
+                                  Padding(
+                                    padding: const EdgeInsets.all(10),
+                                    child: Column(
+                                      children: [
+                                        WatchChoiceButton(
+                                          key: const ValueKey<String>(
+                                            'watch-theme-system',
+                                          ),
+                                          label: l10n.themeSystem,
+                                          icon: Icons.brightness_auto_rounded,
+                                          selected:
+                                              settings.themePreference ==
+                                              AppThemePreference.system,
+                                          onPressed: () =>
+                                              controller.setThemePreference(
+                                                AppThemePreference.system,
                                               ),
-                                              ButtonSegment<AppThemePreference>(
-                                                value: AppThemePreference.light,
-                                                icon: showIcons
-                                                    ? const Icon(
-                                                        Icons
-                                                            .light_mode_rounded,
-                                                      )
-                                                    : null,
-                                                label: Text(l10n.themeLight),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        WatchChoiceButton(
+                                          key: const ValueKey<String>(
+                                            'watch-theme-light',
+                                          ),
+                                          label: l10n.themeLight,
+                                          icon: Icons.light_mode_rounded,
+                                          selected:
+                                              settings.themePreference ==
+                                              AppThemePreference.light,
+                                          onPressed: () =>
+                                              controller.setThemePreference(
+                                                AppThemePreference.light,
                                               ),
-                                              ButtonSegment<AppThemePreference>(
-                                                value: AppThemePreference.dark,
-                                                icon: showIcons
-                                                    ? const Icon(
-                                                        Icons.dark_mode_rounded,
-                                                      )
-                                                    : null,
-                                                label: Text(l10n.themeDark),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        WatchChoiceButton(
+                                          key: const ValueKey<String>(
+                                            'watch-theme-dark',
+                                          ),
+                                          label: l10n.themeDark,
+                                          icon: Icons.dark_mode_rounded,
+                                          selected:
+                                              settings.themePreference ==
+                                              AppThemePreference.dark,
+                                          onPressed: () =>
+                                              controller.setThemePreference(
+                                                AppThemePreference.dark,
                                               ),
-                                            ],
-                                        selected: <AppThemePreference>{
-                                          settings.themePreference,
-                                        },
-                                        onSelectionChanged: (selection) {
-                                          controller.setThemePreference(
-                                            selection.first,
-                                          );
-                                        },
-                                      );
-                                    },
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                else
+                                  Padding(
+                                    padding: const EdgeInsets.all(16),
+                                    child: LayoutBuilder(
+                                      builder: (context, constraints) {
+                                        final showIcons =
+                                            constraints.maxWidth >= 430;
+                                        return SegmentedButton<
+                                          AppThemePreference
+                                        >(
+                                          showSelectedIcon: false,
+                                          segments:
+                                              <
+                                                ButtonSegment<
+                                                  AppThemePreference
+                                                >
+                                              >[
+                                                ButtonSegment<
+                                                  AppThemePreference
+                                                >(
+                                                  value:
+                                                      AppThemePreference.system,
+                                                  icon: showIcons
+                                                      ? const Icon(
+                                                          Icons
+                                                              .brightness_auto_rounded,
+                                                        )
+                                                      : null,
+                                                  label: Text(l10n.themeSystem),
+                                                ),
+                                                ButtonSegment<
+                                                  AppThemePreference
+                                                >(
+                                                  value:
+                                                      AppThemePreference.light,
+                                                  icon: showIcons
+                                                      ? const Icon(
+                                                          Icons
+                                                              .light_mode_rounded,
+                                                        )
+                                                      : null,
+                                                  label: Text(l10n.themeLight),
+                                                ),
+                                                ButtonSegment<
+                                                  AppThemePreference
+                                                >(
+                                                  value:
+                                                      AppThemePreference.dark,
+                                                  icon: showIcons
+                                                      ? const Icon(
+                                                          Icons
+                                                              .dark_mode_rounded,
+                                                        )
+                                                      : null,
+                                                  label: Text(l10n.themeDark),
+                                                ),
+                                              ],
+                                          selected: <AppThemePreference>{
+                                            settings.themePreference,
+                                          },
+                                          onSelectionChanged: (selection) {
+                                            controller.setThemePreference(
+                                              selection.first,
+                                            );
+                                          },
+                                        );
+                                      },
+                                    ),
                                   ),
-                                ),
                               ],
                             ),
-                            const SizedBox(height: 28),
+                            SizedBox(height: sectionGap),
                             _SectionTitle(label: l10n.language),
                             const SizedBox(height: 12),
                             _SettingsCard(
+                              watch: watch,
                               children: [
-                                Padding(
-                                  padding: const EdgeInsets.all(16),
-                                  child: Wrap(
-                                    spacing: 8,
-                                    runSpacing: 8,
-                                    children: AppLanguagePreference.values
-                                        .map(
-                                          (preference) => ChoiceChip(
-                                            key: ValueKey<String>(
-                                              'language-${preference.name}',
+                                if (watch)
+                                  Padding(
+                                    padding: const EdgeInsets.all(10),
+                                    child: WatchChoiceButton(
+                                      key: const ValueKey<String>(
+                                        'watch-language-picker',
+                                      ),
+                                      label: _languageLabel(
+                                        l10n,
+                                        settings.languagePreference,
+                                      ),
+                                      icon: Icons.language_rounded,
+                                      trailingIcon: Icons.chevron_right_rounded,
+                                      selected: false,
+                                      onPressed: () => _openWatchLanguagePicker(
+                                        context,
+                                        controller,
+                                      ),
+                                    ),
+                                  )
+                                else
+                                  Padding(
+                                    padding: const EdgeInsets.all(16),
+                                    child: Wrap(
+                                      spacing: 8,
+                                      runSpacing: 8,
+                                      children: AppLanguagePreference.values
+                                          .map(
+                                            (preference) => ChoiceChip(
+                                              key: ValueKey<String>(
+                                                'language-${preference.name}',
+                                              ),
+                                              selected:
+                                                  settings.languagePreference ==
+                                                  preference,
+                                              showCheckmark: true,
+                                              label: Text(
+                                                _languageLabel(
+                                                  l10n,
+                                                  preference,
+                                                ),
+                                              ),
+                                              onSelected: (_) {
+                                                controller
+                                                    .setLanguagePreference(
+                                                      preference,
+                                                    );
+                                              },
                                             ),
-                                            selected:
-                                                settings.languagePreference ==
-                                                preference,
-                                            showCheckmark: true,
-                                            label: Text(
-                                              _languageLabel(l10n, preference),
-                                            ),
-                                            onSelected: (_) {
-                                              controller.setLanguagePreference(
-                                                preference,
-                                              );
-                                            },
-                                          ),
-                                        )
-                                        .toList(growable: false),
+                                          )
+                                          .toList(growable: false),
+                                    ),
                                   ),
-                                ),
                               ],
                             ),
-                            const SizedBox(height: 28),
+                            SizedBox(height: sectionGap),
                             _SectionTitle(label: l10n.reminders),
                             const SizedBox(height: 12),
                             _SettingsCard(
+                              watch: watch,
                               children: [
                                 SwitchListTile.adaptive(
                                   value: settings.notificationsEnabled,
@@ -204,27 +357,24 @@ class SettingsPage extends StatelessWidget {
                                         );
                                     }
                                   },
-                                  secondary: _IconBubble(
-                                    icon: Icons.notifications_active_rounded,
-                                    background: scheme.primaryContainer,
-                                    foreground: scheme.onPrimaryContainer,
-                                  ),
+                                  secondary: watch
+                                      ? null
+                                      : _IconBubble(
+                                          icon: Icons
+                                              .notifications_active_rounded,
+                                          background: scheme.primaryContainer,
+                                          foreground: scheme.onPrimaryContainer,
+                                        ),
                                   title: Text(l10n.notificationsEnabled),
                                   subtitle: Text(l10n.notificationsDescription),
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 18,
-                                    vertical: 6,
-                                  ),
+                                  contentPadding: tilePadding,
+                                  minTileHeight: watch ? 72 : null,
+                                  minVerticalPadding: watch ? 12 : null,
                                 ),
                                 if (settings.notificationsEnabled) ...[
-                                  const Divider(height: 1, indent: 72),
+                                  Divider(height: 1, indent: dividerIndent),
                                   Padding(
-                                    padding: const EdgeInsets.fromLTRB(
-                                      18,
-                                      14,
-                                      18,
-                                      8,
-                                    ),
+                                    padding: sliderPadding,
                                     child: MinuteSliderField(
                                       label: l10n.notificationLeadTime,
                                       value: settings.notificationLeadMinutes,
@@ -244,12 +394,7 @@ class SettingsPage extends StatelessWidget {
                                     ),
                                   ),
                                   Padding(
-                                    padding: const EdgeInsets.fromLTRB(
-                                      18,
-                                      0,
-                                      18,
-                                      12,
-                                    ),
+                                    padding: descriptionPadding,
                                     child: Text(
                                       l10n.notificationLeadDescription,
                                       style: theme.textTheme.bodySmall
@@ -261,47 +406,52 @@ class SettingsPage extends StatelessWidget {
                                   if (context
                                       .watch<TodoNotificationController>()
                                       .isAndroid) ...[
-                                    const Divider(height: 1, indent: 72),
-                                    const _UrgentTakeoverTile(),
+                                    Divider(height: 1, indent: dividerIndent),
+                                    _UrgentTakeoverTile(watch: watch),
                                   ],
                                 ],
                               ],
                             ),
-                            const SizedBox(height: 28),
+                            SizedBox(height: sectionGap),
                             _SectionTitle(label: l10n.motionAndFeedback),
                             const SizedBox(height: 12),
                             _SettingsCard(
+                              watch: watch,
                               children: [
                                 SwitchListTile.adaptive(
                                   value: settings.quickAnimations,
                                   onChanged: controller.setQuickAnimations,
-                                  secondary: _IconBubble(
-                                    icon: Icons.bolt_rounded,
-                                    background: scheme.tertiaryContainer,
-                                    foreground: scheme.onTertiaryContainer,
-                                  ),
+                                  secondary: watch
+                                      ? null
+                                      : _IconBubble(
+                                          icon: Icons.bolt_rounded,
+                                          background: scheme.tertiaryContainer,
+                                          foreground:
+                                              scheme.onTertiaryContainer,
+                                        ),
                                   title: Text(l10n.quickMode),
                                   subtitle: Text(l10n.quickModeDescription),
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 18,
-                                    vertical: 6,
-                                  ),
+                                  contentPadding: tilePadding,
+                                  minTileHeight: watch ? 72 : null,
+                                  minVerticalPadding: watch ? 12 : null,
                                 ),
-                                const Divider(height: 1, indent: 72),
+                                Divider(height: 1, indent: dividerIndent),
                                 SwitchListTile.adaptive(
                                   value: settings.hapticsEnabled,
                                   onChanged: controller.setHapticsEnabled,
-                                  secondary: _IconBubble(
-                                    icon: Icons.vibration_rounded,
-                                    background: scheme.secondaryContainer,
-                                    foreground: scheme.onSecondaryContainer,
-                                  ),
+                                  secondary: watch
+                                      ? null
+                                      : _IconBubble(
+                                          icon: Icons.vibration_rounded,
+                                          background: scheme.secondaryContainer,
+                                          foreground:
+                                              scheme.onSecondaryContainer,
+                                        ),
                                   title: Text(l10n.haptics),
                                   subtitle: Text(l10n.hapticsDescription),
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 18,
-                                    vertical: 6,
-                                  ),
+                                  contentPadding: tilePadding,
+                                  minTileHeight: watch ? 72 : null,
+                                  minVerticalPadding: watch ? 12 : null,
                                 ),
                               ],
                             ),
@@ -309,10 +459,12 @@ class SettingsPage extends StatelessWidget {
                             Material(
                               color: scheme.primaryContainer,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(28),
+                                borderRadius: BorderRadius.circular(
+                                  layout.cardRadius,
+                                ),
                               ),
                               child: Padding(
-                                padding: const EdgeInsets.all(18),
+                                padding: EdgeInsets.all(watch ? 12 : 18),
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -338,38 +490,36 @@ class SettingsPage extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 28),
+                            SizedBox(height: sectionGap),
                             _SectionTitle(label: l10n.platforms),
                             const SizedBox(height: 12),
                             _SettingsCard(
+                              watch: watch,
                               children: [
                                 ListTile(
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 18,
-                                    vertical: 4,
-                                  ),
+                                  contentPadding: platformPadding,
+                                  minTileHeight: watch ? 64 : null,
+                                  minVerticalPadding: watch ? 10 : null,
                                   leading: const Icon(Icons.devices_rounded),
                                   title: Text(l10n.sharedPlatformsTitle),
                                   subtitle: Text(
                                     l10n.sharedPlatformsDescription,
                                   ),
                                 ),
-                                const Divider(height: 1, indent: 72),
+                                Divider(height: 1, indent: dividerIndent),
                                 ListTile(
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 18,
-                                    vertical: 4,
-                                  ),
+                                  contentPadding: platformPadding,
+                                  minTileHeight: watch ? 64 : null,
+                                  minVerticalPadding: watch ? 10 : null,
                                   leading: const Icon(Icons.language_rounded),
                                   title: const Text('Web'),
                                   subtitle: Text(l10n.webPlatformDescription),
                                 ),
-                                const Divider(height: 1, indent: 72),
+                                Divider(height: 1, indent: dividerIndent),
                                 ListTile(
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 18,
-                                    vertical: 4,
-                                  ),
+                                  contentPadding: platformPadding,
+                                  minTileHeight: watch ? 64 : null,
+                                  minVerticalPadding: watch ? 10 : null,
                                   leading: const Icon(
                                     Icons.phone_android_rounded,
                                   ),
@@ -377,40 +527,41 @@ class SettingsPage extends StatelessWidget {
                                   subtitle: Text(
                                     l10n.harmonyPlatformDescription,
                                   ),
-                                  trailing: DecoratedBox(
-                                    decoration: ShapeDecoration(
-                                      color: scheme.secondaryContainer,
-                                      shape: const StadiumBorder(),
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 6,
-                                      ),
-                                      child: Text(
-                                        l10n.adapterBadge,
-                                        style: theme.textTheme.labelMedium
-                                            ?.copyWith(
-                                              color:
-                                                  scheme.onSecondaryContainer,
+                                  trailing: watch
+                                      ? null
+                                      : DecoratedBox(
+                                          decoration: ShapeDecoration(
+                                            color: scheme.secondaryContainer,
+                                            shape: const StadiumBorder(),
+                                          ),
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 6,
                                             ),
-                                      ),
-                                    ),
-                                  ),
+                                            child: Text(
+                                              l10n.adapterBadge,
+                                              style: theme.textTheme.labelMedium
+                                                  ?.copyWith(
+                                                    color: scheme
+                                                        .onSecondaryContainer,
+                                                  ),
+                                            ),
+                                          ),
+                                        ),
                                 ),
-                                const Divider(height: 1, indent: 72),
+                                Divider(height: 1, indent: dividerIndent),
                                 ListTile(
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 18,
-                                    vertical: 4,
-                                  ),
+                                  contentPadding: platformPadding,
+                                  minTileHeight: watch ? 64 : null,
+                                  minVerticalPadding: watch ? 10 : null,
                                   leading: const Icon(Icons.watch_rounded),
                                   title: Text(l10n.watchTitle),
                                   subtitle: Text(l10n.watchDescription),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 28),
+                            SizedBox(height: sectionGap),
                             Center(
                               child: Text(
                                 '${l10n.appTitle} · $appVersion\n${l10n.appTagline}',
@@ -432,6 +583,31 @@ class SettingsPage extends StatelessWidget {
         );
       },
     );
+  }
+
+  Future<void> _openWatchLanguagePicker(
+    BuildContext context,
+    SettingsController controller,
+  ) async {
+    final l10n = context.l10n;
+    final items = AppLanguagePreference.values
+        .map(
+          (preference) => WatchChoiceItem<AppLanguagePreference>(
+            value: preference,
+            label: _languageLabel(l10n, preference),
+            icon: Icons.language_rounded,
+          ),
+        )
+        .toList(growable: false);
+    final selected = await showWatchChoiceSheet<AppLanguagePreference>(
+      context,
+      title: l10n.language,
+      items: items,
+      selected: controller.settings.languagePreference,
+    );
+    if (selected != null && context.mounted) {
+      controller.setLanguagePreference(selected);
+    }
   }
 }
 
@@ -458,7 +634,9 @@ String _languageLabel(AppLocalizations l10n, AppLanguagePreference preference) {
 }
 
 class _UrgentTakeoverTile extends StatefulWidget {
-  const _UrgentTakeoverTile();
+  const _UrgentTakeoverTile({this.watch = false});
+
+  final bool watch;
 
   @override
   State<_UrgentTakeoverTile> createState() => _UrgentTakeoverTileState();
@@ -491,9 +669,15 @@ class _UrgentTakeoverTileState extends State<_UrgentTakeoverTile>
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final watch = widget.watch;
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+      contentPadding: watch
+          ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8)
+          : const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+      minTileHeight: watch ? 72 : null,
+      minVerticalPadding: watch ? 12 : null,
       leading: _IconBubble(
+        size: watch ? 40 : 44,
         icon: _enabled
             ? Icons.verified_user_rounded
             : Icons.accessibility_new_rounded,
@@ -511,6 +695,7 @@ class _UrgentTakeoverTileState extends State<_UrgentTakeoverTile>
       trailing: Icon(
         _enabled ? Icons.check_circle_rounded : Icons.open_in_new_rounded,
         color: _enabled ? scheme.primary : scheme.onSurfaceVariant,
+        size: watch ? 26 : 24,
       ),
       onTap: _enabled
           ? null
@@ -549,9 +734,10 @@ class _SectionTitle extends StatelessWidget {
 }
 
 class _SettingsCard extends StatelessWidget {
-  const _SettingsCard({required this.children});
+  const _SettingsCard({required this.children, this.watch = false});
 
   final List<Widget> children;
+  final bool watch;
 
   @override
   Widget build(BuildContext context) {
@@ -559,7 +745,7 @@ class _SettingsCard extends StatelessWidget {
     return Material(
       color: scheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(watch ? 24 : 28),
         side: BorderSide(color: scheme.outlineVariant),
       ),
       clipBehavior: Clip.antiAlias,
@@ -573,17 +759,19 @@ class _IconBubble extends StatelessWidget {
     required this.icon,
     required this.background,
     required this.foreground,
+    this.size = 44,
   });
 
   final IconData icon;
   final Color background;
   final Color foreground;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 44,
-      height: 44,
+      width: size,
+      height: size,
       decoration: BoxDecoration(color: background, shape: BoxShape.circle),
       child: Icon(icon, color: foreground),
     );

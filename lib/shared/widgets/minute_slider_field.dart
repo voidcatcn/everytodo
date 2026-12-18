@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_motion.dart';
+import '../layout/app_layout.dart';
 
 double snapMinuteSliderValue(
   double value, {
@@ -78,74 +79,89 @@ class _MinuteSliderFieldState extends State<MinuteSliderField> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final motion = AppMotion.of(context);
+    final layout = AppLayoutMetrics.of(context);
+    final watch = layout.isWatch;
     final sliderValue = widget.value.clamp(widget.min, widget.max).toDouble();
+    final label = Text(
+      widget.label,
+      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+    );
+    final field = TextField(
+      key: widget.textFieldKey,
+      controller: _controller,
+      focusNode: _focusNode,
+      keyboardType: TextInputType.number,
+      textInputAction: TextInputAction.done,
+      inputFormatters: <TextInputFormatter>[
+        FilteringTextInputFormatter.digitsOnly,
+      ],
+      decoration: InputDecoration(
+        suffixText: widget.unitLabel,
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: watch ? 20 : 12,
+        ),
+      ),
+      onChanged: (value) {
+        final parsed = int.tryParse(value);
+        if (parsed == null) return;
+        widget.onChanged(parsed < widget.min ? widget.min : parsed);
+      },
+    );
+    final slider = SliderTheme(
+      data: SliderTheme.of(context).copyWith(
+        trackHeight: watch ? 8 : null,
+        thumbShape: watch
+            ? const RoundSliderThumbShape(enabledThumbRadius: 14)
+            : null,
+        overlayShape: watch
+            ? const RoundSliderOverlayShape(overlayRadius: 28)
+            : null,
+      ),
+      child: Slider(
+        key: widget.sliderKey,
+        value: sliderValue,
+        min: widget.min.toDouble(),
+        max: widget.max.toDouble(),
+        divisions: null,
+        label: '${widget.value} ${widget.unitLabel}',
+        onChanged: (value) {
+          final snapped = _snap(value);
+          final minutes = snapped.round();
+          _controller.text = minutes.toString();
+          widget.onChanged(minutes);
+        },
+        activeColor: scheme.primary,
+        inactiveColor: scheme.secondaryContainer,
+        allowedInteraction: SliderInteraction.tapAndSlide,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+      ),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                widget.label,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            SizedBox(
-              width: 116,
-              child: TextField(
-                key: widget.textFieldKey,
-                controller: _controller,
-                focusNode: _focusNode,
-                keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.done,
-                inputFormatters: <TextInputFormatter>[
-                  FilteringTextInputFormatter.digitsOnly,
-                ],
-                decoration: InputDecoration(
-                  suffixText: widget.unitLabel,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                ),
-                onChanged: (value) {
-                  final parsed = int.tryParse(value);
-                  if (parsed == null) return;
-                  widget.onChanged(parsed < widget.min ? widget.min : parsed);
-                },
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Slider(
-          key: widget.sliderKey,
-          value: sliderValue,
-          min: widget.min.toDouble(),
-          max: widget.max.toDouble(),
-          divisions: null,
-          label: '${widget.value} ${widget.unitLabel}',
-          onChanged: (value) {
-            final snapped = _snap(value);
-            final minutes = snapped.round();
-            _controller.text = minutes.toString();
-            widget.onChanged(minutes);
-          },
-          activeColor: scheme.primary,
-          inactiveColor: scheme.secondaryContainer,
-          allowedInteraction: SliderInteraction.tapAndSlide,
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-        ),
+        if (watch) ...[
+          label,
+          const SizedBox(height: 8),
+          field,
+        ] else
+          Row(
+            children: [
+              Expanded(child: label),
+              const SizedBox(width: 12),
+              SizedBox(width: 116, child: field),
+            ],
+          ),
+        SizedBox(height: watch ? 6 : 4),
+        if (watch) SizedBox(height: 64, child: slider) else slider,
         const SizedBox(height: 2),
         _MinuteSliderScale(
           min: widget.min,
           max: widget.max,
           tickStep: widget.snapStep > 0 ? widget.snapStep : 10,
           unitLabel: widget.unitLabel,
+          watch: watch,
         ),
         AnimatedPadding(
           duration: motion.fast,
@@ -185,12 +201,14 @@ class _MinuteSliderScale extends StatelessWidget {
     required this.max,
     required this.tickStep,
     required this.unitLabel,
+    this.watch = false,
   });
 
   final int min;
   final int max;
   final int tickStep;
   final String unitLabel;
+  final bool watch;
 
   @override
   Widget build(BuildContext context) {
@@ -210,7 +228,7 @@ class _MinuteSliderScale extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: SizedBox(
-        height: 30,
+        height: watch ? 44 : 30,
         child: LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
@@ -241,16 +259,22 @@ class _MinuteSliderScale extends StatelessWidget {
               );
 
               if (labeled) {
+                final labelWidth = watch ? 32.0 : 36.0;
                 final labelLeft = index == 0
                     ? 0.0
                     : index == orderedTicks.length - 1
-                    ? math.max(0.0, width - 36).toDouble()
-                    : (x - 18).clamp(0.0, math.max(0.0, width - 36)).toDouble();
+                    ? math.max(0.0, width - labelWidth).toDouble()
+                    : (x - labelWidth / 2)
+                          .clamp(0.0, math.max(0.0, width - labelWidth))
+                          .toDouble();
+                final labelRow = watch && (minute % (labelStep * 2) != 0)
+                    ? 1
+                    : 0;
                 marks.add(
                   Positioned(
                     left: labelLeft,
-                    top: 9,
-                    width: 36,
+                    top: watch ? (labelRow == 0 ? 8 : 23) : 9,
+                    width: labelWidth,
                     child: ExcludeSemantics(
                       child: Text(
                         '$minute',

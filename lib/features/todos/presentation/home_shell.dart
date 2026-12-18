@@ -5,8 +5,10 @@ import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_motion.dart';
 import '../../../l10n/l10n.dart';
+import '../../../shared/layout/app_layout.dart';
 import '../../../shared/widgets/app_background.dart';
 import '../../../shared/widgets/brand_mark.dart';
+import '../../../shared/widgets/watch_choice_sheet.dart';
 import '../../notifications/application/todo_notification_controller.dart';
 import '../../notifications/data/desktop_overlay_coordinator_contract.dart';
 import '../../notifications/presentation/desktop_reminder_overlay_payload.dart';
@@ -102,6 +104,8 @@ class _HomeShellState extends State<HomeShell>
     final scheme = theme.colorScheme;
     final motion = AppMotion.of(context);
     final l10n = context.l10n;
+    final layout = AppLayoutMetrics.of(context);
+    final watch = layout.isWatch;
     final storageError = context.select<TodoController, Object?>(
       (controller) => controller.lastError,
     );
@@ -123,13 +127,13 @@ class _HomeShellState extends State<HomeShell>
     if (useDesktopOverlay) {
       _urgentAlertId = null;
     } else {
-      _scheduleUrgentAlert(notificationController, alert);
+      _scheduleUrgentAlert(notificationController, alert, watch: watch);
     }
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final useRail = constraints.maxWidth >= 840;
-        final extendedRail = constraints.maxWidth >= 1240;
+        final useRail = !watch && constraints.maxWidth >= 840;
+        final extendedRail = !watch && constraints.maxWidth >= 1240;
 
         return Scaffold(
           backgroundColor: scheme.surface,
@@ -151,13 +155,21 @@ class _HomeShellState extends State<HomeShell>
                           child: TabBarView(
                             controller: _tabController,
                             children: [
-                              _buildTodoPage(TodoView.today, useRail),
-                              _buildTodoPage(TodoView.upcoming, useRail),
-                              _buildTodoPage(TodoView.all, useRail),
-                              _buildTodoPage(TodoView.completed, useRail),
+                              _buildTodoPage(TodoView.today, useRail, watch),
+                              _buildTodoPage(TodoView.upcoming, useRail, watch),
+                              _buildTodoPage(TodoView.all, useRail, watch),
+                              _buildTodoPage(
+                                TodoView.completed,
+                                useRail,
+                                watch,
+                              ),
                               SettingsPage(
                                 key: const ValueKey('settings-page'),
                                 wide: useRail,
+                                watch: watch,
+                                onOpenNavigation: watch
+                                    ? _openWatchNavigation
+                                    : null,
                               ),
                             ],
                           ),
@@ -169,9 +181,10 @@ class _HomeShellState extends State<HomeShell>
               ),
               if (alert != null && !alert.isUrgent && !useDesktopOverlay)
                 Positioned(
-                  left: 12,
-                  top: 12,
-                  right: 12,
+                  left: watch ? layout.horizontalPadding : 12,
+                  top: watch ? layout.horizontalPadding : 12,
+                  right: watch ? layout.horizontalPadding : 12,
+                  bottom: watch ? layout.horizontalPadding : null,
                   child: Align(
                     alignment: Alignment.topLeft,
                     child: _InAppReminderToast(
@@ -182,12 +195,13 @@ class _HomeShellState extends State<HomeShell>
                         unawaited(_openTaskEditor(task: alert.todo));
                       },
                       onLater: notificationController.dismissCurrent,
+                      watch: watch,
                     ),
                   ),
                 ),
             ],
           ),
-          bottomNavigationBar: useRail
+          bottomNavigationBar: useRail || watch
               ? null
               : _AppNavigationBar(
                   selectedIndex: _destination.index,
@@ -200,8 +214,9 @@ class _HomeShellState extends State<HomeShell>
 
   void _scheduleUrgentAlert(
     TodoNotificationController controller,
-    TodoReminderAlert? alert,
-  ) {
+    TodoReminderAlert? alert, {
+    required bool watch,
+  }) {
     if (alert == null) {
       _urgentAlertId = null;
       return;
@@ -218,6 +233,7 @@ class _HomeShellState extends State<HomeShell>
             canPop: false,
             child: _UrgentTakeoverDialog(
               alert: alert,
+              watch: watch,
               onStart: () {
                 Navigator.of(dialogContext).pop();
                 controller.dismissCurrent();
@@ -314,11 +330,47 @@ class _HomeShellState extends State<HomeShell>
     );
   }
 
-  Widget _buildTodoPage(TodoView view, bool wide) {
+  Future<void> _openWatchNavigation() async {
+    final l10n = context.l10n;
+    final destinations = _destinations(l10n);
+    final items = <WatchChoiceItem<int>>[
+      for (var index = 0; index < destinations.length; index++)
+        WatchChoiceItem<int>(
+          value: index,
+          label: destinations[index].label,
+          icon: destinations[index].icon,
+        ),
+    ];
+    final selected = await showWatchChoiceSheet<int>(
+      context,
+      title: l10n.navigation,
+      items: items,
+      selected: _destination.index,
+    );
+    if (selected != null && mounted) {
+      _selectDestination(selected);
+    }
+  }
+
+  Widget _buildTodoPage(TodoView view, bool wide, bool watch) {
+    final destinations = _destinations(context.l10n);
+    final watchDestinations = <WatchChoiceItem<int>>[
+      for (var index = 0; index < destinations.length; index++)
+        WatchChoiceItem<int>(
+          value: index,
+          label: destinations[index].label,
+          icon: destinations[index].icon,
+        ),
+    ];
     return TodoPage(
       key: ValueKey<TodoView>(view),
       view: view,
       wide: wide,
+      watch: watch,
+      watchDestinations: watchDestinations,
+      currentDestinationIndex: _destination.index,
+      onSelectDestination: _selectDestination,
+      onOpenNavigation: watch ? _openWatchNavigation : null,
       searchQuery: _searchQuery,
       onSearchChanged: (value) {
         setState(() => _searchQuery = value);
@@ -411,11 +463,13 @@ class _InAppReminderToast extends StatefulWidget {
     required this.alert,
     required this.onOpen,
     required this.onLater,
+    this.watch = false,
   });
 
   final TodoReminderAlert alert;
   final VoidCallback onOpen;
   final VoidCallback onLater;
+  final bool watch;
 
   @override
   State<_InAppReminderToast> createState() => _InAppReminderToastState();
@@ -446,6 +500,96 @@ class _InAppReminderToastState extends State<_InAppReminderToast> {
     final scheme = theme.colorScheme;
     final motion = AppMotion.of(context);
     final l10n = context.l10n;
+    if (widget.watch) {
+      final padding = AppLayoutMetrics.of(context).horizontalPadding;
+      return AnimatedSlide(
+        offset: _visible ? Offset.zero : const Offset(-1.15, 0),
+        duration: motion.standard,
+        curve: motion.enterCurve,
+        child: Material(
+          color: scheme.surfaceContainerHigh,
+          elevation: 3,
+          shadowColor: scheme.shadow,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+            side: BorderSide(color: scheme.outlineVariant),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: SafeArea(
+            child: Padding(
+              padding: EdgeInsets.all(padding),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.notifications_active_rounded,
+                        color: scheme.primary,
+                        size: 28,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.alert.todo.title,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              l10n.reminderMinutes(
+                                widget.alert.todo.estimatedMinutes,
+                              ),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Spacer(),
+                  FilledButton.icon(
+                    onPressed: () {
+                      unawaited(_close(widget.onOpen));
+                    },
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(64),
+                    ),
+                    icon: const Icon(Icons.open_in_new_rounded),
+                    label: Text(
+                      l10n.reminderOpen,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton(
+                    onPressed: () {
+                      unawaited(_close(widget.onLater));
+                    },
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(64),
+                    ),
+                    child: Text(
+                      l10n.reminderLater,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return AnimatedSlide(
       offset: _visible ? Offset.zero : const Offset(-1.15, 0),
       duration: motion.standard,
@@ -531,95 +675,130 @@ class _UrgentTakeoverDialog extends StatelessWidget {
     required this.alert,
     required this.onStart,
     required this.onLater,
+    this.watch = false,
   });
 
   final TodoReminderAlert alert;
   final VoidCallback onStart;
   final VoidCallback onLater;
+  final bool watch;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final l10n = context.l10n;
+    final layout = AppLayoutMetrics.of(context);
     return Material(
       color: scheme.surface,
       child: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(watch ? layout.horizontalPadding : 24),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 620),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Container(
-                    width: 88,
-                    height: 88,
-                    decoration: ShapeDecoration(
-                      color: scheme.errorContainer,
-                      shape: const CircleBorder(),
-                    ),
-                    child: Icon(
-                      Icons.priority_high_rounded,
-                      size: 48,
-                      color: scheme.onErrorContainer,
+                  Center(
+                    child: Container(
+                      width: watch ? 56 : 88,
+                      height: watch ? 56 : 88,
+                      decoration: ShapeDecoration(
+                        color: scheme.errorContainer,
+                        shape: const CircleBorder(),
+                      ),
+                      child: Icon(
+                        Icons.priority_high_rounded,
+                        size: watch ? 30 : 48,
+                        color: scheme.onErrorContainer,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: watch ? 12 : 24),
                   Text(
                     l10n.urgentTakeoverTitle,
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineMedium,
+                    style: watch
+                        ? theme.textTheme.titleLarge
+                        : theme.textTheme.headlineMedium,
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: watch ? 6 : 12),
                   Text(
                     alert.todo.title,
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineSmall,
+                    style: watch
+                        ? theme.textTheme.titleMedium
+                        : theme.textTheme.headlineSmall,
                   ),
                   if (alert.todo.note.isNotEmpty) ...[
-                    const SizedBox(height: 10),
+                    SizedBox(height: watch ? 6 : 10),
                     Text(
                       alert.todo.note,
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
+                      style:
+                          (watch
+                                  ? theme.textTheme.bodyMedium
+                                  : theme.textTheme.bodyLarge)
+                              ?.copyWith(color: scheme.onSurfaceVariant),
                     ),
                   ],
-                  const SizedBox(height: 20),
+                  SizedBox(height: watch ? 10 : 20),
                   DecoratedBox(
                     decoration: ShapeDecoration(
                       color: scheme.secondaryContainer,
                       shape: const StadiumBorder(),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 9,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: watch ? 12 : 16,
+                        vertical: watch ? 6 : 9,
                       ),
                       child: Text(
                         l10n.reminderMinutes(alert.todo.estimatedMinutes),
                         textAlign: TextAlign.center,
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: scheme.onSecondaryContainer,
-                        ),
+                        style:
+                            (watch
+                                    ? theme.textTheme.labelMedium
+                                    : theme.textTheme.labelLarge)
+                                ?.copyWith(color: scheme.onSecondaryContainer),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  SizedBox(height: watch ? 14 : 32),
                   FilledButton.icon(
                     onPressed: onStart,
+                    style: watch
+                        ? FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(64),
+                          )
+                        : null,
                     icon: const Icon(Icons.play_arrow_rounded),
-                    label: Text(l10n.startNow),
+                    label: Text(
+                      l10n.startNow,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  const SizedBox(height: 10),
-                  TextButton(
-                    onPressed: onLater,
-                    child: Text(l10n.reminderLater),
-                  ),
+                  SizedBox(height: watch ? 8 : 10),
+                  if (watch)
+                    OutlinedButton(
+                      onPressed: onLater,
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(64),
+                      ),
+                      child: Text(
+                        l10n.reminderLater,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    )
+                  else
+                    TextButton(
+                      onPressed: onLater,
+                      child: Text(l10n.reminderLater),
+                    ),
                 ],
               ),
             ),
