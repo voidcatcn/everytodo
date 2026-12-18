@@ -24,7 +24,8 @@ Every ToDo 是一个使用 Flutter 构建的跨平台待办应用。它以 Mater
 - 支持阿拉伯语 RTL，并自动识别简体 / 繁体中文系统区域
 - 本地持久化，无需账号与网络；Todo 使用双副本、损坏恢复与写入失败重试
 - 移动端系统本地通知、桌面端透明无额外碰撞区的屏幕置顶浮层；紧急任务支持真正全屏接管
-- 响应式布局：手机底部导航、桌面侧边导航，任务列表始终占据首屏主体
+- 响应式布局：手机底部导航、桌面侧边导航、手表全屏大按钮导航，任务列表始终占据首屏主体
+- **手表模式**：圆屏安全边距、56dp 顶部操作与 64dp 主按钮、全屏视图菜单、全屏编辑器与步进式日期/时间选择器
 
 ## 设计
 
@@ -70,7 +71,9 @@ lib/
       data/                # Android / iOS 本地通知实现
       application/         # 提醒调度、去重与应用内接管状态
   l10n/                    # ARB 文案资源与 Flutter 本地化生成代码
-  shared/                  # 跨功能视觉组件、日期标签与反馈层
+  shared/
+    layout/                # 手机、桌面与手表尺寸判定
+    widgets/               # 跨功能视觉组件、手表选择器与反馈层
 ```
 
 依赖方向固定为：
@@ -79,7 +82,7 @@ lib/
 presentation -> application -> domain <- data
 ```
 
-领域层不依赖 Flutter；数据层只实现领域仓储接口；页面通过 Provider 消费 Controller。未来接入云同步或手表端时，可替换仓储实现而不重写业务核心。提醒权限与平台行为见 [docs/NOTIFICATIONS.md](docs/NOTIFICATIONS.md)。
+领域层不依赖 Flutter；数据层只实现领域仓储接口；页面通过 Provider 消费 Controller。未来接入云同步或其他设备时，可替换仓储实现而不重写业务核心。提醒权限与平台行为见 [docs/NOTIFICATIONS.md](docs/NOTIFICATIONS.md)。
 
 更完整的说明见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 
@@ -94,9 +97,10 @@ presentation -> application -> domain <- data
 | Windows | 已生成 | Flutter stable |
 | HarmonyOS | 已接入构建 | Stage 模型宿主、系统本地通知与定时提醒 Agent |
 | Web | 已支持 | 纯静态部署，Todo 本地保存在浏览器 localStorage，不依赖服务器 |
-| 手表系统 | 路线图 | 复用领域模型，单独设计小屏与低功耗交互 |
+| Wear OS（Android） | 已支持 | 独立运行声明、圆屏安全边距、56/64dp 触控目标与手表专用导航 |
+| watchOS / HarmonyOS 手表 | 路线图 | 共享手表自适应界面，原生打包与真机验收需对应平台工具链 |
 
-HarmonyOS 工具链生成和插件替换步骤见 [docs/HARMONYOS.md](docs/HARMONYOS.md)。
+HarmonyOS 工具链生成和插件替换步骤见 [docs/HARMONYOS.md](docs/HARMONYOS.md)，手表适配细节见 [docs/WATCH.md](docs/WATCH.md)。
 
 ## 运行
 
@@ -134,7 +138,7 @@ flutter build web --release --no-web-resources-cdn
 当前仓库已通过：
 
 - `flutter analyze`：0 个问题
-- `flutter test`：79 项测试全部通过
+- `flutter test`：89 项测试全部通过
 - `flutter build web --release --no-web-resources-cdn`：构建成功
 - `flutter build windows --release`：构建成功
 - OSV 扫描：82 个托管 Pub 包与 65 个 npm 包，0 个已知漏洞
@@ -161,7 +165,8 @@ GitHub Actions 工作流见 [`.github/workflows/ci.yml`](.github/workflows/ci.ym
 
 - HarmonyOS 真机生命周期、签名与商店分发联调
 - HarmonyOS 通知点击深链与真机后台提醒验收
-- 手表端小屏交互与专注计时
+- watchOS / HarmonyOS 手表原生打包、通知与真机验收
+- 手表端专注计时
 - 可选的加密云同步
 - 导入 / 导出与提醒重复规则
 - 接入系统动态取色与更多 MD3E 形状方案

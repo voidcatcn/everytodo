@@ -8,7 +8,7 @@ adaptive
 
 ## Users
 
-People who manage personal tasks across phones, desktop computers, and HarmonyOS devices. Their primary situation is a busy day in which they need to decide quickly what to do next without first navigating a complex productivity system.
+People who manage personal tasks across phones, desktop computers, HarmonyOS devices, and watch-sized screens. Their primary situation is a busy day in which they need to decide quickly what to do next without first navigating a complex productivity system.
 
 ## Product Purpose
 
@@ -16,12 +16,12 @@ Every ToDo is a local-first personal task companion. It exists to keep the next 
 
 ## Positioning
 
-Every ToDo combines a task-first, low-distraction workflow with positive feedback and progressive urgency. Ordinary work stays quiet; urgent tasks can escalate from local reminders to Android full-screen takeover only when the user explicitly marks them urgent. The same product model spans native desktop, mobile, Web, and HarmonyOS without requiring an account or server.
+Every ToDo combines a task-first, low-distraction workflow with positive feedback and progressive urgency. Ordinary work stays quiet; urgent tasks can escalate from local reminders to Android full-screen takeover only when the user explicitly marks them urgent. The same product model spans native desktop, mobile, Web, HarmonyOS, and watch-sized devices without requiring an account or server.
 
 ## Operating Context
 
 - Used throughout a busy personal day for quick capture, planning, editing, completion, and review.
-- Operates across phones, desktop computers, Web, Android, iOS, and HarmonyOS.
+- Operates across phones, desktop computers, Web, Android, iOS, HarmonyOS, and Wear OS watches.
 - Tasks are categorized, prioritized, dated, optionally given a specific local time, annotated, estimated in minutes, and optionally repeating.
 - Users search, filter, select multiple tasks, and review today, upcoming, all, and completed views.
 - Reminders use system local notifications on mobile and HarmonyOS, and screen-level desktop overlays without system notifications on Windows, macOS, and Linux.
@@ -37,8 +37,9 @@ Every ToDo combines a task-first, low-distraction workflow with positive feedbac
 - High priority is the single urgent state; there is no separate urgent flag in the current task model.
 - HarmonyOS uses native local notifications and scheduled reminder Agent behavior.
 - Current product terminology includes tasks, estimated duration, urgency, reminders, categories, priorities, recurring tasks, and completion streaks.
-- Notification click deep-link behavior on HarmonyOS and watch-platform support remain open platform work, not confirmed current capabilities.
-- The product must remain usable on narrow phone layouts and wide desktop layouts.
+- Wear OS uses an optional watch hardware declaration and standalone metadata; watch mode applies 8–12dp round-safe insets, 56dp top actions, 64dp primary controls, and full-screen navigation, editing, and date/time pickers.
+- Notification click deep-link behavior on HarmonyOS and native watchOS/HarmonyOS wearable packaging remain open platform work, not confirmed current capabilities.
+- The product must remain usable on narrow phone, watch-sized, and wide desktop layouts.
 
 ## Brand Commitments
 
@@ -67,7 +68,8 @@ Every ToDo combines a task-first, low-distraction workflow with positive feedbac
 ## Accessibility & Inclusion
 
 - Support all 16 product languages and right-to-left Arabic layouts.
-- Support narrow phone and wide desktop layouts without hiding core task actions.
+- Support narrow phone, watch-sized, and wide desktop layouts without hiding core task actions.
+- Keep watch controls at 56–64dp with round-safe margins and clear selected states.
 - Respect the system reduced-motion preference and provide a faster-motion mode that preserves feedback.
 - Treat Android accessibility permissions as a narrowly scoped urgent-task capability, never a general-purpose data collection mechanism.
 - No formal screen-reader certification or external accessibility audit is recorded yet.

@@ -160,6 +160,7 @@ application <---- notifications
 - Controller 接受 `now` 与 `idGenerator` 注入
 - 仓储通过接口替换为测试 Fake
 - Widget 测试覆盖移动端、桌面端导航、一级设置页、16 语言渲染、RTL、语言实时切换、批量删除与周期计划入口
+- 手表测试覆盖 240×240 与 192×192 小屏、56/64dp 触控目标、全屏菜单/编辑器与步进式日期时间选择器
 - 提醒测试覆盖系统通知排程、通知点击、Android 紧急启动、桌面应用内提醒、去重与关闭提醒
 - 分钟滑块测试覆盖 10 分钟磁吸区和超范围数字输入不回写 clamp
 - Controller 测试覆盖周期任务生成、撤销和批量删除
@@ -169,5 +170,5 @@ application <---- notifications
 
 - 云同步：新增 `RemoteTodoRepository` 或组合仓储
 - HarmonyOS：`ohos/` Stage 模型宿主、通知桥接与 Flutter OHOS 插件接线已接入；签名、通知点击深链与真机验收仍是发布前工作
-- 手表端：复用 Domain + Application，替换 Presentation
+- Wear OS 手表：共享 Domain + Application，自适应 Presentation 已接入；watchOS / HarmonyOS 手表原生打包仍属平台工具链工作
 - 新平台提醒：实现 `TodoNotificationService`，无需修改提醒调度与 UI
