@@ -444,11 +444,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get adapterBadge => '어댑터';
 
   @override
+  String get navigation => '보기';
+
+  @override
   String get watchTitle => '웨어러블';
 
   @override
-  String get watchDescription =>
-      '로드맵: 도메인과 저장소 인터페이스를 재사용하고 작은 화면 전용 UI를 설계합니다.';
+  String get watchDescription => '더 큰 컨트롤과 빠른 작업 동작을 갖춘 시계용 적응형 레이아웃.';
 
   @override
   String get yesterday => '어제';

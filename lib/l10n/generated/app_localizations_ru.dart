@@ -457,11 +457,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get adapterBadge => 'Адаптер';
 
   @override
+  String get navigation => 'Разделы';
+
+  @override
   String get watchTitle => 'Носимые устройства';
 
   @override
   String get watchDescription =>
-      'Дорожная карта: повторное использование интерфейсов домена и репозитория с выделенным интерфейсом для маленького экрана.';
+      'Адаптивный интерфейс для часов с крупными кнопками и быстрыми действиями.';
 
   @override
   String get yesterday => 'Вчера';

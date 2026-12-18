@@ -455,11 +455,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get adapterBadge => 'Adattatore';
 
   @override
+  String get navigation => 'Viste';
+
+  @override
   String get watchTitle => 'Dispositivi indossabili';
 
   @override
   String get watchDescription =>
-      'Roadmap: riutilizzare le interfacce di dominio e repository con un\'interfaccia utente dedicata agli schermi piccoli.';
+      'Layout adattivo per orologi con controlli più grandi e azioni rapide.';
 
   @override
   String get yesterday => 'Ieri';

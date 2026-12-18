@@ -458,11 +458,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get adapterBadge => 'Adapter';
 
   @override
+  String get navigation => 'Ansichten';
+
+  @override
   String get watchTitle => 'Wearables';
 
   @override
   String get watchDescription =>
-      'Fahrplan: Nutzung der Domain- und Repository-Schnittstellen mit einer speziellen Benutzeroberfläche für kleine Bildschirme.';
+      'Uhrtaugliches adaptives Layout mit größeren Bedienelementen und schnellen Aufgabenaktionen.';
 
   @override
   String get yesterday => 'Gestern';

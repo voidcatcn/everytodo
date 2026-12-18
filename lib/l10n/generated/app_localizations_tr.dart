@@ -454,11 +454,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get adapterBadge => 'Adaptör';
 
   @override
+  String get navigation => 'Görünümler';
+
+  @override
   String get watchTitle => 'Giyilebilir Cihazlar';
 
   @override
   String get watchDescription =>
-      'Yol Haritası: Özel küçük ekranlı bir kullanıcı arayüzü ile alan ve depo arayüzlerini yeniden kullanın.';
+      'Daha büyük kontroller ve hızlı görev eylemleriyle saate uyumlu uyarlanabilir düzen.';
 
   @override
   String get yesterday => 'Dün';

@@ -443,10 +443,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get adapterBadge => 'アダプター';
 
   @override
+  String get navigation => 'ビュー';
+
+  @override
   String get watchTitle => 'ウェアラブル';
 
   @override
-  String get watchDescription => 'ロードマップ：専用の小画面UIでドメインおよびリポジトリインターフェースを再利用。';
+  String get watchDescription => '大きなコントロールとすばやいタスク操作を備えた、時計向けの適応レイアウト。';
 
   @override
   String get yesterday => '昨日';

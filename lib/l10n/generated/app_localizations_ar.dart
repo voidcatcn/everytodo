@@ -453,11 +453,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adapterBadge => 'المحول';
 
   @override
+  String get navigation => 'العروض';
+
+  @override
   String get watchTitle => 'الأجهزة القابلة للارتداء';
 
   @override
   String get watchDescription =>
-      'خريطة الطريق: إعادة استخدام واجهات المجال والمستودع مع واجهة مستخدم مخصصة للشاشات الصغيرة.';
+      'تصميم متكيف للساعات مع أزرار أكبر وإجراءات مهام سريعة.';
 
   @override
   String get yesterday => 'أمس';

@@ -454,11 +454,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get adapterBadge => 'Bộ điều hợp';
 
   @override
+  String get navigation => 'Chế độ xem';
+
+  @override
   String get watchTitle => 'Thiết bị đeo';
 
   @override
   String get watchDescription =>
-      'Lộ trình: tái sử dụng giao diện miền và kho dữ liệu với giao diện người dùng màn hình nhỏ chuyên dụng.';
+      'Bố cục thích ứng cho đồng hồ với nút lớn hơn và thao tác công việc nhanh.';
 
   @override
   String get yesterday => 'Hôm qua';

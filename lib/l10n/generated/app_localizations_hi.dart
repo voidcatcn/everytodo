@@ -454,11 +454,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get adapterBadge => 'एडाप्टर';
 
   @override
+  String get navigation => 'दृश्य';
+
+  @override
   String get watchTitle => 'वेयरेबल्स';
 
   @override
   String get watchDescription =>
-      'रोडमैप: डेडिकेटेड छोटे स्क्रीन UI के साथ डोमेन और रिपॉजिटरी इंटरफेस को पुन: उपयोग करें।';
+      'बड़े नियंत्रणों और त्वरित कार्य क्रियाओं के साथ घड़ी-अनुकूल अनुकूली लेआउट।';
 
   @override
   String get yesterday => 'कल';

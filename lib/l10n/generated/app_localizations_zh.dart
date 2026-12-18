@@ -440,10 +440,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get adapterBadge => '适配层';
 
   @override
+  String get navigation => '视图';
+
+  @override
   String get watchTitle => '手表端';
 
   @override
-  String get watchDescription => '路线图中：将复用领域模型与仓储接口，单独设计小屏交互。';
+  String get watchDescription => '适配手表小屏与圆屏，提供更大的按钮、快捷视图切换和专注任务操作。';
 
   @override
   String get yesterday => '昨天';
@@ -1009,10 +1012,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get adapterBadge => '適配器';
 
   @override
+  String get navigation => '檢視';
+
+  @override
   String get watchTitle => '可穿戴設備';
 
   @override
-  String get watchDescription => '路線圖中：將重複使用領域模型與儲存庫介面，單獨設計小螢幕互動。';
+  String get watchDescription => '適配手錶小螢幕與圓形螢幕，提供更大的按鈕、快捷檢視切換和專注任務操作。';
 
   @override
   String get yesterday => '昨天';

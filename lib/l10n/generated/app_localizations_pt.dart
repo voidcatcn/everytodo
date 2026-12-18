@@ -456,11 +456,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adapterBadge => 'Adaptador';
 
   @override
+  String get navigation => 'Visualizações';
+
+  @override
   String get watchTitle => 'Dispositivos vestíveis';
 
   @override
   String get watchDescription =>
-      'Roteiro: reutilizar as interfaces de domínio e repositório com uma interface de usuário dedicada para tela pequena.';
+      'Layout adaptativo para relógios com controles maiores e ações rápidas.';
 
   @override
   String get yesterday => 'Ontem';

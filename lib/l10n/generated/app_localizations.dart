@@ -926,6 +926,12 @@ abstract class AppLocalizations {
   /// **'Adapter'**
   String get adapterBadge;
 
+  /// No description provided for @navigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Views'**
+  String get navigation;
+
   /// No description provided for @watchTitle.
   ///
   /// In en, this message translates to:
@@ -935,7 +941,7 @@ abstract class AppLocalizations {
   /// No description provided for @watchDescription.
   ///
   /// In en, this message translates to:
-  /// **'Roadmap: reuse the domain and repository interfaces with a dedicated small-screen UI.'**
+  /// **'Watch-ready adaptive layout with larger controls and quick task actions.'**
   String get watchDescription;
 
   /// No description provided for @yesterday.

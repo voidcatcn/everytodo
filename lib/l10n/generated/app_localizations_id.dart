@@ -456,11 +456,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get adapterBadge => 'Adaptor';
 
   @override
+  String get navigation => 'Tampilan';
+
+  @override
   String get watchTitle => 'Perangkat yang Dapat Dipakai';
 
   @override
   String get watchDescription =>
-      'Peta Jalan: menggunakan kembali antarmuka domain dan repositori dengan UI layar kecil yang khusus.';
+      'Tata letak adaptif untuk jam dengan kontrol lebih besar dan aksi tugas cepat.';
 
   @override
   String get yesterday => 'Kemarin';
