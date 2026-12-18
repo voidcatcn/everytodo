@@ -176,5 +176,8 @@
   "urgentTakeoverTitle": "緊急任務",
   "reminderOpen": "查看任務",
   "reminderLater": "稍後",
-  "startNow": "現在開始"
+  "startNow": "現在開始",
+  "deviceMismatchTitle": "裝置類型不相符",
+  "deviceMismatchPhoneBuild": "目前是手機與平板版本，無法在手錶上執行。請安裝 Wear OS 手錶版本。",
+  "deviceMismatchWatchBuild": "目前是 Wear OS 手錶版本，無法在這部裝置上執行。請安裝適合目前平台的標準版本。"
 }

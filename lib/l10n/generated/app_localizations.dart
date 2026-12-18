@@ -1183,6 +1183,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start now'**
   String get startNow;
+
+  /// No description provided for @deviceMismatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Device type mismatch'**
+  String get deviceMismatchTitle;
+
+  /// No description provided for @deviceMismatchPhoneBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'This build is for phones and tablets and cannot run on a watch. Install the Wear OS watch build.'**
+  String get deviceMismatchPhoneBuild;
+
+  /// No description provided for @deviceMismatchWatchBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the Wear OS watch build and cannot run on this device. Install the standard build for your platform.'**
+  String get deviceMismatchWatchBuild;
 }
 
 class _AppLocalizationsDelegate

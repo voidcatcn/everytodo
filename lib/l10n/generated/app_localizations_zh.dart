@@ -575,6 +575,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get startNow => '现在开始';
+
+  @override
+  String get deviceMismatchTitle => '设备类型不匹配';
+
+  @override
+  String get deviceMismatchPhoneBuild =>
+      '当前是手机和平板版本，无法在手表上运行。请安装 Wear OS 手表版本。';
+
+  @override
+  String get deviceMismatchWatchBuild =>
+      '当前是 Wear OS 手表版本，无法在这台设备上运行。请安装适合当前平台的标准版本。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1147,4 +1158,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get startNow => '現在開始';
+
+  @override
+  String get deviceMismatchTitle => '裝置類型不相符';
+
+  @override
+  String get deviceMismatchPhoneBuild =>
+      '目前是手機與平板版本，無法在手錶上執行。請安裝 Wear OS 手錶版本。';
+
+  @override
+  String get deviceMismatchWatchBuild =>
+      '目前是 Wear OS 手錶版本，無法在這部裝置上執行。請安裝適合目前平台的標準版本。';
 }

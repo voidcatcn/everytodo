@@ -581,4 +581,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get startNow => '지금 시작';
+
+  @override
+  String get deviceMismatchTitle => '기기 유형이 일치하지 않습니다';
+
+  @override
+  String get deviceMismatchPhoneBuild =>
+      '이 빌드는 휴대폰과 태블릿용이므로 시계에서 실행할 수 없습니다. Wear OS 시계용 빌드를 설치하세요.';
+
+  @override
+  String get deviceMismatchWatchBuild =>
+      '이 빌드는 Wear OS 시계용이며 이 기기에서 실행할 수 없습니다. 사용 중인 플랫폼의 표준 빌드를 설치하세요.';
 }

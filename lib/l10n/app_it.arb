@@ -176,5 +176,8 @@
   "urgentTakeoverTitle": "Attività urgente",
   "reminderOpen": "Vedi attività",
   "reminderLater": "Più tardi",
-  "startNow": "Inizia ora"
+  "startNow": "Inizia ora",
+  "deviceMismatchTitle": "Tipo di dispositivo non compatibile",
+  "deviceMismatchPhoneBuild": "Questa versione è per telefoni e tablet e non può essere eseguita su un orologio. Installa la versione per Wear OS.",
+  "deviceMismatchWatchBuild": "Questa è la versione per orologio Wear OS e non può essere eseguita su questo dispositivo. Installa la versione standard per la tua piattaforma."
 }

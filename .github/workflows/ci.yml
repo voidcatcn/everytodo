@@ -67,9 +67,9 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
       - name: Build APK
-        run: flutter build apk --release
+        run: flutter build apk --release --dart-define=EVERY_TODO_DEVICE_TARGET=phone
       - name: Build App Bundle
-        run: flutter build appbundle --release
+        run: flutter build appbundle --release --dart-define=EVERY_TODO_DEVICE_TARGET=phone
       - name: Upload Android artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # Node 24 pinned main
         with:
@@ -104,7 +104,7 @@ jobs:
       - name: Test watch layouts and manifest policy
         run: flutter test test/watch_layout_test.dart test/watch_platform_config_test.dart
       - name: Build Wear OS APK
-        run: flutter build apk --release
+        run: flutter build apk --release --dart-define=EVERY_TODO_DEVICE_TARGET=watch
       - name: Verify Wear OS manifest in APK
         run: |
           set -euo pipefail

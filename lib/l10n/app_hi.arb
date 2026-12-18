@@ -176,5 +176,8 @@
   "urgentTakeoverTitle": "ज़रूरी काम",
   "reminderOpen": "काम देखें",
   "reminderLater": "बाद में",
-  "startNow": "अभी शुरू करें"
+  "startNow": "अभी शुरू करें",
+  "deviceMismatchTitle": "डिवाइस प्रकार मेल नहीं खाता",
+  "deviceMismatchPhoneBuild": "यह बिल्ड फ़ोन और टैबलेट के लिए है और घड़ी पर नहीं चल सकता। Wear OS घड़ी वाला बिल्ड इंस्टॉल करें।",
+  "deviceMismatchWatchBuild": "यह Wear OS घड़ी वाला बिल्ड है और इस डिवाइस पर नहीं चल सकता। अपने प्लेटफ़ॉर्म के लिए मानक बिल्ड इंस्टॉल करें।"
 }

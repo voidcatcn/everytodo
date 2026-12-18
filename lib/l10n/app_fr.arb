@@ -176,5 +176,8 @@
   "urgentTakeoverTitle": "Tâche urgente",
   "reminderOpen": "Voir la tâche",
   "reminderLater": "Plus tard",
-  "startNow": "Commencer maintenant"
+  "startNow": "Commencer maintenant",
+  "deviceMismatchTitle": "Type de périphérique incompatible",
+  "deviceMismatchPhoneBuild": "Cette version est destinée aux téléphones et aux tablettes et ne peut pas être exécutée sur une montre. Installez la version Wear OS pour montre.",
+  "deviceMismatchWatchBuild": "Cette version est destinée aux montres Wear OS et ne peut pas être exécutée sur cet appareil. Installez la version standard adaptée à votre plateforme."
 }

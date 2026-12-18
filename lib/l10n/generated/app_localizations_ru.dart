@@ -598,4 +598,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get startNow => 'Начать сейчас';
+
+  @override
+  String get deviceMismatchTitle => 'Неподходящий тип устройства';
+
+  @override
+  String get deviceMismatchPhoneBuild =>
+      'Эта сборка предназначена для телефонов и планшетов и не может работать на часах. Установите версию для Wear OS.';
+
+  @override
+  String get deviceMismatchWatchBuild =>
+      'Это сборка для часов Wear OS, и она не может работать на этом устройстве. Установите стандартную версию для вашей платформы.';
 }

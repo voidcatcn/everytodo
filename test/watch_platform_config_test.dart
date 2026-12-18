@@ -13,6 +13,18 @@ void main() {
     expect(manifest, contains('android:value="true"'));
   });
 
+  test('Android exposes runtime phone, tablet and watch detection', () {
+    final activity = File(
+      'android/app/src/main/kotlin/com/everytodo/every_todo/MainActivity.kt',
+    ).readAsStringSync();
+
+    expect(activity, contains('"every_todo/device"'));
+    expect(activity, contains('"getDeviceType"'));
+    expect(activity, contains('PackageManager.FEATURE_WATCH'));
+    expect(activity, contains('Configuration.UI_MODE_TYPE_WATCH'));
+    expect(activity, contains('smallestScreenWidthDp >= 600'));
+  });
+
   test('CI builds and verifies the dedicated Wear OS artifact', () {
     final ci = File('.github/workflows/ci.yml').readAsStringSync();
 
@@ -23,7 +35,24 @@ void main() {
         'flutter test test/watch_layout_test.dart test/watch_platform_config_test.dart',
       ),
     );
-    expect(ci, contains('flutter build apk --release'));
+    expect(
+      ci,
+      contains(
+        'flutter build apk --release --dart-define=EVERY_TODO_DEVICE_TARGET=phone',
+      ),
+    );
+    expect(
+      ci,
+      contains(
+        'flutter build appbundle --release --dart-define=EVERY_TODO_DEVICE_TARGET=phone',
+      ),
+    );
+    expect(
+      ci,
+      contains(
+        'flutter build apk --release --dart-define=EVERY_TODO_DEVICE_TARGET=watch',
+      ),
+    );
     expect(ci, contains('dump xmltree --file AndroidManifest.xml'));
     expect(ci, contains('android.hardware.type.watch'));
     expect(ci, contains('com.google.android.wearable.standalone'));

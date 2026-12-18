@@ -597,4 +597,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get startNow => 'Mulai sekarang';
+
+  @override
+  String get deviceMismatchTitle => 'Jenis perangkat tidak cocok';
+
+  @override
+  String get deviceMismatchPhoneBuild =>
+      'Build ini untuk ponsel dan tablet serta tidak dapat berjalan di jam tangan. Pasang build jam tangan Wear OS.';
+
+  @override
+  String get deviceMismatchWatchBuild =>
+      'Ini adalah build jam tangan Wear OS dan tidak dapat berjalan di perangkat ini. Pasang build standar untuk platform Anda.';
 }

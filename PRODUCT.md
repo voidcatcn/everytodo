@@ -37,7 +37,7 @@ Every ToDo combines a task-first, low-distraction workflow with positive feedbac
 - High priority is the single urgent state; there is no separate urgent flag in the current task model.
 - HarmonyOS uses native local notifications and scheduled reminder Agent behavior.
 - Current product terminology includes tasks, estimated duration, urgency, reminders, categories, priorities, recurring tasks, and completion streaks.
-- Wear OS uses an optional watch hardware declaration and standalone metadata; watch mode applies 8–12dp round-safe insets, 56dp top actions, 64dp primary controls, and full-screen navigation, editing, and date/time pickers.
+- Wear OS uses an optional watch hardware declaration and standalone metadata; dedicated phone and watch build targets are verified at launch, with device-appropriate mismatch dialogs. Watch mode applies 8–12dp round-safe insets, 56dp top actions, 64dp primary controls, and full-screen navigation, editing, and date/time pickers.
 - Notification click deep-link behavior on HarmonyOS and native watchOS/HarmonyOS wearable packaging remain open platform work, not confirmed current capabilities.
 - The product must remain usable on narrow phone, watch-sized, and wide desktop layouts.
 

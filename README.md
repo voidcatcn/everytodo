@@ -25,7 +25,7 @@ Every ToDo 是一个使用 Flutter 构建的跨平台待办应用。它以 Mater
 - 本地持久化，无需账号与网络；Todo 使用双副本、损坏恢复与写入失败重试
 - 移动端系统本地通知、桌面端透明无额外碰撞区的屏幕置顶浮层；紧急任务支持真正全屏接管
 - 响应式布局：手机底部导航、桌面侧边导航、手表全屏大按钮导航，任务列表始终占据首屏主体
-- **手表模式**：圆屏安全边距、56dp 顶部操作与 64dp 主按钮、全屏视图菜单、全屏编辑器与步进式日期/时间选择器
+- **手表模式**：圆屏安全边距、56dp 顶部操作与 64dp 主按钮、全屏视图菜单、全屏编辑器与步进式日期/时间选择器；启动时校验手机/手表构建目标，不匹配时按当前平台弹出适配提示
 
 ## 设计
 
@@ -97,7 +97,7 @@ presentation -> application -> domain <- data
 | Windows | 已生成 | Flutter stable |
 | HarmonyOS | 已接入构建 | Stage 模型宿主、系统本地通知与定时提醒 Agent |
 | Web | 已支持 | 纯静态部署，Todo 本地保存在浏览器 localStorage，不依赖服务器 |
-| Wear OS（Android） | 已支持 | 独立运行声明、圆屏安全边距、56/64dp 触控目标、手表专用导航与专属 CI 产物 |
+| Wear OS（Android） | 已支持 | 独立运行声明、手机/手表构建目标校验、平台适配弹窗、圆屏安全边距、56/64dp 触控目标与专属 CI 产物 |
 | watchOS / HarmonyOS 手表 | 路线图 | 共享手表自适应界面，原生打包与真机验收需对应平台工具链 |
 
 HarmonyOS 工具链生成和插件替换步骤见 [docs/HARMONYOS.md](docs/HARMONYOS.md)，手表适配细节见 [docs/WATCH.md](docs/WATCH.md)。
@@ -119,6 +119,15 @@ flutter run -d android
 flutter run -d ios
 ```
 
+Android 手机/平板与 Wear OS 手表使用独立编译目标：
+
+```powershell
+flutter run -d android --dart-define=EVERY_TODO_DEVICE_TARGET=phone
+flutter run -d android --dart-define=EVERY_TODO_DEVICE_TARGET=watch
+```
+
+未传入时为 `auto`，仅用于本地开发，不会触发不匹配提示。
+
 Web 预览与部署说明见 [docs/WEB.md](docs/WEB.md)，包含 Cloudflare Workers Static Assets 配置。
 
 Web 预览：
@@ -138,7 +147,7 @@ flutter build web --release --no-web-resources-cdn
 当前仓库已通过：
 
 - `flutter analyze`：0 个问题
-- `flutter test`：90 项测试全部通过
+- `flutter test`：106 项测试全部通过
 - `flutter build web --release --no-web-resources-cdn`：构建成功
 - `flutter build windows --release`：构建成功
 - OSV 扫描：82 个托管 Pub 包与 65 个 npm 包，0 个已知漏洞
@@ -150,7 +159,7 @@ GitHub Actions 工作流见 [`.github/workflows/ci.yml`](.github/workflows/ci.ym
 - `flutter analyze --fatal-infos`
 - `flutter test --coverage`
 - Android APK + AAB
-- Wear OS 手表专项测试、APK 清单校验与 `every-todo-wear-os-release` Artifact
+- Wear OS 手表专项测试、`EVERY_TODO_DEVICE_TARGET=watch` 构建、APK 清单校验与 `every-todo-wear-os-release` Artifact
 - Web Release
 - Windows Release
 - Linux Release

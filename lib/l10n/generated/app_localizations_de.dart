@@ -599,4 +599,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get startNow => 'Jetzt starten';
+
+  @override
+  String get deviceMismatchTitle => 'Gerätetyp stimmt nicht überein';
+
+  @override
+  String get deviceMismatchPhoneBuild =>
+      'Diese Version ist für Smartphones und Tablets vorgesehen und kann nicht auf einer Uhr ausgeführt werden. Installiere die Wear OS-Uhrenversion.';
+
+  @override
+  String get deviceMismatchWatchBuild =>
+      'Dies ist die Wear OS-Uhrenversion und kann nicht auf diesem Gerät ausgeführt werden. Installiere die Standardversion für deine Plattform.';
 }

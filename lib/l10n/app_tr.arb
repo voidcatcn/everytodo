@@ -176,5 +176,8 @@
   "urgentTakeoverTitle": "Acil görev",
   "reminderOpen": "Görevi gör",
   "reminderLater": "Daha sonra",
-  "startNow": "Şimdi başla"
+  "startNow": "Şimdi başla",
+  "deviceMismatchTitle": "Cihaz türü uyuşmuyor",
+  "deviceMismatchPhoneBuild": "Bu sürüm telefonlar ve tabletler içindir ve bir saatte çalışamaz. Wear OS saat sürümünü yükleyin.",
+  "deviceMismatchWatchBuild": "Bu, Wear OS saat sürümüdür ve bu cihazda çalışamaz. Platformunuz için standart sürümü yükleyin."
 }

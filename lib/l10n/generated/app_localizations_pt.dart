@@ -599,4 +599,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get startNow => 'Começar agora';
+
+  @override
+  String get deviceMismatchTitle => 'Tipo de dispositivo incompatível';
+
+  @override
+  String get deviceMismatchPhoneBuild =>
+      'Esta versão é para celulares e tablets e não pode ser executada em um relógio. Instale a versão para Wear OS.';
+
+  @override
+  String get deviceMismatchWatchBuild =>
+      'Esta é a versão para relógio Wear OS e não pode ser executada neste dispositivo. Instale a versão padrão para a sua plataforma.';
 }

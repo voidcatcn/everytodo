@@ -297,6 +297,9 @@
   "reminderOpen": "查看任务",
   "reminderLater": "稍后",
   "startNow": "现在开始",
+  "deviceMismatchTitle": "设备类型不匹配",
+  "deviceMismatchPhoneBuild": "当前是手机和平板版本，无法在手表上运行。请安装 Wear OS 手表版本。",
+  "deviceMismatchWatchBuild": "当前是 Wear OS 手表版本，无法在这台设备上运行。请安装适合当前平台的标准版本。",
   "@reminderMinutes": {
     "placeholders": {
       "minutes": {

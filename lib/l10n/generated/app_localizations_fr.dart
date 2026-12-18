@@ -599,4 +599,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get startNow => 'Commencer maintenant';
+
+  @override
+  String get deviceMismatchTitle => 'Type de périphérique incompatible';
+
+  @override
+  String get deviceMismatchPhoneBuild =>
+      'Cette version est destinée aux téléphones et aux tablettes et ne peut pas être exécutée sur une montre. Installez la version Wear OS pour montre.';
+
+  @override
+  String get deviceMismatchWatchBuild =>
+      'Cette version est destinée aux montres Wear OS et ne peut pas être exécutée sur cet appareil. Installez la version standard adaptée à votre plateforme.';
 }

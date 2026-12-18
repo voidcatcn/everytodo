@@ -1,14 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../core/device/device_type.dart';
+import '../core/device/device_type_detector.dart';
 import '../features/settings/application/settings_controller.dart';
 import '../features/settings/domain/app_settings.dart';
 import '../features/todos/presentation/home_shell.dart';
 import '../l10n/l10n.dart';
+import '../shared/widgets/device_compatibility_gate.dart';
 import 'theme/app_theme.dart';
 
 class EveryTodoApp extends StatelessWidget {
-  const EveryTodoApp({super.key});
+  const EveryTodoApp({super.key, this.deviceTarget, this.deviceDetector});
+
+  final DeviceTarget? deviceTarget;
+  final DeviceTypeDetector? deviceDetector;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +41,11 @@ class EveryTodoApp extends StatelessWidget {
             : Durations.medium2,
         curve: Easing.emphasizedDecelerate,
       ),
-      home: const HomeShell(),
+      home: DeviceCompatibilityGate(
+        target: deviceTarget ?? DeviceTarget.configured,
+        detector: deviceDetector ?? const PlatformDeviceTypeDetector(),
+        child: const HomeShell(),
+      ),
     );
   }
 }

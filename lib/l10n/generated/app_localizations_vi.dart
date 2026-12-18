@@ -595,4 +595,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get startNow => 'Bắt đầu ngay';
+
+  @override
+  String get deviceMismatchTitle => 'Loại thiết bị không khớp';
+
+  @override
+  String get deviceMismatchPhoneBuild =>
+      'Bản dựng này dành cho điện thoại và máy tính bảng, không thể chạy trên đồng hồ. Hãy cài đặt bản dựng đồng hồ Wear OS.';
+
+  @override
+  String get deviceMismatchWatchBuild =>
+      'Đây là bản dựng đồng hồ Wear OS và không thể chạy trên thiết bị này. Hãy cài đặt bản dựng tiêu chuẩn cho nền tảng của bạn.';
 }

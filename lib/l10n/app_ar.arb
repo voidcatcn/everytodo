@@ -176,5 +176,8 @@
   "urgentTakeoverTitle": "مهمة عاجلة",
   "reminderOpen": "عرض المهمة",
   "reminderLater": "لاحقًا",
-  "startNow": "ابدأ الآن"
+  "startNow": "ابدأ الآن",
+  "deviceMismatchTitle": "عدم تطابق نوع الجهاز",
+  "deviceMismatchPhoneBuild": "هذا الإصدار مخصص للهواتف والأجهزة اللوحية ولا يمكن تشغيله على الساعة. ثبّت إصدار ساعة Wear OS.",
+  "deviceMismatchWatchBuild": "هذا إصدار ساعة Wear OS ولا يمكن تشغيله على هذا الجهاز. ثبّت الإصدار القياسي الخاص بمنصتك."
 }

@@ -176,5 +176,8 @@
   "urgentTakeoverTitle": "Công việc khẩn cấp",
   "reminderOpen": "Xem công việc",
   "reminderLater": "Để sau",
-  "startNow": "Bắt đầu ngay"
+  "startNow": "Bắt đầu ngay",
+  "deviceMismatchTitle": "Loại thiết bị không khớp",
+  "deviceMismatchPhoneBuild": "Bản dựng này dành cho điện thoại và máy tính bảng, không thể chạy trên đồng hồ. Hãy cài đặt bản dựng đồng hồ Wear OS.",
+  "deviceMismatchWatchBuild": "Đây là bản dựng đồng hồ Wear OS và không thể chạy trên thiết bị này. Hãy cài đặt bản dựng tiêu chuẩn cho nền tảng của bạn."
 }

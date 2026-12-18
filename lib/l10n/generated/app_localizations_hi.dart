@@ -595,4 +595,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get startNow => 'अभी शुरू करें';
+
+  @override
+  String get deviceMismatchTitle => 'डिवाइस प्रकार मेल नहीं खाता';
+
+  @override
+  String get deviceMismatchPhoneBuild =>
+      'यह बिल्ड फ़ोन और टैबलेट के लिए है और घड़ी पर नहीं चल सकता। Wear OS घड़ी वाला बिल्ड इंस्टॉल करें।';
+
+  @override
+  String get deviceMismatchWatchBuild =>
+      'यह Wear OS घड़ी वाला बिल्ड है और इस डिवाइस पर नहीं चल सकता। अपने प्लेटफ़ॉर्म के लिए मानक बिल्ड इंस्टॉल करें।';
 }

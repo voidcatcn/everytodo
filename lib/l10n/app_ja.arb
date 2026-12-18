@@ -176,5 +176,8 @@
   "urgentTakeoverTitle": "緊急タスク",
   "reminderOpen": "タスクを見る",
   "reminderLater": "あとで",
-  "startNow": "今すぐ始める"
+  "startNow": "今すぐ始める",
+  "deviceMismatchTitle": "デバイスの種類が一致しません",
+  "deviceMismatchPhoneBuild": "これはスマートフォンとタブレット向けのビルドのため、時計では実行できません。Wear OS の時計向けビルドをインストールしてください。",
+  "deviceMismatchWatchBuild": "これは Wear OS の時計向けビルドのため、このデバイスでは実行できません。お使いのプラットフォーム向けの標準ビルドをインストールしてください。"
 }

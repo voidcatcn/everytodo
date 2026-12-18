@@ -595,4 +595,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get startNow => 'Şimdi başla';
+
+  @override
+  String get deviceMismatchTitle => 'Cihaz türü uyuşmuyor';
+
+  @override
+  String get deviceMismatchPhoneBuild =>
+      'Bu sürüm telefonlar ve tabletler içindir ve bir saatte çalışamaz. Wear OS saat sürümünü yükleyin.';
+
+  @override
+  String get deviceMismatchWatchBuild =>
+      'Bu, Wear OS saat sürümüdür ve bu cihazda çalışamaz. Platformunuz için standart sürümü yükleyin.';
 }

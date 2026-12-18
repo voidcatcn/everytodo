@@ -297,6 +297,9 @@
   "reminderOpen": "View task",
   "reminderLater": "Later",
   "startNow": "Start now",
+  "deviceMismatchTitle": "Device type mismatch",
+  "deviceMismatchPhoneBuild": "This build is for phones and tablets and cannot run on a watch. Install the Wear OS watch build.",
+  "deviceMismatchWatchBuild": "This is the Wear OS watch build and cannot run on this device. Install the standard build for your platform.",
   "@reminderMinutes": {
     "placeholders": {
       "minutes": {

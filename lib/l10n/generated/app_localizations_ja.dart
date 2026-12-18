@@ -580,4 +580,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get startNow => '今すぐ始める';
+
+  @override
+  String get deviceMismatchTitle => 'デバイスの種類が一致しません';
+
+  @override
+  String get deviceMismatchPhoneBuild =>
+      'これはスマートフォンとタブレット向けのビルドのため、時計では実行できません。Wear OS の時計向けビルドをインストールしてください。';
+
+  @override
+  String get deviceMismatchWatchBuild =>
+      'これは Wear OS の時計向けビルドのため、このデバイスでは実行できません。お使いのプラットフォーム向けの標準ビルドをインストールしてください。';
 }

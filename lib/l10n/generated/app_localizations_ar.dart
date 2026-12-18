@@ -594,4 +594,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get startNow => 'ابدأ الآن';
+
+  @override
+  String get deviceMismatchTitle => 'عدم تطابق نوع الجهاز';
+
+  @override
+  String get deviceMismatchPhoneBuild =>
+      'هذا الإصدار مخصص للهواتف والأجهزة اللوحية ولا يمكن تشغيله على الساعة. ثبّت إصدار ساعة Wear OS.';
+
+  @override
+  String get deviceMismatchWatchBuild =>
+      'هذا إصدار ساعة Wear OS ولا يمكن تشغيله على هذا الجهاز. ثبّت الإصدار القياسي الخاص بمنصتك.';
 }

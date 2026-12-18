@@ -596,4 +596,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startNow => 'Start now';
+
+  @override
+  String get deviceMismatchTitle => 'Device type mismatch';
+
+  @override
+  String get deviceMismatchPhoneBuild =>
+      'This build is for phones and tablets and cannot run on a watch. Install the Wear OS watch build.';
+
+  @override
+  String get deviceMismatchWatchBuild =>
+      'This is the Wear OS watch build and cannot run on this device. Install the standard build for your platform.';
 }
