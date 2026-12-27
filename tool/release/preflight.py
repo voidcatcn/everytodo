@@ -7,33 +7,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-APP_ID = "com.voidcatcn.everytodo"
+APP_ID = "top.meali.everytodo"
+PRE_PRODUCTION_IDS = ("com.everytodo", "com.voidcatcn")
 REQUIRED_DOCUMENTS = (
     "PRIVACY.md",
     "docs/PRODUCTION_RELEASE.md",
     "docs/STORE_METADATA.md",
-    "ios/ExportOptions.plist.example",
-    "android/key.properties.example",
-)
-REQUIRED_RELEASE_SECRETS = (
-    "ANDROID_KEYSTORE_BASE64",
-    "ANDROID_KEYSTORE_PASSWORD",
-    "ANDROID_KEY_ALIAS",
-    "ANDROID_KEY_PASSWORD",
-    "APPLE_TEAM_ID",
-    "IOS_DISTRIBUTION_CERT_P12_BASE64",
-    "IOS_DISTRIBUTION_CERT_PASSWORD",
-    "IOS_PROVISIONING_PROFILE_BASE64",
-    "MACOS_DEVELOPER_ID_CERT_P12_BASE64",
-    "APPLE_ID",
-    "APPLE_APP_SPECIFIC_PASSWORD",
-    "WINDOWS_CERT_PFX_BASE64",
-    "WINDOWS_CERT_PASSWORD",
-    "HARMONY_KEYSTORE_BASE64",
-    "HARMONY_KEYSTORE_PASSWORD",
-    "HARMONY_KEY_ALIAS",
-    "HARMONY_KEY_PASSWORD",
-    "HARMONY_PROFILE_BASE64",
 )
 
 
@@ -48,6 +27,9 @@ def main() -> int:
         path = ROOT / relative
         check(path.is_file(), f"missing required file: {relative}")
         return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+    def has_pre_production_id(content: str) -> bool:
+        return any(value in content for value in PRE_PRODUCTION_IDS)
 
     pubspec = read("pubspec.yaml")
     version_match = re.search(
@@ -67,7 +49,11 @@ def main() -> int:
         "lib/app/app_version.dart is out of sync with pubspec.yaml",
     )
 
-    ohos_app = parse_json(read("ohos/AppScope/app.json5"), "ohos/AppScope/app.json5", errors)
+    ohos_app = parse_json(
+        read("ohos/AppScope/app.json5"),
+        "ohos/AppScope/app.json5",
+        errors,
+    )
     if ohos_app:
         app = ohos_app.get("app", {})
         check(app.get("versionName") == version, "HarmonyOS versionName is out of sync")
@@ -76,12 +62,13 @@ def main() -> int:
             "HarmonyOS versionCode is out of sync",
         )
         check(app.get("bundleName") == APP_ID, "HarmonyOS bundleName is incorrect")
+        check(app.get("vendor") == "meali", "HarmonyOS vendor is incorrect")
 
     for relative in ("ohos/oh-package.json5", "ohos/entry/oh-package.json5"):
         package = parse_json(read(relative), relative, errors)
         if package:
             check(package.get("version") == version, f"{relative} version is out of sync")
-            check(package.get("author") == "voidcatcn", f"{relative} author is incorrect")
+            check(package.get("author") == "meali", f"{relative} author is incorrect")
             check(package.get("license") == "MPL-2.0", f"{relative} license is incorrect")
 
     android_gradle = read("android/app/build.gradle.kts")
@@ -94,22 +81,29 @@ def main() -> int:
         "Android applicationId must match the production application ID",
     )
     check(
-        "com.everytodo" not in android_gradle,
+        not has_pre_production_id(android_gradle),
         "Android Gradle still contains a pre-production application ID",
     )
-    for env_name in (
+    check(
+        "Production signing is intentionally deferred" in android_gradle,
+        "Android Gradle must document that production signing is deferred",
+    )
+    check(
+        'signingConfig = signingConfigs.getByName("debug")' in android_gradle,
+        "Android validation builds must keep the Flutter debug signing fallback",
+    )
+    for forbidden in (
         "ANDROID_KEYSTORE_PATH",
         "ANDROID_KEYSTORE_PASSWORD",
         "ANDROID_KEY_ALIAS",
         "ANDROID_KEY_PASSWORD",
         "EVERY_TODO_ALLOW_DEBUG_SIGNING",
+        'create("release")',
     ):
-        check(env_name in android_gradle, f"Android Gradle is missing {env_name}")
-    check('create("release")' in android_gradle, "Android release signingConfig is missing")
-    check(
-        "else if (allowDebugSigning)" in android_gradle,
-        "Android debug signing must be an explicit opt-in",
-    )
+        check(
+            forbidden not in android_gradle,
+            f"Android production signing must stay disabled for now: {forbidden}",
+        )
 
     kotlin_root = ROOT / "android/app/src/main/kotlin" / APP_ID.replace(".", "/")
     for filename in ("MainActivity.kt", "UrgentTodoAccessibilityService.kt"):
@@ -130,7 +124,10 @@ def main() -> int:
         f"PRODUCT_BUNDLE_IDENTIFIER = {APP_ID}.RunnerTests;" in ios_project,
         "iOS test bundle identifier is incorrect",
     )
-    check("com.everytodo" not in ios_project, "iOS project still contains a pre-production ID")
+    check(
+        not has_pre_production_id(ios_project),
+        "iOS project still contains a pre-production ID",
+    )
     ios_info = read("ios/Runner/Info.plist")
     check(
         "<key>ITSAppUsesNonExemptEncryption</key>\n\t<false/>" in ios_info
@@ -153,13 +150,19 @@ def main() -> int:
         "ENABLE_HARDENED_RUNTIME = YES;" in macos_project,
         "macOS release builds must enable hardened runtime",
     )
-    check("com.everytodo" not in macos_project, "macOS project still contains a pre-production ID")
+    check(
+        not has_pre_production_id(macos_project),
+        "macOS project still contains a pre-production ID",
+    )
     macos_config = read("macos/Runner/Configs/AppInfo.xcconfig")
     check(
         f"PRODUCT_BUNDLE_IDENTIFIER = {APP_ID}" in macos_config,
         "macOS application bundle identifier is incorrect",
     )
-    check("com.everytodo" not in macos_config, "macOS config still contains a pre-production ID")
+    check(
+        not has_pre_production_id(macos_config),
+        "macOS config still contains a pre-production ID",
+    )
     check("PRODUCT_NAME = Every ToDo" in macos_config, "macOS product name must be Every ToDo")
     macos_entitlements = read("macos/Runner/Release.entitlements")
     check(
@@ -177,12 +180,15 @@ def main() -> int:
         "Linux application ID is incorrect",
     )
     windows_resource = read("windows/runner/Runner.rc")
-    check('VALUE "CompanyName", "voidcatcn" "\\0"' in windows_resource, "Windows company name is incorrect")
+    check('VALUE "CompanyName", "meali" "\\0"' in windows_resource, "Windows company name is incorrect")
     check(
         'VALUE "ProductName", "Every ToDo" "\\0"' in windows_resource,
         "Windows product name is incorrect",
     )
-    check("com.everytodo" not in windows_resource, "Windows resources still contain a pre-production ID")
+    check(
+        not has_pre_production_id(windows_resource),
+        "Windows resources still contain a pre-production ID",
+    )
 
     gitignore = read(".gitignore")
     for pattern in (
@@ -200,14 +206,17 @@ def main() -> int:
         check((ROOT / relative).is_file(), f"missing production release material: {relative}")
 
     release_doc = read("docs/PRODUCTION_RELEASE.md")
-    for secret_name in REQUIRED_RELEASE_SECRETS:
-        check(
-            secret_name in release_doc,
-            f"docs/PRODUCTION_RELEASE.md is missing secret reference: {secret_name}",
-        )
+    check(APP_ID in release_doc, "docs/PRODUCTION_RELEASE.md must document the production app ID")
+    check(
+        "数字签名" in release_doc and "暂缓" in release_doc,
+        "docs/PRODUCTION_RELEASE.md must document that digital signing is deferred",
+    )
 
     privacy = read("PRIVACY.md")
-    check("不收集" in privacy and "do not collect" in privacy, "PRIVACY.md must state the no-collection policy")
+    check(
+        "不收集" in privacy and "do not collect" in privacy,
+        "PRIVACY.md must state the no-collection policy",
+    )
 
     html = read("web/index.html")
     csp_match = re.search(
@@ -231,8 +240,8 @@ def main() -> int:
     ci = read(".github/workflows/ci.yml")
     check("python3 tool/release/preflight.py" in ci, "CI must run the release preflight")
     check(
-        ci.count('EVERY_TODO_ALLOW_DEBUG_SIGNING: "true"') >= 3,
-        "CI validation builds must explicitly opt in to debug signing",
+        "EVERY_TODO_ALLOW_DEBUG_SIGNING" not in ci,
+        "CI must not contain the removed production-signing opt-in",
     )
 
     if errors:

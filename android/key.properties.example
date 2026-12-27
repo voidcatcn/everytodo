@@ -1,5 +1,6 @@
-# Copy this file to android/key.properties. The real file is ignored by Git.
-# Prefer CI secrets/environment variables for production releases.
+# Reference only: production digital signing is currently deferred.
+# The current Gradle build does not read this file.
+# After signing is explicitly enabled, copy it to android/key.properties (ignored by Git).
 # Relative storeFile paths resolve from the android/ directory.
 storeFile=release/every-todo-release.jks
 storePassword=replace-with-keystore-password

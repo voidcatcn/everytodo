@@ -47,8 +47,8 @@ For a full advisory scan, submit the resolved Pub package versions to the OSV AP
 - The HarmonyOS local notification bridge uses only `notificationManager` and `reminderAgentManager`; it has no network path.
 - Web CSP restricts scripts, styles, images, fonts, frames, forms, and connections to the app origin and bundled assets; no remote font or CDN host is allowlisted.
 - Web CanvasKit resources are bundled locally with `--no-web-resources-cdn`.
-- Android release signing never falls back to the debug keystore implicitly; validation builds must set `EVERY_TODO_ALLOW_DEBUG_SIGNING=true`. Release keystores, certificates, profiles, and passwords are ignored by Git.
-- Production application identifiers are unified as `com.voidcatcn.everytodo`; `tool/release/preflight.py` runs in CI to catch identifier, signing, CSP, and release-document drift.
+- Production digital signing is intentionally deferred. Android validation builds use the Flutter debug keystore only for local/CI installation, while Apple and HarmonyOS artifacts remain unsigned. Signing material patterns are ignored by Git.
+- Production application identifiers are unified as `top.meali.everytodo`; `tool/release/preflight.py` runs in CI to catch identifier, signing, CSP, and release-document drift.
 
 Recommended Web build:
 
@@ -71,14 +71,13 @@ flutter build web --release --no-web-resources-cdn
 - Multiple Web tabs are not transactionally merged; use one editing tab at a time.
 - Flutter Web JavaScript builds require `unsafe-eval` in the current CSP; scripts remain same-origin.
 
-## Production signing
+## Signing status
 
-- Formal release credentials and store-account setup are listed in [docs/PRODUCTION_RELEASE.md](docs/PRODUCTION_RELEASE.md).
-- No signing keys, certificates, provisioning profiles, or store credentials are stored in the repository.
-- `tool/release/preflight.py` validates release identity, signing guards, CSP, version alignment, and required release material.
-- Android validation artifacts use an explicit debug-signing opt-in. Production artifacts must be verified with `apksigner` or `jarsigner` before publication.
-- macOS release builds enable Hardened Runtime and App Sandbox without network-client entitlement; formal distribution requires Developer ID signing and notarization.
-- iOS, macOS, Windows, and HarmonyOS production artifacts must be signed with the distributor's own credentials before store submission.
+- Production digital signing is intentionally deferred. No release keystore, certificate, provisioning profile, or store credential is configured in the repository.
+- Android validation artifacts use the Flutter debug keystore so they can be installed for testing; they are not suitable for store submission.
+- macOS, iOS, Windows, and HarmonyOS validation artifacts remain unsigned. macOS keeps Hardened Runtime and App Sandbox configured for the future signed release.
+- `tool/release/preflight.py` validates the production app ID, deferred signing state, CSP, version alignment, and release material.
+- Signing and store prerequisites are documented in [docs/PRODUCTION_RELEASE.md](docs/PRODUCTION_RELEASE.md).
 
 ## Reporting
 

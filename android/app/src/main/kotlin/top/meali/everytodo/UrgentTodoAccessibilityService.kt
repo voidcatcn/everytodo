@@ -1,4 +1,4 @@
-package com.voidcatcn.everytodo
+package top.meali.everytodo
 
 import android.accessibilityservice.AccessibilityService
 import android.app.Notification

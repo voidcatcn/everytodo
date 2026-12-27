@@ -6,7 +6,7 @@ Every ToDo 已提交 `ohos/` 宿主工程，并在 CI 中使用 OpenHarmony SIG 
 
 - Flutter OHOS 版本：`3.50.0+ohos-0.0.1-pre`
 - HarmonyOS CLI：`6.x`
-- Bundle：`com.voidcatcn.everytodo`
+- Bundle：`top.meali.everytodo`
 - 设备：手机与平板
 - 本地存储：`shared_preferences_ohos`
 - CI 产物：`every-todo-harmonyos-unsigned`
@@ -60,13 +60,13 @@ ohos/entry/build/default/outputs/default/
 
 ## 签名
 
-仓库 CI 只构建未签名 HAP，用于跨平台编译验证，不在仓库保存证书或密码。正式签名与商店发布需要在 DevEco Studio 或受控 CI 中配置：
+当前正式数字签名暂缓。仓库 CI 只构建未签名 HAP，用于跨平台编译验证，不在仓库保存证书或密码。将来启用正式签名与商店发布时，需要在 DevEco Studio 或受控 CI 中配置：
 
 - HarmonyOS signing certificate
 - Profile
 - Keystore 与密码
 
-正式发行前请按 [正式版发行手册](PRODUCTION_RELEASE.md) 使用单独的生产环境注入签名材料，并确认构建命令不再带 `--no-codesign`。未签名 HAP 不得上传应用商店。
+当前未签名 HAP 不得上传应用商店。后续启用签名时，请按 [正式版发行手册](PRODUCTION_RELEASE.md) 使用受保护生产环境注入签名材料，并确认构建命令不再带 `--no-codesign`。
 
 ## 数据持久化
 

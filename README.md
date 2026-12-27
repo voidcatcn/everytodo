@@ -161,7 +161,7 @@ GitHub Actions 工作流见 [`.github/workflows/ci.yml`](.github/workflows/ci.ym
 - `python3 tool/release/preflight.py`（正式发行结构与安全预检）
 - `flutter analyze --fatal-infos`
 - `flutter test --coverage`
-- Android APK + AAB（验证构建，显式 opt-in debug 签名）
+- Android APK + AAB（验证构建，正式数字签名暂缓）
 - Wear OS 手表专项测试、`EVERY_TODO_DEVICE_TARGET=watch` 构建、APK 清单校验与 `every-todo-wear-os-release` Artifact
 - Web Release
 - Windows Release
@@ -172,18 +172,18 @@ GitHub Actions 工作流见 [`.github/workflows/ci.yml`](.github/workflows/ci.ym
 
 各平台构建产物会作为 Actions Artifact 保留 14 天。CI 固定 Flutter `3.50.2`，并固定第三方 Action 的提交 SHA。
 
-注意：当前公开 CI 的 Android Release 是显式 opt-in 的 debug 签名验证包，仅用于 CI 与内部测试；正式版必须配置 release keystore，且不会隐式回退到 debug 签名。macOS、iOS 与 HarmonyOS 正式分发仍需 Apple Developer 证书、Provisioning Profile、公证流程与 HarmonyOS 签名材料。
+注意：正式数字签名当前暂缓。Android 验证构建继续使用 Flutter 默认 debug 签名，以便安装和 CI 测试，但不能作为商店正式发布包；macOS、iOS 与 HarmonyOS 产物保持未签名。正式发行前再启用签名、公证与商店上传流程。
 
 ## 正式发行
 
-正式版统一使用应用标识 `com.voidcatcn.everytodo`；v0.6.0 及更早的公开产物属于预发布验证构建。
+正式版统一使用应用标识 `top.meali.everytodo`；v0.6.0 及更早的公开产物属于预发布验证构建。
 
-- [正式发行手册](docs/PRODUCTION_RELEASE.md)：签名凭据清单、各平台正式构建与验证步骤、打包与发布门禁
+- [正式发行手册](docs/PRODUCTION_RELEASE.md)：包名、暂缓签名状态、验证构建与发布打包步骤
 - [商店上架元数据](docs/STORE_METADATA.md)：双语文案、隐私/数据安全表单答案、权限说明与审核备注
 - [隐私政策](PRIVACY.md)：中文与英文版本，正式上架前需托管为公开 HTTPS 页面
 - [安全策略](SECURITY.md)：本地优先、权限边界与供应链硬化
 
-正式构建不会隐式使用 debug 签名；缺少正式签名材料时应停止发布，而不是上传验证包。签名密钥、证书与商店凭据只通过本地安全目录或 GitHub Environment Secrets 注入。
+当前数字签名先暂缓，不配置正式签名密钥或证书；任何验证构建都不能冒充商店正式包。后续启用签名时，密钥、证书与商店凭据只能通过本地安全目录或 GitHub Environment Secrets 注入。
 
 ## 路线图
 

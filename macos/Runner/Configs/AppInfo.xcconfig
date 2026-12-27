@@ -8,7 +8,7 @@
 PRODUCT_NAME = Every ToDo
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.voidcatcn.everytodo
+PRODUCT_BUNDLE_IDENTIFIER = top.meali.everytodo
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 voidcatcn. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 meali. All rights reserved.

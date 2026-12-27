@@ -7,7 +7,7 @@
 | 字段 | 内容 |
 | --- | --- |
 | 应用名称 | Every ToDo |
-| 正式应用标识 | `com.voidcatcn.everytodo` |
+| 正式应用标识 | `top.meali.everytodo` |
 | 版本 | `0.6.0`（构建号 `6`） |
 | 主分类 | Productivity / 效率 |
 | 次分类 | Utilities / 工具 |
