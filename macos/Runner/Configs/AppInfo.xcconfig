@@ -5,10 +5,10 @@
 // 'flutter create' template.
 
 // The application's name. By default this is also the title of the Flutter window.
-PRODUCT_NAME = every_todo
+PRODUCT_NAME = Every ToDo
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.everytodo.everyTodo
+PRODUCT_BUNDLE_IDENTIFIER = com.voidcatcn.everytodo
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.everytodo. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 voidcatcn. All rights reserved.

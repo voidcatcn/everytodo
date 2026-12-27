@@ -139,6 +139,7 @@ flutter run -d web-server --web-port 8080
 ## 验证
 
 ```bash
+python3 tool/release/preflight.py
 flutter analyze
 flutter test
 flutter build web --release --no-web-resources-cdn
@@ -146,19 +147,21 @@ flutter build web --release --no-web-resources-cdn
 
 当前仓库已通过：
 
-- `flutter analyze`：0 个问题
-- `flutter test`：106 项测试全部通过
+- `python3 tool/release/preflight.py`：通过
+- `flutter analyze --fatal-infos`：0 个问题
+- `flutter test`：112 项测试全部通过
 - `flutter build web --release --no-web-resources-cdn`：构建成功
 - `flutter build windows --release`：构建成功
-- OSV 扫描：82 个托管 Pub 包与 65 个 npm 包，0 个已知漏洞
+- 依赖审计：83 个解析后的 Pub 包与 65 个 npm 包，0 个已知漏洞
 
 ## CI 构建
 
 GitHub Actions 工作流见 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)。每次推送 `main`、提交 PR 或手动触发时执行：
 
+- `python3 tool/release/preflight.py`（正式发行结构与安全预检）
 - `flutter analyze --fatal-infos`
 - `flutter test --coverage`
-- Android APK + AAB
+- Android APK + AAB（验证构建，显式 opt-in debug 签名）
 - Wear OS 手表专项测试、`EVERY_TODO_DEVICE_TARGET=watch` 构建、APK 清单校验与 `every-todo-wear-os-release` Artifact
 - Web Release
 - Windows Release
@@ -169,7 +172,18 @@ GitHub Actions 工作流见 [`.github/workflows/ci.yml`](.github/workflows/ci.ym
 
 各平台构建产物会作为 Actions Artifact 保留 14 天。CI 固定 Flutter `3.50.2`，并固定第三方 Action 的提交 SHA。
 
-注意：当前 Android Release 使用仓库模板中的 debug 签名，仅用于 CI 验证和内部测试；正式商店发布前必须配置独立 release keystore。iOS Artifact 未签名，正式分发仍需 Apple Developer 证书与 Provisioning Profile。
+注意：当前公开 CI 的 Android Release 是显式 opt-in 的 debug 签名验证包，仅用于 CI 与内部测试；正式版必须配置 release keystore，且不会隐式回退到 debug 签名。macOS、iOS 与 HarmonyOS 正式分发仍需 Apple Developer 证书、Provisioning Profile、公证流程与 HarmonyOS 签名材料。
+
+## 正式发行
+
+正式版统一使用应用标识 `com.voidcatcn.everytodo`；v0.6.0 及更早的公开产物属于预发布验证构建。
+
+- [正式发行手册](docs/PRODUCTION_RELEASE.md)：签名凭据清单、各平台正式构建与验证步骤、打包与发布门禁
+- [商店上架元数据](docs/STORE_METADATA.md)：双语文案、隐私/数据安全表单答案、权限说明与审核备注
+- [隐私政策](PRIVACY.md)：中文与英文版本，正式上架前需托管为公开 HTTPS 页面
+- [安全策略](SECURITY.md)：本地优先、权限边界与供应链硬化
+
+正式构建不会隐式使用 debug 签名；缺少正式签名材料时应停止发布，而不是上传验证包。签名密钥、证书与商店凭据只通过本地安全目录或 GitHub Environment Secrets 注入。
 
 ## 路线图
 
@@ -187,4 +201,4 @@ GitHub Actions 工作流见 [`.github/workflows/ci.yml`](.github/workflows/ci.ym
 
 ## License
 
-MIT，详见 [LICENSE](LICENSE)。
+MPL-2.0，详见 [LICENSE](LICENSE)。

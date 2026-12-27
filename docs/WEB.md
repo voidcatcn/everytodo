@@ -22,7 +22,7 @@ Todo 使用带 revision 的双副本保存：先写入备份，再写入主数�
 flutter build web --release --no-web-resources-cdn
 ```
 
-`--no-web-resources-cdn` 会把 CanvasKit 等 Flutter Web 资源一起打包，避免运行时依赖第三方 CDN。
+`--no-web-resources-cdn` 会把 CanvasKit 等 Flutter Web 资源一起打包，避免运行时依赖第三方 CDN。生产 CSP 不允许外部 HTTPS 主机、远程字体或第三方脚本，只保留同源资源与本地调试 WebSocket。
 
 ## 本地预览
 
@@ -56,6 +56,7 @@ npm run web:deploy
 - 不在仓库中保存 `CLOUDFLARE_API_TOKEN` 或账户凭据
 
 `cf` 当前要求 Node.js `^22.23.0`、`^24.22.0` 或 `^26.12.0`。部署前请用 `node --version` 确认。
+
 ## 静态部署
 
 将 `build/web` 的完整内容部署到任意静态托管，例如 Nginx、GitHub Pages、Cloudflare Pages 或对象存储静态站点。
@@ -67,6 +68,7 @@ npm run web:deploy
 - 带内容哈希的静态资源可使用长期缓存
 - 不要单独部署 `main.dart.js` 而遗漏 `assets/` 与 `canvaskit/`
 - 保持 `manifest.json`、`flutter_service_worker.js` 与图标同域可访问
+- 将 `PRIVACY.md` 托管为公开 HTTPS 隐私政策页面，并填写到应用商店后台
 
 ## 离线与 PWA
 

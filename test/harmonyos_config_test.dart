@@ -22,7 +22,7 @@ void main() {
     final embeddingPatch = File('tool/ohos/patch_flutter_embedding.py')
         .readAsStringSync();
 
-    expect(app, contains('"bundleName": "com.everytodo.everytodo"'));
+    expect(app, contains('"bundleName": "com.voidcatcn.everytodo"'));
     expect(app, contains('"versionName": "0.6.0"'));
     expect(module, contains('"phone"'));
     expect(module, contains('"tablet"'));

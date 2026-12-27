@@ -11,9 +11,17 @@ void main() {
     expect(html, contains("base-uri 'self'"));
     expect(html, contains("form-action 'none'"));
     expect(html, contains("worker-src 'self' blob:"));
-    expect(html, contains("ws://localhost:*"));
-    expect(html, isNot(contains("connect-src 'self' ws: wss:")));
+    expect(html, contains('ws://localhost:*'));
+    expect(html, isNot(contains('connect-src \'self\' ws: wss:')));
+    expect(html, isNot(contains('fonts.gstatic.com')));
     expect(html, isNot(contains('<script src="https://')));
+
+    final csp = RegExp(
+      r'<meta http-equiv="Content-Security-Policy" content="([^"]+)"',
+    ).firstMatch(html)!.group(1)!;
+    expect(csp, isNot(contains('https://')));
+    expect(csp, contains("font-src 'self' data:"));
+    expect(csp, contains("connect-src 'self'"));
   });
 
   test('release platform manifests keep network and backup hardening', () {

@@ -1,4 +1,4 @@
-package com.everytodo.every_todo
+package com.voidcatcn.everytodo
 
 import android.content.ComponentName
 import android.content.Intent

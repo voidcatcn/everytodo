@@ -1,6 +1,6 @@
 {
   "app": {
-    "bundleName": "com.everytodo.everytodo",
+    "bundleName": "com.voidcatcn.everytodo",
     "vendor": "voidcatcn",
     "versionCode": 6,
     "versionName": "0.6.0",

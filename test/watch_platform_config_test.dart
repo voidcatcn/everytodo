@@ -15,7 +15,7 @@ void main() {
 
   test('Android exposes runtime phone, tablet and watch detection', () {
     final activity = File(
-      'android/app/src/main/kotlin/com/everytodo/every_todo/MainActivity.kt',
+      'android/app/src/main/kotlin/com/voidcatcn/everytodo/MainActivity.kt',
     ).readAsStringSync();
 
     expect(activity, contains('"every_todo/device"'));
@@ -29,6 +29,7 @@ void main() {
     final ci = File('.github/workflows/ci.yml').readAsStringSync();
 
     expect(ci, contains('name: Wear OS watch'));
+    expect(ci, contains('EVERY_TODO_ALLOW_DEBUG_SIGNING: "true"'));
     expect(
       ci,
       contains(

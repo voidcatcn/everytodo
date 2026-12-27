@@ -50,6 +50,16 @@ unlinked_spec.ds
 # Widget Preview related
 .widget_preview/
 
+# Signing and provisioning material
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.mobileprovision
+*.provisionprofile
+*.p7b
+**/key.properties
+
 # Android related
 **/android/**/gradle-wrapper.jar
 .gradle/
@@ -60,6 +70,10 @@ unlinked_spec.ds
 **/android/**/GeneratedPluginRegistrant.java
 **/android/key.properties
 *.jks
+
+# Local Apple export configuration
+/ios/ExportOptions.plist
+/macos/ExportOptions.plist
 
 # iOS/XCode related
 **/ios/**/*.mode1v3
