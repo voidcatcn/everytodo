@@ -8,7 +8,7 @@
 | --- | --- |
 | 应用名称 | Every ToDo |
 | 正式应用标识 | `top.meali.everytodo` |
-| 版本 | `0.6.0`（构建号 `6`） |
+| 版本 | `0.7.0`（构建号 `7`） |
 | 主分类 | Productivity / 效率 |
 | 次分类 | Utilities / 工具 |
 | 支持 URL | `https://github.com/voidcatcn/everytodo/issues` |
