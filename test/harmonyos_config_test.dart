@@ -23,7 +23,7 @@ void main() {
         .readAsStringSync();
 
     expect(app, contains('"bundleName": "top.meali.everytodo"'));
-    expect(app, contains('"versionName": "0.7.0"'));
+    expect(app, contains('"versionName": "0.7.1"'));
     expect(module, contains('"phone"'));
     expect(module, contains('"tablet"'));
     expect(module, isNot(contains('ohos.permission.INTERNET')));

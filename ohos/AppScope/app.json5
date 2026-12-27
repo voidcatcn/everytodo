@@ -2,8 +2,8 @@
   "app": {
     "bundleName": "top.meali.everytodo",
     "vendor": "meali",
-    "versionCode": 7,
-    "versionName": "0.7.0",
+    "versionCode": 8,
+    "versionName": "0.7.1",
     "icon": "$media:app_icon",
     "label": "$string:app_name"
   }

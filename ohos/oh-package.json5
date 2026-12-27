@@ -1,7 +1,7 @@
 {
   "modelVersion": "5.1.0",
   "name": "every_todo",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Every ToDo - a local-first, cross-platform task companion.",
   "main": "",
   "author": "meali",
